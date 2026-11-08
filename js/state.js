@@ -7,6 +7,8 @@
 import * as storage from './storage.js';
 import { mergeRecords } from './lib/merge.js';
 import { addMonths, dateKeyOf, daysInMonth } from './lib/months.js';
+import { taxItems } from './lib/tax.js';
+import { merchantKey } from './lib/revolut.js';
 import {
   monthPlan, spreadSharesForMonth, walletStartBalance, lastBalance, budgetFingerprint, lockDecision,
   walletSpent, closeFingerprint, closeDecision,
@@ -464,6 +466,29 @@ export const fixedFor = (key) => live('fixed').filter((r) => r.month === key).so
 export const checkinsFor = (key) => live('checkin').filter((r) => r.month === key).sort(byDate);
 export const topupsFor = (key) => live('topup').filter((r) => r.month === key).sort(byDate);
 export const getSpreads = () => live('spread').sort((a, b) => (a.start || '').localeCompare(b.start || ''));
+
+// ---------- for the tax return (joint) ----------
+// A tax mark lives on the purchase or big cost itself ("tax", see lib/tax.js). Things that aren't in
+// the app (e.g. the landlord's utility statement) are separate "taxitem" records: { year, date, description, amount, tax }.
+// "taxshop:<shop>" remembers a shop's tax kind, so its next common purchase is marked too.
+
+/** Every tax item of a year (purchases, big costs, separate items). */
+export const getTaxItems = (year) => taxItems({ expenses: getExpenses(), spreads: getSpreads(), extra: live('taxitem') }, year);
+
+/** Remembered tax kind for a shop (from a purchase description), or null. */
+export function taxKindForShop(description) {
+  const r = records[`taxshop:${merchantKey(description)}`];
+  return r && !r.deleted ? r.kind : null;
+}
+
+/** Set (or clear, tax = null) the tax mark of a purchase or big cost; remember the kind for the shop. */
+export function setTax(id, tax, { shopDescription = null } = {}) {
+  const changes = [{ id, tax }];
+  if (shopDescription) {
+    changes.push({ id: `taxshop:${merchantKey(shopDescription)}`, type: 'taxshop', kind: tax ? tax.kind : null });
+  }
+  return put(...changes);
+}
 
 /** Does this month have any setup yet (budget or fixed costs)? */
 export const monthIsSetUp = (key) => Boolean(getMonth(key)) || fixedFor(key).length > 0;

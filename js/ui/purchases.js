@@ -7,6 +7,8 @@ import { formatCents } from '../lib/money.js';
 import { dateKeyOf, shortDateLabel, monthLabel, daysInMonth } from '../lib/months.js';
 import { esc, toast, REVOLUT_APP, isAndroid } from './dom.js';
 import { openForm } from './form.js';
+import { taxFields, readTax } from './taxfields.js';
+import { taxKind, taxSummary } from '../lib/tax.js';
 
 // The month chosen at the top (and how to change it), for imports started from this screen.
 let view = { month: null, setMonth: null };
@@ -90,6 +92,8 @@ ${withdrawCard}
       <button class="btn" data-act="manual">+ Add common purchase by hand (cash)</button>
 
       ${sortedAwayCard(month)}
+
+      ${taxCard(month)}
 
       <section class="card">
         <h2>Recent withdrawals</h2>
@@ -184,10 +188,28 @@ function sortedAwayCard(month) {
   </details>`;
 }
 
+/** Small summary of the year's items for the tax return, opening the Tax page. */
+function taxCard(month) {
+  const year = month.slice(0, 4);
+  const sum = taxSummary(state.getTaxItems(year));
+  const count = sum.services.items.length + sum.craft.items.length + sum.work.items.length;
+  const credit = sum.services.credit + sum.craft.credit;
+  const warnings = sum.services.warnings + sum.craft.warnings + sum.work.warnings;
+  return `<section class="card" data-testid="tax-card">
+    <div class="card-head"><h2>Tax ${esc(year)}</h2>
+      <a class="btn small-btn" href="#tax" data-testid="tax-open">Open</a></div>
+    <p class="muted small" style="margin:0">${count
+      ? `${count} item${count === 1 ? '' : 's'} for the tax return · § 35a estimate <b class="num">${formatCents(credit)}</b> off the tax${
+        warnings ? ` · <span class="warn-text">${warnings} to check</span>` : ''}`
+      : 'Collect household services, craftsmen and work items for the joint tax return: tap a common purchase or big cost and choose "For the tax return".'}</p>
+  </section>`;
+}
+
 function expenseRow(e) {
   return `<li class="row"><button class="row-btn" data-expense="${esc(e.id)}">
     <span class="grow"><span class="title">${esc(e.description || 'Purchase')}</span>
-      <span class="sub">${esc(shortDateLabel(e.date))}${e.source === 'manual' ? ' · added by hand' : ''}</span></span>
+      <span class="sub">${esc(shortDateLabel(e.date))}${e.source === 'manual' ? ' · added by hand' : ''}${
+        e.tax ? ` · <span class="tag tax-tag">Tax: ${esc(taxKind(e.tax.kind)?.label.replace(' (labour part)', '') || '')}</span>` : ''}</span></span>
     <span class="amount">${formatCents(e.amount)}</span>
   </button></li>`;
 }
@@ -333,24 +355,32 @@ async function addManual() {
 }
 
 /** Tap a pending common purchase: move it back (imported) or delete it (typed in). */
-async function editExpense(e) {
-  if (state.isClosed(e.month)) {
-    toast(`${monthLabel(e.month)} is closed down: its common purchases can't change. Withdrawing still works.`);
-    return;
-  }
+/** A common purchase: mark it for the tax return, or take it out of the common purchases. */
+export async function editExpense(e) {
+  const closed = state.isClosed(e.month);
   const imported = Boolean(purchases.inboxEntryFor(e));
   const values = await openForm({
     title: e.description || 'Purchase',
-    fields: [],
-    submitLabel: 'Close',
-    deleteLabel: imported ? 'Not common after all' : 'Delete',
-    extraHtml: `<p class="muted" style="margin-top:0">${formatCents(e.amount)} on ${esc(shortDateLabel(e.date))}.
-      ${imported ? 'It goes back to the "To sort" list.' : ''}</p>`,
+    introHtml: `<p class="muted" style="margin-top:0">${formatCents(e.amount)} on ${esc(shortDateLabel(e.date))}.
+      ${closed ? `${esc(monthLabel(e.month))} is closed down: it stays a common purchase.` : ''}</p>`,
+    fields: taxFields(e.tax),
+    submitLabel: 'Save',
+    // A closed month's common purchases can't be removed; the tax mark can still change.
+    deleteLabel: closed ? null : imported ? 'Not common after all' : 'Delete',
+    extraHtml: imported && !closed ? '<p class="muted small">"Not common after all" puts it back on the "To sort" list.</p>' : '',
   });
-  if (!values || !values.__delete) return;
-  if (imported) purchases.choose(e.id.slice(3), 'new', { remember: false });
-  else state.remove(e.id);
-  toast('Removed from common purchases', { label: 'Undo', run: state.undo });
+  if (!values) return;
+  if (values.__delete) {
+    if (imported) purchases.choose(e.id.slice(3), 'new', { remember: false });
+    else state.remove(e.id);
+    toast('Removed from common purchases', { label: 'Undo', run: state.undo });
+    return;
+  }
+  const tax = readTax(values);
+  if (JSON.stringify(tax || null) === JSON.stringify(e.tax || null)) return;
+  // Remember the kind for this shop (imported purchases), so its next purchase is marked too.
+  state.setTax(e.id, tax, { shopDescription: e.source === 'revolut' ? e.description : null });
+  toast(tax ? 'Marked for the tax return' : 'Tax mark removed', { label: 'Undo', run: state.undo });
 }
 
 function showSettlement(id) {

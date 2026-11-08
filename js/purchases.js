@@ -132,6 +132,8 @@ export function choose(key, choice, { remember = true } = {}) {
       id: expenseId(key), type: 'expense', month: tx.date.slice(0, 7), date: tx.date,
       createdAt: new Date().toISOString(), description: tx.description, amount: tx.amount,
       person: state.getDevice().me, settlementId: null, source: 'revolut',
+      // A shop marked for the tax return before (e.g. the cleaning company) is marked again.
+      ...(state.taxKindForShop(tx.description) ? { tax: { kind: state.taxKindForShop(tx.description) } } : {}),
     });
   } else {
     if (existing && !existing.deleted) state.remove(expenseId(key));

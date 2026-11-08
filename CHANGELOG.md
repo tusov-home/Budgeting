@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-11-08 a
+- **New: Tax page** for the joint German tax return (Purchases → *Tax 2026* → Open).
+  - Tap a common purchase or a big cost and choose **For the tax return**: household services, craftsmen or a work item. § 35a items ask for the labour part (materials don't count), whether the invoice is saved, and whether it was paid in cash; work items ask whose they are.
+  - A shop marked once is marked again automatically for its next common purchase.
+  - **From the utility statement** and **Other item** add things that aren't purchases in the app, e.g. your share of stairwell cleaning from the landlord's statement.
+  - The page shows each block with its ELSTER section, the counted amounts, an estimate of the credit (20 %, capped at 4.000 € / 1.200 €), warnings to check (cash, missing invoice, missing labour part), a search to mark older purchases, and **Copy table** for the tax advisor.
+  - Shared with both phones, since you file jointly.
+
 ## 2026-11-07 h
 - Rentals → each line has **For month**: the month a payment is for (e.g. May's rent paid at the end of April). Month by month shows it under that month; coming months that already have rent appear too. The Year table still counts by the date paid.
 - Sorted lines show "for May 2026" when their month differs from the payment date.

@@ -8,6 +8,7 @@ import { formatCents } from '../lib/money.js';
 import { monthLabel, addMonths } from '../lib/months.js';
 import { esc, payerBadge, payerName, payerOptions, toast } from './dom.js';
 import { openForm } from './form.js';
+import { taxFields, readTax } from './taxfields.js';
 
 export function render(main, ctx) {
   const spreads = state.getSpreads();
@@ -81,6 +82,7 @@ export async function editSpread(ctx, existing = null) {
         hint: 'Format 2026-10 if your browser shows a text field.' },
       { name: 'payer', label: 'Paid from', type: 'choice', options: payerOptions(), value: existing?.payer ?? state.getDevice().me },
       ...(existing?.kind === 'periodic' ? [{ name: 'stop', label: 'Stop setting aside after this month', type: 'checkbox', value: Boolean(existing.end) }] : []),
+      ...taxFields(existing?.tax),
     ],
     deleteLabel: existing ? 'Delete' : null,
   });
@@ -101,6 +103,7 @@ export async function editSpread(ctx, existing = null) {
     start: values.start, payer: values.payer,
     end: values.kind === 'periodic' && values.stop ? (existing?.end || ctx.month) : null,
     createdAt: existing?.createdAt || new Date().toISOString(),
+    tax: readTax(values),
   };
   state.put(rec);
   toast(existing ? 'Saved' : `${values.name} added`);

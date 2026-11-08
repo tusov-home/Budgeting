@@ -1,0 +1,4 @@
+Type,Product,Started Date,Completed Date,Description,Amount,Fee,Currency,State,Balance
+CARD_PAYMENT,Current,2026-10-05 10:00:00,2026-10-05 12:00:00,Glanz Reinigung GmbH,-120.00,0.00,EUR,COMPLETED,500.00
+CARD_PAYMENT,Current,2026-10-12 10:00:00,2026-10-12 12:00:00,Klempner Meier,-300.00,0.00,EUR,COMPLETED,200.00
+CARD_PAYMENT,Current,2026-10-14 10:00:00,2026-10-14 12:00:00,Lidl 4521 Berlin,-23.45,0.00,EUR,COMPLETED,176.55

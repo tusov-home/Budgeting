@@ -436,7 +436,7 @@ def run(p):
     dlg.locator('[name="name"]').fill("Washing machine")
     dlg.locator('[name="amount"]').fill("300")
     check("one-off shows months field, hides period", dlg.locator('[data-field="months"]').is_visible() and not dlg.locator('[data-field="period"]').is_visible())
-    dlg.get_by_text("Tõnis", exact=True).click()
+    dlg.locator('[data-field="payer"]').get_by_text("Tõnis", exact=True).click()
     dlg.get_by_role("button", name="Save").click()
     page.screenshot(path=str(SHOTS / "phone-412-bigcosts.png"), full_page=True)
     page.locator('.tabs [data-view="month"]').click()

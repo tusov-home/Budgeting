@@ -59,6 +59,7 @@ In the order of the monthly routine. The app opens on Month until the month is l
 | Wallet | Budget left, pace vs. plan, daily/weekly figures, check-ins, added money and withdrawals; app version. For a past month: **close down** (both), then the final result |
 | Purchases | Helper for the check-in, in steps: 1. import and sort, 2. withdraw; reminds after 7 days without sorting. Import the Revolut CSV, sort purchases into common/personal (with suggestions per shop), withdraw the common total; "Already settled before…" clears old purchases without affecting suggestions; recent withdrawals |
 | Big costs | Spread purchases and recurring bills |
+| Tax (from Purchases) | The year's household items for the joint German tax return: household services and craftsmen (§ 35a; labour part, invoice, cash check, estimated credit) and work items per person. Marked on common purchases and big costs, or added (e.g. from the landlord's utility statement). Copy as a table. |
 | Rentals | **Only on Tõnis's devices.** Private page for the Swedbank accounts (Estonia EUR, Sweden SEK) and the two rental apartments: Overview (balances, upcoming payments, month by month), Sort (import Swedbank CSV, sort lines to apartment + category, suggestions per payee or by your text rules, e.g. a policy number), Find (search and filter sorted lines; the Year table's rows and numbers open it), Bills (recurring payments), Year (income, costs, result and your share per apartment; copy as a table), Setup (names, share, SEK rates, private Sheet) |
 | Settings | Names, whose phone, sync, backup, shortcuts, privacy |
 
@@ -101,6 +102,9 @@ js/lib/budget.js       deposits, big-cost shares, pace (pure functions)
 js/lib/merge.js        merging records from two phones
 js/ui/*.js             one file per screen + form dialog, shortcuts, helpers
 js/ui/closedown.js     closing down last month's wallet (card, result, reminder)
+js/lib/tax.js          tax kinds, labour part, warnings, totals and credit estimate (pure)
+js/ui/taxfields.js     the "For the tax return" form fields (purchases, big costs, tax items)
+js/ui/tax.js           the Tax page (#tax)
 js/lib/swedbank.js     reading Swedbank Estonia / Sweden CSV statements (pure)
 js/lib/rentals.js      rental categories, year and month totals, recurring payments (pure)
 js/rentals/store.js    Rentals data (own records "hr.*", never in the household Sheet)
@@ -133,6 +137,7 @@ node --test tests/lib.test.mjs     # logic
 python3 tests/app.spec.py          # app on Pixel 7 + 1366 px laptop, incl. two-phone sync (fake Sheet)
 python3 tests/update.spec.py       # a new version arrives on reload despite GitHub's caching
 python3 tests/close.spec.py        # closing down last month on two phones, reopening
+python3 tests/tax.spec.py          # Tax page: marking purchases and big costs, utility statement, warnings, shared
 python3 tests/rentals.spec.py      # Rentals: only for Tõnis, Swedbank import, sorting, bills, year, private Sheet
 ```
 

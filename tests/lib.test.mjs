@@ -574,3 +574,41 @@ test('rentals: rent paid early counts in the month it is for (Month by month), t
   assert.equal(monthGrid([jan], 2026, { 2026: 10 })[11].b.rent, 0);
   assert.equal(yearSummary([jan], 2026, { 2026: 10 }).b.income, 4500);
 });
+
+// ---------- household items for the tax return ----------
+import { taxItems, taxSummary, eligibleOf, warningsFor } from '../js/lib/tax.js';
+
+test('tax: items from purchases, big costs and separate items; per year', () => {
+  const expenses = [
+    { id: 'ex1', date: '2026-03-04', description: 'Clean & Co', amount: 12000, tax: { kind: 'services', invoice: true } },
+    { id: 'ex2', date: '2026-05-10', description: 'Plumber', amount: 30000, tax: { kind: 'craft', labor: 18000, invoice: true } },
+    { id: 'ex3', date: '2025-12-30', description: 'Old', amount: 5000, tax: { kind: 'services' } },
+    { id: 'ex4', date: '2026-06-01', description: 'Groceries', amount: 8000 },
+  ];
+  const spreads = [
+    { id: 'sp1', name: 'Laptop', kind: 'oneoff', start: '2026-02', amount: 120000, tax: { kind: 'work', person: 't' } },
+    { id: 'sp2', name: 'Chimney sweep', kind: 'periodic', period: 6, start: '2025-10', amount: 9000, tax: { kind: 'craft', labor: 9000, invoice: true } },
+  ];
+  const extra = [{ id: 'tx1', year: 2026, description: 'Utility statement: stairwell cleaning', amount: 14000, tax: { kind: 'services', invoice: true } }];
+  const items = taxItems({ expenses, spreads, extra }, 2026);
+  assert.deepEqual(items.map((i) => i.description), ['Laptop', 'Clean & Co', 'Chimney sweep', 'Plumber', 'Chimney sweep', 'Utility statement: stairwell cleaning']);
+  const s = taxSummary(items);
+  assert.equal(s.services.eligible, 12000 + 14000);
+  assert.equal(s.services.credit, 5200); // 20 %
+  assert.equal(s.craft.eligible, 18000 + 9000 + 9000);
+  assert.equal(s.craft.credit, 7200);
+  assert.equal(s.work.byPerson.t, 120000);
+  assert.equal(s.services.warnings, 0);
+});
+
+test('tax: caps, labour part, warnings', () => {
+  const big = { kind: 'craft', amount: 1000000, labor: 800000, invoice: true };
+  const s = taxSummary([big]);
+  assert.equal(s.craft.credit, 120000); // at most 1.200 € off the tax
+  assert.equal(s.craft.capped, true);
+  assert.equal(eligibleOf({ kind: 'craft', amount: 5000 }), 0); // labour part missing → not counted
+  assert.equal(eligibleOf({ kind: 'services', amount: 5000 }), 5000);
+  assert.equal(eligibleOf({ kind: 'services', amount: 5000, labor: 9000 }), 5000); // never more than paid
+  assert.deepEqual(warningsFor({ kind: 'craft', amount: 5000, cash: true }).map((w) => w.code), ['cash', 'invoice', 'labor']);
+  assert.deepEqual(warningsFor({ kind: 'work', amount: 5000 }).map((w) => w.code), ['person']);
+});
