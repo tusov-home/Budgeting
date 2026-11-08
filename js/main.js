@@ -14,6 +14,7 @@ import * as bigView from './ui/bigcosts.js';
 import * as settingsView from './ui/settings.js';
 import * as purchasesView from './ui/purchases.js';
 import * as rentalsView from './ui/rentals/index.js';
+import * as taxView from './ui/tax.js';
 import * as rentalsStore from './rentals/store.js';
 import * as rentalsSync from './rentals/sync.js';
 import { toSort, sortStatus } from './purchases.js';
@@ -21,12 +22,14 @@ import { installSwipe } from './ui/swipe.js';
 import { installHaptics } from './ui/haptics.js';
 
 // Order = the monthly routine = tab order = swipe order = keys 1–6.
-const VIEWS = { month: monthView, wallet: walletView, buys: purchasesView, big: bigView, rentals: rentalsView, settings: settingsView };
+const VIEWS = { month: monthView, wallet: walletView, buys: purchasesView, big: bigView, rentals: rentalsView, settings: settingsView, tax: taxView };
+// Pages without a tab (opened from another screen); the tab of their parent stays highlighted.
+const SUB_PAGES = { tax: 'buys' };
 
 /** The screens this device shows: Rentals only on Tõnis's devices. */
 function visibleViews() {
   const rentals = rentalsView.isVisibleFor(state.getDevice().me);
-  return Object.keys(VIEWS).filter((v) => v !== 'rentals' || rentals);
+  return Object.keys(VIEWS).filter((v) => !SUB_PAGES[v] && (v !== 'rentals' || rentals));
 }
 
 const main = document.getElementById('main');
@@ -34,7 +37,7 @@ let currentMonth = monthKeyOf(new Date());
 
 function currentView() {
   const name = location.hash.replace('#', '');
-  return visibleViews().includes(name) ? name : startView();
+  return visibleViews().includes(name) || SUB_PAGES[name] ? name : startView();
 }
 
 /** Where to start when no screen is chosen: Month until this month is locked, then Wallet. */
@@ -69,12 +72,12 @@ function render() {
     // Tooltip with the tab's key; the label is the link's own text (without icon and badge).
     a.dataset.label ??= [...a.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
     a.title = `${a.dataset.label} (${i + 1})`;
-    if (a.dataset.view === view) a.setAttribute('aria-current', 'page');
+    if (a.dataset.view === (SUB_PAGES[view] || view)) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
   document.querySelector('.tabs').classList.toggle('six', shown.length === 6);
   // Month navigation means nothing on Settings and Rentals (Rentals has its own year).
-  document.querySelector('.month-nav').style.visibility = view === 'settings' || view === 'rentals' ? 'hidden' : 'visible';
+  document.querySelector('.month-nav').style.visibility = view === 'settings' || view === 'rentals' || view === 'tax' ? 'hidden' : 'visible';
   if (shown.includes('rentals')) {
     rentalsSync.startAutoSync(); // only does something once, and only syncs when set up
     const rentWaiting = rentalsStore.getUnsorted().length;
@@ -290,7 +293,9 @@ window.addEventListener('hashchange', () => {
 /** Go to the screen `step` places away in tab order (+1 = next, −1 = previous). */
 function stepView(step) {
   const names = visibleViews();
-  const i = names.indexOf(currentView()) + step;
+  const here = names.indexOf(currentView());
+  if (here === -1) return; // a page without a tab (Tax): no swiping away from it
+  const i = here + step;
   if (i < 0 || i >= names.length) return; // already at the first/last screen
   slideFrom = step > 0 ? 'right' : 'left';
   location.hash = names[i];
@@ -298,8 +303,9 @@ function stepView(step) {
 
 function canStep(step) {
   const names = visibleViews();
-  const i = names.indexOf(currentView()) + step;
-  return i >= 0 && i < names.length;
+  const here = names.indexOf(currentView());
+  const i = here + step;
+  return here !== -1 && i >= 0 && i < names.length;
 }
 
 // Listen on the whole document, so swiping also works on empty space below short pages.
@@ -334,7 +340,9 @@ document.getElementById('form-dialog').addEventListener('close', () => {
 });
 
 // Opened without a screen in the address (e.g. from the home screen icon): pick the right one.
-if (!visibleViews().includes(location.hash.replace('#', ''))) history.replaceState(null, '', `#${startView()}`);
+if (!visibleViews().includes(location.hash.replace('#', '')) && !SUB_PAGES[location.hash.replace('#', '')]) {
+  history.replaceState(null, '', `#${startView()}`);
+}
 
 sync.onStatus(renderSyncChip);
 installShortcuts(actions);

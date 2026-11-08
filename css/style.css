@@ -543,3 +543,7 @@ main.slide-from-left { animation: slide-from-left 0.18s ease-out; }
 }
 .cell-link:hover { color: var(--accent); }
 input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
+
+/* Tax page */
+.tax-tag { padding: 0 6px; font-size: 0.72rem; vertical-align: 1px; background: var(--accent-soft); color: var(--accent); }
+.tax-page .row .tag { margin-top: 4px; }

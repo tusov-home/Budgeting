@@ -114,14 +114,16 @@ function keepVisible(el) {
 }
 
 // Fields with showIf: { field: 'kind', value: 'oneoff' } only show when that choice is picked.
-// A list of conditions shows the field only when all of them hold.
+// A list of conditions shows the field only when all of them hold; a list of values matches any.
 function applyShowIf(form, fields) {
   for (const f of fields) {
     if (!f.showIf) continue;
     const conditions = Array.isArray(f.showIf) ? f.showIf : [f.showIf];
     const visible = conditions.every((c) => {
       const checked = form.querySelector(`input[name="${c.field}"]:checked`);
-      return checked && checked.value === String(c.value);
+      // value can be a list: the field shows when any of them is picked.
+      const wanted = Array.isArray(c.value) ? c.value.map(String) : [String(c.value)];
+      return checked && wanted.includes(checked.value);
     });
     form.querySelector(`[data-field="${f.name}"]`).hidden = !visible;
   }
