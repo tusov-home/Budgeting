@@ -90,7 +90,8 @@ function itemRow(it, names) {
   const sub = [
     shortDateLabel(it.date),
     it.source === 'spread' ? 'big cost' : it.source === 'taxitem' ? 'added here' : 'common purchase',
-    it.kind === 'work' ? names[it.person] || '' : counts !== it.amount ? `counts ${formatCents(counts)}` : '',
+    it.kind === 'work' ? names[it.person] || '' : '',
+    counts !== it.amount ? `counts ${formatCents(counts)}` : '',
     it.note || '',
   ].filter(Boolean).join(' · ');
   return `<li class="row"><button class="row-btn" data-item="${esc(it.source)}|${esc(it.recId)}" data-testid="tax-item">
@@ -155,10 +156,11 @@ async function editTaxItem(existing, year, utility) {
     fields: [
       { name: 'description', label: 'What', type: 'text', required: true, autofocus: !existing,
         value: existing?.description || (utility ? 'Utility statement: ' : ''),
-        placeholder: utility ? 'e.g. stairwell cleaning, caretaker' : 'e.g. window cleaning' },
+        placeholder: utility ? 'e.g. stairwell cleaning, caretaker' : 'e.g. monitor (bought with my own card)' },
       { name: 'amount', label: utility ? 'Your share (from the statement)' : 'Amount', type: 'money', required: true, value: existing?.amount ?? null },
-      { name: 'year', label: 'Tax year', type: 'number', min: 2000, value: existing?.year ?? year,
-        hint: utility ? 'Usually the year you received and paid the statement; ask your tax advisor if unsure.' : '' },
+      { name: 'date', label: utility ? 'Date of the statement' : 'Date bought or paid', type: 'date', required: true,
+        value: existing?.date || (String(year) === dateKeyOf(new Date()).slice(0, 4) ? dateKeyOf(new Date()) : `${year}-12-31`),
+        hint: utility ? 'Counts in this year. Usually the year you received and paid the statement; ask your tax advisor if unsure.' : 'Counts in this year.' },
       ...taxFields(tax, { withNone: false }),
     ],
     submitLabel: existing ? 'Save' : 'Add',
@@ -170,10 +172,8 @@ async function editTaxItem(existing, year, utility) {
     toast('Tax item deleted', { label: 'Undo', run: state.undo });
     return;
   }
-  const y = Math.round(Number(values.year)) || year;
   state.put({
-    id: existing?.id || state.newId('ti'), type: 'taxitem', year: y,
-    date: existing?.date && existing.date.startsWith(String(y)) ? existing.date : (String(y) === dateKeyOf(new Date()).slice(0, 4) ? dateKeyOf(new Date()) : `${y}-12-31`),
+    id: existing?.id || state.newId('ti'), type: 'taxitem', year: Number(values.date.slice(0, 4)), date: values.date,
     description: values.description.trim(), amount: values.amount, tax: readTax(values),
   });
   toast(existing ? 'Saved' : 'Added', { label: 'Undo', run: state.undo });
@@ -190,10 +190,10 @@ export function tableText(year) {
     const s = sum[k.id];
     if (!s.items.length) continue;
     lines.push(`${k.label} – ${k.de}`);
-    lines.push(['Date', 'What', 'Paid', k.id === 'work' ? 'Person' : 'Counts (labour)', 'Invoice'].join('\t'));
+    lines.push(['Date', 'What', 'Paid', k.id === 'work' ? 'Counts' : 'Counts (labour)', k.id === 'work' ? 'Person' : 'Invoice'].join('\t'));
     for (const it of s.items) {
-      lines.push([it.date, it.description, n(it.amount), k.id === 'work' ? names[it.person] || '' : n(eligibleOf(it)),
-        k.id === 'work' ? '' : it.invoice ? 'yes' : 'no'].join('\t'));
+      lines.push([it.date, it.description, n(it.amount), n(eligibleOf(it)),
+        k.id === 'work' ? names[it.person] || '' : it.invoice ? 'yes' : 'no'].join('\t'));
     }
     if (k.id === 'work') {
       lines.push(['', `Total ${names.t}`, n(s.byPerson.t)].join('\t'));

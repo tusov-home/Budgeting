@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-11-10 a
+- Tax: work items get **Amount that counts (optional)**, e.g. only the monitor in a bigger Amazon order.
+- Tax: work items are no longer remembered per shop, so marking one Amazon purchase doesn't mark every Amazon purchase (household services and craftsmen still are).
+- Tax: *Other item* and *From the utility statement* ask for a date instead of only a year.
+
 ## 2026-11-08 a
 - **New: Tax page** for the joint German tax return (Purchases → *Tax 2026* → Open).
   - Tap a common purchase or a big cost and choose **For the tax return**: household services, craftsmen or a work item. § 35a items ask for the labour part (materials don't count), whether the invoice is saved, and whether it was paid in cash; work items ask whose they are.

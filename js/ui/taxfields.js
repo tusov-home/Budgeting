@@ -20,6 +20,9 @@ export function taxFields(tax, { withNone = true } = {}) {
     { name: 'taxLabor', label: 'Labour part (work, travel, machines)', type: 'money', value: tax?.labor ?? null,
       showIf: { field: 'taxKind', value: S35A },
       hint: 'From the invoice; materials don\'t count. Household services: leave empty if the whole invoice is work.' },
+    { name: 'taxPart', label: 'Amount that counts (optional)', type: 'money', value: tax?.part ?? null,
+      showIf: { field: 'taxKind', value: 'work' },
+      hint: 'Leave empty if the whole purchase is the work item. Otherwise e.g. only the monitor in a bigger order.' },
     { name: 'taxPerson', label: 'Whose work item', type: 'choice', value: tax?.person || state.getDevice().me,
       showIf: { field: 'taxKind', value: 'work' },
       options: [{ value: 't', label: names.t }, { value: 'k', label: names.k }] },
@@ -42,7 +45,10 @@ export function readTax(v) {
     tax.invoice = Boolean(v.taxInvoice);
     tax.cash = Boolean(v.taxCash);
   }
-  if (v.taxKind === 'work') tax.person = v.taxPerson;
+  if (v.taxKind === 'work') {
+    tax.person = v.taxPerson;
+    if (v.taxPart !== null && v.taxPart !== undefined) tax.part = v.taxPart;
+  }
   if (v.taxNote && v.taxNote.trim()) tax.note = v.taxNote.trim();
   return tax;
 }

@@ -5,6 +5,8 @@
 //   labor: the part that counts for §35a (work, travel, machines; not materials). Missing = the whole amount
 //          for household services; for craftsmen it must be entered (else nothing is counted).
 //   person: only for work items (Werbungskosten are per person, in each one's Anlage N).
+//   part: only for work items: the amount that counts when it isn't the whole purchase
+//         (e.g. one monitor in a bigger Amazon order, or only the work share of something used privately too).
 //
 // Which items count, and how much, is for you and your tax advisor to decide: this only adds them up.
 
@@ -31,9 +33,9 @@ export const TAX_KINDS = [
 
 export const taxKind = (id) => TAX_KINDS.find((k) => k.id === id) || null;
 
-/** The amount that counts: the labour part for §35a, the whole amount for work items. */
+/** The amount that counts: the labour part for §35a; for work items the whole amount or the part given. */
 export function eligibleOf(item) {
-  if (item.kind === 'work') return item.amount;
+  if (item.kind === 'work') return Number.isFinite(item.part) ? Math.min(item.part, item.amount) : item.amount;
   if (Number.isFinite(item.labor)) return Math.min(item.labor, item.amount);
   return item.kind === 'services' ? item.amount : 0;
 }
