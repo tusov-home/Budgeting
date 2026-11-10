@@ -484,7 +484,9 @@ export function taxKindForShop(description) {
 /** Set (or clear, tax = null) the tax mark of a purchase or big cost; remember the kind for the shop. */
 export function setTax(id, tax, { shopDescription = null } = {}) {
   const changes = [{ id, tax }];
-  if (shopDescription) {
+  // Only household services and craftsmen are remembered per shop (the cleaning company comes back).
+  // Work items are one-off: marking one Amazon purchase mustn't mark every Amazon purchase.
+  if (shopDescription && (!tax || tax.kind !== 'work')) {
     changes.push({ id: `taxshop:${merchantKey(shopDescription)}`, type: 'taxshop', kind: tax ? tax.kind : null });
   }
   return put(...changes);

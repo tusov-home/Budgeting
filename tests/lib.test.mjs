@@ -611,4 +611,7 @@ test('tax: caps, labour part, warnings', () => {
   assert.equal(eligibleOf({ kind: 'services', amount: 5000, labor: 9000 }), 5000); // never more than paid
   assert.deepEqual(warningsFor({ kind: 'craft', amount: 5000, cash: true }).map((w) => w.code), ['cash', 'invoice', 'labor']);
   assert.deepEqual(warningsFor({ kind: 'work', amount: 5000 }).map((w) => w.code), ['person']);
+  // A monitor in a bigger order: only its part counts
+  assert.equal(eligibleOf({ kind: 'work', amount: 35000, part: 21000, person: 't' }), 21000);
+  assert.equal(taxSummary([{ kind: 'work', amount: 35000, part: 21000, person: 't' }]).work.byPerson.t, 21000);
 });
