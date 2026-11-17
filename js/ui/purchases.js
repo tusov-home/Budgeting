@@ -358,6 +358,7 @@ async function addManual() {
 /** A common purchase: mark it for the tax return, or take it out of the common purchases. */
 export async function editExpense(e) {
   const closed = state.isClosed(e.month);
+  const withdrawn = Boolean(e.settlementId);
   const imported = Boolean(purchases.inboxEntryFor(e));
   const values = await openForm({
     title: e.description || 'Purchase',
@@ -365,9 +366,10 @@ export async function editExpense(e) {
       ${closed ? `${esc(monthLabel(e.month))} is closed down: it stays a common purchase.` : ''}</p>`,
     fields: taxFields(e.tax),
     submitLabel: 'Save',
-    // A closed month's common purchases can't be removed; the tax mark can still change.
-    deleteLabel: closed ? null : imported ? 'Not common after all' : 'Delete',
-    extraHtml: imported && !closed ? '<p class="muted small">"Not common after all" puts it back on the "To sort" list.</p>' : '',
+    // Withdrawn purchases and those of a closed month can't be removed; the tax mark can still change.
+    deleteLabel: closed || withdrawn ? null : imported ? 'Not common after all' : 'Delete',
+    extraHtml: withdrawn ? '<p class="muted small">Already withdrawn, so it stays a common purchase.</p>'
+      : imported && !closed ? '<p class="muted small">"Not common after all" puts it back on the "To sort" list.</p>' : '',
   });
   if (!values) return;
   if (values.__delete) {

@@ -1,5 +1,8 @@
 # Changelog
 
+## 2026-11-17 a
+- A common purchase that was already withdrawn can still be marked for the tax return, but no longer offers "Not common after all" / "Delete" (that would have broken its withdrawal).
+
 ## 2026-11-10 a
 - Tax: work items get **Amount that counts (optional)**, e.g. only the monitor in a bigger Amazon order.
 - Tax: work items are no longer remembered per shop, so marking one Amazon purchase doesn't mark every Amazon purchase (household services and craftsmen still are).
