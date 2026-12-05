@@ -6,9 +6,10 @@ Run from the project folder:
 
 Statement (Nov 2026): opening 2.000 €, transfer to Revolut −900, rent +650 (Flat A),
 association fee −120 (Flat B), a shop −20, salary +3.500 → closing 5.110 €.
-Month screen for November: salaries 3.000 / 2.000, wallet 800 → Tõnis's share 3.000 − 2.100 = 900 €.
+Month screen for November: salaries 3.000 / 2.000, wallet 800, a fixed cost of 500 € that Tõnis pays (from Revolut)
+→ leftover 3.700, 1.850 private each → deposit 3.000 − 500 − 1.850 = 650; transfer to Revolut 650 + 500 = 1.150 €.
 Starting point: November, 1.000 € apartment money.
-Expected: apartments 1.000 + 650 − 120 = 1.530; common 900 − 900 = 0; personal 5.110 − 1.530 = 3.580.
+Expected: apartments 1.000 + 650 − 120 = 1.530; common 1.150 − 900 = 250; personal 5.110 − 1.530 − 250 = 3.330.
 """
 import importlib.util
 import re
@@ -22,6 +23,7 @@ spec = importlib.util.spec_from_file_location("appspec", HERE / "app.spec.py")
 app = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(app)
 app.PORT = 8768
+app.NOW = "2026-11-20T10:00:00+01:00"
 BASE = f"http://localhost:{app.PORT}/"
 FIX = HERE / "fixtures"
 SHOTS = app.SHOTS
@@ -49,6 +51,7 @@ def run(p):
       s.setIncome('2026-11', 't', 300000);
       s.setIncome('2026-11', 'k', 200000);
       s.put({ id: 'month:2026-11', type: 'month', month: '2026-11', walletBudget: 80000 });
+      s.put({ id: 'fixed:test-rent', type: 'fixed', month: '2026-11', name: 'Rent', amount: 50000, payer: 't', order: 1 });
       s.setTransferDone('2026-11', 't', true);
     }""")
 
@@ -58,6 +61,13 @@ def run(p):
     tab.click()
     t.get_by_test_id("rent-tab-split").click()
     check("Split asks for a statement first", "Import Swedbank CSV" in text(t.get_by_test_id("split-empty")))
+    card = t.get_by_test_id("transfer-card")
+    check(f"transfer to Revolut: 1.150 € even before any statement ({text(t.get_by_test_id('transfer-total'))})",
+          text(t.get_by_test_id("transfer-total")) == "1.150,00 €")
+    check("…made of the 650 € deposit and the 500 € fixed cost",
+          "650,00" in text(card) and "500,00" in text(card) and "big-cost" not in text(card))
+    check("…with a Copy button as the next step", "primary" in t.get_by_test_id("transfer-copy").get_attribute("class"))
+    check("…and a note that the month isn't locked yet", "Not locked yet" in text(card))
 
     print("Import and sort")
     t.get_by_test_id("rent-tab-sort").click()
@@ -96,21 +106,24 @@ def run(p):
 
     print("The three pots")
     check(f"apartments 1.530 € ({pot(t, 'apt')})", pot(t, "apt") == "1.530 €")
-    check(f"common 0 € ({pot(t, 'common')})", pot(t, "common") == "0 €")
-    check(f"personal 3.580 € ({pot(t, 'personal')})", pot(t, "personal") == "3.580 €")
+    check(f"common 250 € ({pot(t, 'common')})", pot(t, "common") == "250 €")
+    check(f"personal 3.330 € ({pot(t, 'personal')})", pot(t, "personal") == "3.330 €")
+    status = text(t.get_by_test_id("transfer-status"))
+    check(f"transfer card: 900 sent, 250 still to send ({status})", "Sent 900,00" in status and "still to send 250,00" in status)
+    check("Copy now offers the rest", "250,00" in text(t.get_by_test_id("transfer-copy")))
     check("the unsorted shop line is pointed out", "1 line is not sorted yet" in text(t.get_by_test_id("split-unsorted")))
     months = text(t.get_by_test_id("split-months"))
-    check(f"month row: 530 apartments, 900 share, −900 sent ✓ ({months.splitlines()[1:3]})",
-          "530 €" in months and "900 €" in months and "-900 €" in months and "✓" in months)
+    check(f"month row: 530 apartments, 1.150 share, −900 sent ✓ ({months.splitlines()[1:3]})",
+          "530 €" in months and "1.150 €" in months and "-900 €" in months and "✓" in months)
     t.screenshot(path=str(SHOTS / "split-phone.png"), full_page=True)
 
     print("Sorting the last line moves it, not the total")
     t.get_by_test_id("split-unsorted").get_by_role("button", name="Sort").click()
     sort_line("Näidispood", "Common")
     t.get_by_test_id("rent-tab-split").click()
-    check(f"common −20 € after a shared purchase ({pot(t, 'common')})", pot(t, "common") == "-20 €")
+    check(f"common 230 € after a shared purchase ({pot(t, 'common')})", pot(t, "common") == "230 €")
     # Paid from this account for the household: you sent 20 € more than your share, so it is yours again.
-    check(f"…and personal 3.600 € ({pot(t, 'personal')})", pot(t, "personal") == "3.600 €")
+    check(f"…and personal 3.350 € ({pot(t, 'personal')})", pot(t, "personal") == "3.350 €")
     check("no unsorted hint any more", t.get_by_test_id("split-unsorted").count() == 0)
 
     print("Opens on Split once set up; undo")
@@ -120,7 +133,7 @@ def run(p):
     t.get_by_role("button", name="Change starting point").click()
     t.locator("#form-dialog").locator('[name="apt"]').fill("1200")
     t.locator("#form-dialog").get_by_role("button", name="Save").click()
-    check("a new starting point moves money from personal to apartments", pot(t, "apt") == "1.730 €" and pot(t, "personal") == "3.400 €")
+    check("a new starting point moves money from personal to apartments", pot(t, "apt") == "1.730 €" and pot(t, "personal") == "3.150 €")
     t.keyboard.press("Control+z")
     t.wait_for_timeout(200)
     check("Ctrl+Z undoes it", pot(t, "apt") == "1.530 €")

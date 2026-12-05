@@ -51,7 +51,13 @@ Every month you enter both salaries, agree on the wallet size, and list the fixe
 
 ## Salary split (My money → Split)
 
-Tõnis's salary lands on Swedbank Estonia. Split shows which part of that account's balance is whose:
+Tõnis's salary lands on Swedbank Estonia. The fixed costs go out from Revolut.
+
+**To Revolut** (top of Split): this month's one transfer from Swedbank to Revolut = his wallet deposit + the fixed costs
+he pays + his big-cost shares (= his salary − his private half). Sent = Swedbank lines of this month sorted as Common;
+still to send = transfer − sent. Copy puts the amount on the clipboard.
+
+The pots below show which part of that account's balance is whose:
 
 - **Apartments** = starting amount + every line sorted to an apartment since the start month (rent in, costs, tax, loan out).
 - **Common** = starting amount + Tõnis's common share for each month from the start month to the statement's month
