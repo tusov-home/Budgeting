@@ -662,3 +662,26 @@ test('nextMonth rolls over the year', () => {
   assert.equal(nextMonth('2026-12'), '2027-01');
   assert.equal(nextMonth('2026-09'), '2026-10');
 });
+
+import { monthTransfer } from '../js/lib/pots.js';
+
+test('monthTransfer: one transfer to Revolut covers deposit, your fixed costs and big-cost shares', () => {
+  const fixed = [{ amount: 50000, payer: 't' }, { amount: 4000, payer: 'k' }];
+  const spreadShares = [{ amount: 2500, payer: 't' }];
+  const plan = monthPlan({ fixed, spreadShares, walletBudget: 80000, incomes: { t: 300000, k: 200000 } });
+  // household 500 + 40 + 25 + 800 = 1365; leftover 3635 → Tõnis 1817,50; deposit 3000 − 525 − 1817,50 = 657,50
+  const lines = [
+    { date: '2026-12-02', amount: -100000, apartment: 'common' },
+    { date: '2026-11-28', amount: -50000, apartment: 'common' }, // last month: not counted
+    { date: '2026-12-03', amount: -9900, apartment: 'none' },
+  ];
+  const r = monthTransfer({ plan, fixed, spreadShares }, lines, '2026-12');
+  assert.equal(r.deposit, 65750);
+  assert.equal(r.fixed, 50000);
+  assert.equal(r.bigCosts, 2500);
+  assert.equal(r.total, 118250); // = 3000 − 1817,50
+  assert.equal(r.total, commonShareOf(plan));
+  assert.equal(r.sent, 100000);
+  assert.equal(r.left, 18250);
+  assert.equal(monthTransfer({ plan: monthPlan({ fixed: [], spreadShares: [], walletBudget: 0, incomes: { t: 0, k: 0 } }) }, [], '2026-12'), null);
+});

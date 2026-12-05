@@ -70,6 +70,30 @@ export function commonShareOf(plan, person = 't') {
   return plan.deposit[person] + plan.paid[person];
 }
 
+/**
+ * This month's transfer from the salary account to Revolut, and what it is made of.
+ * The fixed costs are paid from Revolut, so one transfer covers them all:
+ *   deposit  = your deposit into the shared wallet
+ *   fixed    = fixed costs you pay
+ *   bigCosts = big-cost shares you pay (set aside every month)
+ *   total    = deposit + fixed + bigCosts (= commonShareOf)
+ *   sent     = lines sorted "Common" in this month (made positive)
+ *   left     = total − sent (negative = sent too much)
+ * Returns null when your salary for the month isn't entered yet.
+ */
+export function monthTransfer({ plan, fixed = [], spreadShares = [] }, lines = [], monthKey, person = 't') {
+  if (!plan || !(plan.income[person] > 0)) return null;
+  const mine = (list) => list.filter((c) => c.payer === person).reduce((s, c) => s + c.amount, 0);
+  const deposit = plan.deposit[person];
+  const fixedSum = mine(fixed);
+  const bigCosts = mine(spreadShares);
+  const total = deposit + fixedSum + bigCosts;
+  const sent = -lines
+    .filter((t) => t.apartment === 'common' && t.date.startsWith(monthKey))
+    .reduce((s, t) => s + t.amount, 0);
+  return { deposit, fixed: fixedSum, bigCosts, total, sent, left: total - sent };
+}
+
 /** '2026-12' → '2027-01' */
 export function nextMonth(key) {
   const [y, m] = key.split('-').map(Number);

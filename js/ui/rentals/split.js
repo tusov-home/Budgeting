@@ -6,8 +6,8 @@
 
 import * as store from '../../rentals/store.js';
 import * as state from '../../state.js';
-import { potBalances, commonShareOf, nextMonth } from '../../lib/pots.js';
-import { formatMoney, formatCentsWhole } from '../../lib/money.js';
+import { potBalances, commonShareOf, nextMonth, monthTransfer } from '../../lib/pots.js';
+import { formatMoney, formatCentsWhole, formatCents } from '../../lib/money.js';
 import { monthLabel } from '../../lib/months.js';
 import { esc, toast } from '../dom.js';
 import { openForm } from '../form.js';
@@ -51,6 +51,10 @@ export function calculate() {
 }
 
 export function html(todayKey) {
+  return transferCard(todayKey) + potsHtml(todayKey);
+}
+
+function potsHtml(todayKey) {
   const acct = potAccount();
   if (!acct) {
     return `<section class="card" data-testid="split-empty">
@@ -96,6 +100,62 @@ export function html(todayKey) {
       <button class="btn" data-split="setup">Change starting point</button>
     </section>
     ${howCard()}`;
+}
+
+/**
+ * This month's one transfer from Swedbank to Revolut. The fixed costs go out from Revolut,
+ * so the transfer covers the wallet deposit, the fixed costs you pay and your big-cost shares.
+ */
+function transferCard(todayKey) {
+  const month = todayKey.slice(0, 7);
+  const name = monthLabel(month).replace(/ \d{4}$/, '');
+  const acct = potAccount();
+  const lines = acct ? store.getTransactions().filter((t) => t.accountId === acct.id) : [];
+  const tr = monthTransfer(state.planFor(month), lines, month);
+  if (!tr) {
+    return `<section class="card" data-testid="transfer-card">
+      <h2>To Revolut · ${esc(name)}</h2>
+      <p class="muted" style="margin-top:0">Enter your salary for ${esc(name)} on the Month screen, and the app works out
+        how much to move from Swedbank to Revolut.</p>
+      <button class="btn primary" data-split="month">Open Month</button>
+    </section>`;
+  }
+  const row = (label, cents) => (cents ? `<li><span>${esc(label)}</span><span class="num">${esc(formatCents(cents))}</span></li>` : '');
+  const toCopy = tr.sent > 0 && tr.left > 0 ? tr.left : tr.total;
+  let status = '';
+  if (tr.sent > 0) {
+    const asOf = acct?.balanceDate ? ` (statements up to ${dayLabel(acct.balanceDate, todayKey)})` : '';
+    status = tr.left > 0
+      ? `<p class="status-line" data-testid="transfer-status"><span>Sent ${esc(formatCents(tr.sent))}${esc(asOf)} · still to send <b class="num">${esc(formatCents(tr.left))}</b></span></p>`
+      : `<p class="status-line ok-text" data-testid="transfer-status"><span>✓ Sent ${esc(formatCents(tr.sent))}${tr.left < 0 ? ` · ${esc(formatCents(-tr.left))} more than needed` : ''}</span></p>`;
+  }
+  const earlier = earlierCommon(month);
+  return `<section class="card" data-testid="transfer-card">
+    <div class="card-head"><h2>To Revolut · ${esc(name)}</h2>
+      ${state.isLocked(month) ? '<span class="tag paid">Locked</span>' : '<span class="tag due-soon" title="The budget can still change until both approve it on Month">Not locked yet</span>'}</div>
+    <p class="transfer-total">Move <b class="num" data-testid="transfer-total">${esc(formatMoney(tr.total))}</b> from Swedbank to Revolut</p>
+    <ul class="transfer-parts">
+      ${row('Your deposit into the shared wallet', tr.deposit)}
+      ${row('Fixed costs you pay', tr.fixed)}
+      ${row('Your big-cost shares (set aside)', tr.bigCosts)}
+    </ul>
+    ${status}
+    ${earlier ? `<p class="muted small" data-testid="transfer-earlier">Earlier months: ${earlier > 0
+      ? `${esc(formatCents(earlier))} still to send` : `${esc(formatCents(-earlier))} sent more than needed`}.</p>` : ''}
+    <div class="btn-row" style="margin-top:10px">
+      <button class="btn ${tr.left > 0 ? 'primary' : ''}" data-split="copy" data-amount="${toCopy}" data-testid="transfer-copy">Copy ${esc(formatCents(toCopy))}</button>
+    </div>
+    <p class="muted small" style="margin:8px 0 0">When the transfer shows on a Swedbank statement, sort it as <b>Common</b>: it counts as sent.</p>
+  </section>`;
+}
+
+/** Common money still owed from months before this one (needs the starting point), or 0. */
+function earlierCommon(month) {
+  const calc = calculate();
+  if (!calc) return 0;
+  return calc.result.months
+    .filter((m) => m.month < month)
+    .reduce((s, m) => s + m.share + m.commonOut, calc.pots.common || 0);
 }
 
 /** A thin bar showing the three parts of the balance (only when none is negative). */
@@ -155,8 +215,8 @@ function howCard() {
     <h2>How it works</h2>
     <ul class="muted small" style="margin:0;padding-left:18px">
       <li><b>Apartments</b>: every line sorted to an apartment (rent, fees, repairs, tax, loan) moves this pot.</li>
-      <li><b>Common</b>: each month your share from the Month screen is added; lines you sort as <b>Common</b>
-        (the transfer to Revolut, shared bills you pay from this account) are taken off.</li>
+      <li><b>Common</b>: each month your share from the Month screen is added (the transfer to Revolut above);
+        lines you sort as <b>Common</b> (that transfer, or a shared bill paid from this account) are taken off.</li>
       <li><b>Personal</b>: the rest of the real balance, so the three always add up to what Swedbank shows.</li>
     </ul>
   </section>`;
@@ -195,4 +255,10 @@ export function bind(main, todayKey, go) {
   main.querySelectorAll('[data-split="setup"]').forEach((b) => b.addEventListener('click', () => editStart(todayKey)));
   main.querySelector('[data-split="sort"]')?.addEventListener('click', () => go('sort'));
   main.querySelector('[data-split="import"]')?.addEventListener('click', () => go('import'));
+  main.querySelector('[data-split="month"]')?.addEventListener('click', () => { location.hash = 'month'; });
+  main.querySelector('[data-split="copy"]')?.addEventListener('click', (e) => {
+    const cents = Number(e.currentTarget.dataset.amount);
+    navigator.clipboard?.writeText((cents / 100).toFixed(2)).catch(() => {});
+    toast(`Copied ${formatCents(cents)}: paste it in Swedbank`);
+  });
 }

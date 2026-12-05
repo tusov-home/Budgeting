@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-05 b
+- My money → Split starts with **To Revolut**: this month's one transfer from Swedbank to Revolut. The fixed costs go out from Revolut, so it is your wallet deposit + the fixed costs you pay + your big-cost shares, listed line by line.
+  - Shows what was already sent this month (Swedbank lines sorted as **Common**) and what is still to send; **Copy** puts the amount on the clipboard for the Swedbank app.
+  - Says whether the month is locked yet (the amount can still change until both approve it on Month), and mentions earlier months still owing.
+
 ## 2026-12-05 a
 - **Rentals is now "My money"** (still only on Tõnis's devices, same private Sheet).
 - **New: Split** (My money's first section): your Swedbank salary account in three pots that always add up to the real balance:
