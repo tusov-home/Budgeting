@@ -24,7 +24,7 @@
 //   rpaid      a bill's payment marked as paid by hand: { billId, due }
 
 import { mergeRecords } from '../lib/merge.js';
-import { payeeKey, detailsKey, defaultCategory, ruleFor, matchText, makeParts } from '../lib/rentals.js';
+import { payeeKey, detailsKey, defaultCategory, ruleFor, matchText, makeParts, hasCategory } from '../lib/rentals.js';
 import { transactionKey } from '../lib/revolut.js';
 
 const KEYS = {
@@ -180,6 +180,8 @@ export function getSettings() {
     apartments: { a: 'Apartment 1', b: 'Apartment 2', ...(s.apartments || {}) },
     share: s.share ?? 50,
     rates: s.rates || {},
+    // Salary split (My money → Split): { accountId, start: 'YYYY-MM', apt, common } or null
+    pots: s.pots || null,
   };
 }
 
@@ -222,9 +224,9 @@ export function suggestionFor(tx) {
   }
   if (!r) return null;
   // A remembered "rent" for money going out makes no sense: fall back to a cost.
-  const category = r.apartment === 'none' ? null
+  const category = !hasCategory(r.apartment) ? null
     : (tx.amount < 0 && r.category === 'rent') ? defaultCategory(tx.amount) : r.category;
-  return { apartment: r.apartment, category, source, rule: rule || null, split: r.apartment === 'none' ? null : r.split || null };
+  return { apartment: r.apartment, category, source, rule: rule || null, split: !hasCategory(r.apartment) ? null : r.split || null };
 }
 
 /** The payee's last category, even when its apartment is unclear (mixed): a good start for the form. */
@@ -293,7 +295,7 @@ export function importStatement(st) {
 export function sortTx(id, apartment, category, { remember = 'payee', ruleText = '', ruleRange = null, split = null, forMonth = undefined } = {}) {
   const tx = get(id);
   if (!tx) return;
-  const cat = apartment === 'none' ? null : category;
+  const cat = hasCategory(apartment) ? category : null;
   // split: { firstAmount, category2 } → two parts; remembered too, so next month suggests the same split.
   const parts = cat && split ? makeParts(tx.amount, cat, split.firstAmount, split.category2) : null;
   const keep = parts ? split : null;
@@ -306,7 +308,7 @@ export function sortTx(id, apartment, category, { remember = 'payee', ruleText =
     const dKey = detailsKey(tx.party, tx.details);
     if (pKey) {
       const old = get(`rpayee:${pKey}`);
-      const mixed = Boolean(old && (old.mixed || (old.apartment !== apartment && apartment !== 'none' && old.apartment !== 'none')));
+      const mixed = Boolean(old && (old.mixed || (old.apartment !== apartment && hasCategory(apartment) && hasCategory(old.apartment))));
       changes.push({ id: `rpayee:${pKey}`, type: 'rpayee', apartment, category: cat, mixed, split: keep });
     }
     if (dKey) changes.push({ id: `rpayee:d:${dKey}`, type: 'rpayee', apartment, category: cat, split: keep });
@@ -351,7 +353,7 @@ export function acceptSuggestion(id) {
 export function addManual({ accountId: acct, date, amount, currency, party, apartment, category }) {
   return put({
     id: newId('rtx'), type: 'rtx', month: date.slice(0, 7), accountId: acct || null, date, amount, currency,
-    party, details: '', apartment, category: apartment === 'none' ? null : category, source: 'manual',
+    party, details: '', apartment, category: hasCategory(apartment) ? category : null, source: 'manual',
   })[0];
 }
 

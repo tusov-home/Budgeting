@@ -154,7 +154,7 @@ def run(p):
     sort_line("Šokolaadi", "Flat B", "repairs")
     sort_line("Kuutasu", "Both", "fees")
     sort_line("Försäkring", "Flat B", "insurance")
-    sort_line("Egen överföring", "Not rental")
+    sort_line("Egen överföring", "Personal")
     sort_line("Swedbank avgift", "Both", "fees")
     check("everything sorted", t.get_by_test_id("rent-unsorted").inner_text() == "0")
     check("sorted lines are listed with their choice", "Flat B · Repairs" in t.locator("main").inner_text())

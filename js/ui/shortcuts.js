@@ -4,14 +4,14 @@
 import { isFormOpen } from './form.js';
 
 export const SHORTCUTS = [
-  { keys: ['1', '…', '6'], label: 'Screens in tab order: Month, Wallet, Purchases, Big costs, (Rentals,) Settings', action: null },
-  { keys: ['I'], label: 'Import statement (Revolut; Swedbank on Rentals)', action: 'import' },
+  { keys: ['1', '…', '6'], label: 'Screens in tab order: Month, Wallet, Purchases, Big costs, (My money,) Settings', action: null },
+  { keys: ['I'], label: 'Import statement (Revolut; Swedbank on My money)', action: 'import' },
   { keys: ['←', '→'], label: 'Previous / next month', action: null },
   { keys: ['T'], label: 'Jump to this month', action: 'today' },
   { keys: ['C'], label: 'Check in the Revolut balance', action: 'checkin' },
   { keys: ['A'], label: 'Add money to the wallet', action: 'topup' },
-  { keys: ['/'], label: 'Search sorted lines (on Rentals)', action: 'search' },
-  { keys: ['N'], label: 'Add big cost (on Big costs); add by hand or a recurring payment (on Rentals)', action: 'new' },
+  { keys: ['/'], label: 'Search sorted lines (on My money)', action: 'search' },
+  { keys: ['N'], label: 'Add big cost (on Big costs); add by hand or a recurring payment (on My money)', action: 'new' },
   { keys: ['F'], label: 'Add fixed cost', action: 'fixed' },
   { keys: ['Ctrl', 'Z'], label: 'Undo', action: null },
   { keys: ['Ctrl', 'Y'], label: 'Redo (also Ctrl+Shift+Z)', action: null },

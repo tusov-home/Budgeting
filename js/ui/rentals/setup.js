@@ -71,7 +71,7 @@ export function html(todayKey) {
         <li>Account numbers are shown shortened (…1234).</li>
       </ul>
       <div class="btn-row" style="margin-top:10px">
-        <button class="btn danger" type="button" data-rent="clear">Remove rentals data from this device</button>
+        <button class="btn danger" type="button" data-rent="clear">Remove My money data from this device</button>
       </div>
     </section>`;
 }
@@ -130,7 +130,7 @@ export function bind(main) {
   main.querySelector('[data-rent="clear"]')?.addEventListener('click', async () => {
     const synced = rsync.isConfigured() && store.pendingCount() === 0;
     const ok = await openForm({
-      title: 'Remove rentals data from this device?',
+      title: 'Remove My money data from this device?',
       fields: [],
       submitLabel: 'Remove',
       extraHtml: `<p class="muted" style="margin-top:0">${synced

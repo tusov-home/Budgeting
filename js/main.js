@@ -166,7 +166,7 @@ function doRedo() {
 
 function doSync() {
   if (currentView() === 'rentals') {
-    if (!rentalsSync.isConfigured()) toast('Private Sheet not set up yet (Rentals → Setup)');
+    if (!rentalsSync.isConfigured()) toast('Private Sheet not set up yet (My money → Setup)');
     else rentalsSync.syncNow().then((ok) => toast(ok ? 'Synced (private Sheet)' : 'Sync failed, will retry'));
     return;
   }

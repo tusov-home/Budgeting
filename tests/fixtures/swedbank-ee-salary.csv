@@ -1,0 +1,10 @@
+"Kliendi konto";"Reatüüp";"Kuupäev";"Saaja/Maksja";"Selgitus";"Summa";"Valuuta";"Deebet/Kreedit";"Arhiveerimistunnus";"Tehingu tüüp";"Viitenumber";"Dokumendi number";
+"EE009876543210987654";"10";"01.11.2026";"";"Algsaldo";"2000,00";"EUR";"K";"";"AS";"";"";
+"EE009876543210987654";"20";"02.11.2026";"Näidis Pere";"Ühine rahakott november";"900,00";"EUR";"D";"2026110200001111";"MK";"";"";
+"EE009876543210987654";"20";"05.11.2026";"Mari Maasikas";"Üür november, korter 1";"650,00";"EUR";"K";"2026110500002222";"MK";"";"";
+"EE009876543210987654";"20";"10.11.2026";"Korteriühistu Näide 2";"Hoolduskulu november";"120,00";"EUR";"D";"2026111000003333";"MK";"";"";
+"EE009876543210987654";"20";"20.11.2026";"Näidispood OÜ";"Kaardimakse";"20,00";"EUR";"D";"2026112000004444";"MK";"";"";
+"EE009876543210987654";"20";"27.11.2026";"Näidisfirma GmbH";"Palk november";"3500,00";"EUR";"K";"2026112700005555";"MK";"";"";
+"EE009876543210987654";"82";"30.11.2026";"";"Käive";"1040,00";"EUR";"D";"";"KK";"";"";
+"EE009876543210987654";"82";"30.11.2026";"";"Käive";"4150,00";"EUR";"K";"";"KK";"";"";
+"EE009876543210987654";"86";"30.11.2026";"";"Lõppsaldo";"5110,00";"EUR";"K";"";"LS";"";"";

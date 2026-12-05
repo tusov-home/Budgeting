@@ -615,3 +615,50 @@ test('tax: caps, labour part, warnings', () => {
   assert.equal(eligibleOf({ kind: 'work', amount: 35000, part: 21000, person: 't' }), 21000);
   assert.equal(taxSummary([{ kind: 'work', amount: 35000, part: 21000, person: 't' }]).work.byPerson.t, 21000);
 });
+
+// ---------- salary account pots (lib/pots.js) ----------
+import { potBalances, commonShareOf, nextMonth } from '../js/lib/pots.js';
+
+test('potBalances splits the account into apartments, common and personal', () => {
+  const r = potBalances({
+    balance: 500000, balanceDate: '2026-11-30', start: '2026-11', openApt: 100000, openCommon: 0,
+    lines: [
+      { date: '2026-10-30', amount: 350000, apartment: 'none' }, // before the start: ignored
+      { date: '2026-11-02', amount: -90000, apartment: 'common' }, // transfer to Revolut
+      { date: '2026-11-05', amount: 45000, apartment: 'a' }, // rent
+      { date: '2026-11-10', amount: -12000, apartment: 'b' }, // association fee
+      { date: '2026-11-28', amount: 350000, apartment: 'none' }, // salary
+      { date: '2026-11-29', amount: -2000, apartment: null }, // not sorted yet
+      { date: '2026-12-01', amount: -50000, apartment: 'a' }, // after the balance date: ignored
+    ],
+    commonShares: { '2026-10': 99900, '2026-11': 130000, '2026-12': 130000 },
+  });
+  // apartments 1000 + 450 − 120 = 1330; common 1300 − 900 = 400; personal 5000 − 1330 − 400 = 3270
+  assert.equal(r.apt, 133000);
+  assert.equal(r.common, 40000);
+  assert.equal(r.personal, 327000);
+  assert.equal(r.unsorted, 1);
+  assert.deepEqual(r.months.map((m) => m.month), ['2026-11']);
+  assert.equal(r.months[0].personalIn, 348000);
+});
+
+test('potBalances lists every month from the start, newest first', () => {
+  const r = potBalances({ balance: 0, balanceDate: '2027-01-15', start: '2026-11', lines: [], commonShares: {} });
+  assert.deepEqual(r.months.map((m) => m.month), ['2027-01', '2026-12', '2026-11']);
+  assert.equal(r.personal, 0);
+});
+
+test('commonShareOf = your salary − your private half', () => {
+  const plan = monthPlan({
+    fixed: [{ amount: 50000, payer: 't' }], spreadShares: [], walletBudget: 80000,
+    incomes: { t: 300000, k: 200000 },
+  });
+  // household 1300, leftover 3700 → 1850 private each; Tõnis: 3000 − 1850 = 1150 (650 deposit + 500 rent)
+  assert.equal(commonShareOf(plan), 115000);
+  assert.equal(commonShareOf(monthPlan({ fixed: [], spreadShares: [], walletBudget: 80000, incomes: { t: 0, k: 200000 } })), 0);
+});
+
+test('nextMonth rolls over the year', () => {
+  assert.equal(nextMonth('2026-12'), '2027-01');
+  assert.equal(nextMonth('2026-09'), '2026-10');
+});

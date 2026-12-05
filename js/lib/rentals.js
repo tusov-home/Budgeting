@@ -2,7 +2,8 @@
 //
 // A rental transaction ("rtx") is one line from a Swedbank statement (or typed in):
 //   { date, amount (cents, − = money out), currency: 'EUR'|'SEK', apartment, category }
-// apartment: 'a' | 'b' | 'both' (split evenly) | 'none' (not rental: transfers, private) | null (not sorted yet)
+// apartment: 'a' | 'b' | 'both' (split evenly) | 'common' (household money: Revolut transfer, shared bills)
+//            | 'none' (not rental: salary, private) | null (not sorted yet)
 
 /**
  * Categories. `de` is the usual German word, to help when filling in the German
@@ -26,6 +27,9 @@ export const CATEGORIES = [
   { id: 'tax-ee', label: 'Estonian income tax', de: 'ausländische Steuer', kind: 'tax' },
   { id: 'principal', label: 'Loan repayment (principal)', de: 'Tilgung', kind: 'other' },
 ];
+
+/** Lines for an apartment have a category; 'common' and 'none' don't. */
+export const hasCategory = (apartment) => apartment === 'a' || apartment === 'b' || apartment === 'both';
 
 export const categoryById = (id) => CATEGORIES.find((c) => c.id === id) || null;
 

@@ -5,19 +5,20 @@ import { CATEGORIES, categoryById } from '../../lib/rentals.js';
 import { formatMoney } from '../../lib/money.js';
 import { esc } from '../dom.js';
 
-/** 'a' → "Apartment 1" (your name for it), 'both' → "Both", 'none' → "Not rental". */
+/** 'a' → "Apartment 1" (your name for it), 'both' → "Both", 'common' → "Common", 'none' → "Personal". */
 export function aptLabel(apartment) {
   const names = store.getSettings().apartments;
   if (apartment === 'a' || apartment === 'b') return names[apartment];
   if (apartment === 'both') return 'Both';
-  if (apartment === 'none') return 'Not rental';
+  if (apartment === 'common') return 'Common';
+  if (apartment === 'none') return 'Personal';
   return 'Not sorted';
 }
 
 export const aptOptions = (withNone = true) => {
   const names = store.getSettings().apartments;
   const opts = [{ value: 'a', label: names.a }, { value: 'b', label: names.b }, { value: 'both', label: 'Both' }];
-  return withNone ? [...opts, { value: 'none', label: 'Not rental' }] : opts;
+  return withNone ? [...opts, { value: 'common', label: 'Common' }, { value: 'none', label: 'Personal' }] : opts;
 };
 
 /** Category choices; money in shows income first, money out shows costs first. */

@@ -2,7 +2,7 @@
 
 import * as store from '../../rentals/store.js';
 import { parseSwedbank, decodeStatement } from '../../lib/swedbank.js';
-import { defaultCategory, partsOf, makeParts, hasRange, rangeAround } from '../../lib/rentals.js';
+import { hasCategory, defaultCategory, partsOf, makeParts, hasRange, rangeAround } from '../../lib/rentals.js';
 import { formatMoney } from '../../lib/money.js';
 import { dateKeyOf, monthLabel } from '../../lib/months.js';
 import { esc, toast } from '../dom.js';
@@ -130,17 +130,18 @@ export async function sortForm(t) {
     introHtml: `<p class="muted" style="margin-top:0" data-testid="rent-sort-info">${esc(dayLabel(t.date, dateKeyOf(new Date())))} · ${amountHtml(t.amount, t.currency)}
       ${t.details ? `<br>${esc(t.details)}` : ''}${t.ref ? `<br>Reference number: ${esc(t.ref)}` : ''}</p>`,
     fields: [
-      { name: 'apartment', label: 'Apartment', type: 'choice', value: apartment, options: aptOptions(true) },
+      { name: 'apartment', label: 'Belongs to', type: 'choice', value: apartment, options: aptOptions(true) },
       { name: 'category', label: 'Category', type: 'select', value: category, options: categoryOptions(t.amount),
-        hint: 'Not needed for "Not rental".' },
+        hint: 'Only for an apartment (not for Common or Personal).',
+        showIf: { field: 'apartment', value: ['a', 'b', 'both'] } },
       { name: 'split', label: 'Split into two parts?', type: 'choice', value: split ? 'yes' : 'no',
-        options: [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes, e.g. rent + utilities' }] },
+        options: [{ value: 'no', label: 'No' }, { value: 'yes', label: 'Yes, e.g. rent + utilities' }], showIf: { field: 'apartment', value: ['a', 'b', 'both'] } },
       { name: 'firstAmount', label: 'Amount for the category above', type: 'money', value: split ? split.firstAmount : null,
-        showIf: { field: 'split', value: 'yes' },
+        showIf: [{ field: 'apartment', value: ['a', 'b', 'both'] }, { field: 'split', value: 'yes' }],
         hint: `For example the rent. The rest of ${formatMoney(Math.abs(t.amount), t.currency)} goes to the category below.` },
       { name: 'category2', label: 'Category for the rest', type: 'select',
         value: split ? split.category2 : (t.amount >= 0 ? 'utilities-in' : 'cost-other'),
-        options: categoryOptions(t.amount), showIf: { field: 'split', value: 'yes' } },
+        options: categoryOptions(t.amount), showIf: [{ field: 'apartment', value: ['a', 'b', 'both'] }, { field: 'split', value: 'yes' }] },
       { name: 'forMonth', label: 'For month', type: 'month', value: t.forMonth || t.date.slice(0, 7),
         hint: 'For rent paid early or late: the month it is for. Used in Month by month; the Year table counts by the date paid.' },
       { name: 'remember', label: 'Remember for next time', type: 'choice', value: byText ? 'text' : 'payee',
@@ -160,7 +161,7 @@ export async function sortForm(t) {
     submitLabel: 'Save',
     deleteLabel: t.source === 'manual' || t.apartment ? 'Delete' : null,
     validate: (v) => {
-      if (v.split === 'yes' && v.apartment !== 'none' && !makeParts(t.amount, v.category, v.firstAmount, v.category2)) {
+      if (v.split === 'yes' && hasCategory(v.apartment) && !makeParts(t.amount, v.category, v.firstAmount, v.category2)) {
         return `The amount for the first part must be more than 0 and less than ${formatMoney(Math.abs(t.amount), t.currency)}.`;
       }
       if (v.remember === 'text' && !v.ruleText.trim()) return 'Please enter the text to look for, or choose "By payee".';
@@ -178,14 +179,14 @@ export async function sortForm(t) {
     toast('Deleted', { label: 'Undo', run: store.undo });
     return;
   }
-  const splitChoice = values.split === 'yes' && values.apartment !== 'none'
+  const splitChoice = values.split === 'yes' && hasCategory(values.apartment)
     ? { firstAmount: values.firstAmount, category2: values.category2 } : null;
   store.sortTx(t.id, values.apartment, values.category, {
     remember: values.remember === 'no' ? false : values.remember, ruleText: values.ruleText, split: splitChoice,
     forMonth: values.forMonth || null,
     ruleRange: values.ruleAmount === 'range' ? { min: values.ruleMin, max: values.ruleMax } : null,
   });
-  toast(`${t.party || 'Line'}: ${aptLabel(values.apartment)}${values.apartment === 'none' ? '' : ` · ${catLabel(values.category)}`}`,
+  toast(`${t.party || 'Line'}: ${aptLabel(values.apartment)}${!hasCategory(values.apartment) ? '' : ` · ${catLabel(values.category)}`}`,
     { label: 'Undo', run: store.undo });
 }
 
@@ -202,7 +203,7 @@ export async function addManual() {
       { name: 'currency', label: 'Currency', type: 'choice', value: 'EUR', options: [{ value: 'EUR', label: 'EUR' }, { value: 'SEK', label: 'SEK' }] },
       { name: 'account', label: 'From account', type: 'select', value: '',
         options: [{ value: '', label: 'Cash / other' }, ...accounts.map((a) => ({ value: a.id, label: a.name }))] },
-      { name: 'apartment', label: 'Apartment', type: 'choice', value: 'a', options: aptOptions(false) },
+      { name: 'apartment', label: 'Belongs to', type: 'choice', value: 'a', options: aptOptions(false) },
       { name: 'category', label: 'Category', type: 'select', value: 'repairs', options: categoryOptions(-1) },
     ],
     submitLabel: 'Add',

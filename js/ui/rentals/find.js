@@ -79,7 +79,7 @@ function resultsHtml(todayKey) {
 export function html(todayKey) {
   const years = [...new Set(store.getSorted().map((t) => t.date.slice(0, 4)))].sort().reverse();
   const names = store.getSettings().apartments;
-  const apts = [['all', 'All'], ['a', names.a], ['b', names.b], ['both', 'Both'], ['none', 'Not rental']];
+  const apts = [['all', 'All'], ['a', names.a], ['b', names.b], ['both', 'Both'], ['common', 'Common'], ['none', 'Personal']];
   return `<section class="card" data-testid="rent-find">
     <div class="field" style="margin-top:0">
       <label for="find-q">Search sorted lines</label>

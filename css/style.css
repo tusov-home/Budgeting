@@ -426,6 +426,8 @@ dialog.is-scrolling .dialog-actions { border-top-color: var(--line); }
 }
 .seg input:checked + label { background: var(--accent); color: var(--accent-ink); }
 .seg input:focus-visible + label { outline: 3px solid var(--accent); outline-offset: 1px; }
+/* Five or more choices (e.g. "Belongs to" on My money): wrap whole choices onto a second row instead of squeezing them. */
+.seg:has(> input:nth-of-type(5)) label { flex: 1 0 auto; white-space: nowrap; }
 
 .check-field { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 
@@ -547,3 +549,22 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 /* Tax page */
 .tax-tag { padding: 0 6px; font-size: 0.72rem; vertical-align: 1px; background: var(--accent-soft); color: var(--accent); }
 .tax-page .row .tag { margin-top: 4px; }
+
+/* ---------- My money → Split (salary account pots) ---------- */
+.stats.pots { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.stat.pot { padding: 10px; min-width: 0; }
+.stat.pot .v { overflow-wrap: anywhere; }
+@media (max-width: 380px) {
+  .stat.pot { padding: 8px 6px; }
+  .stat.pot .v { font-size: 1rem; }
+  .stat.pot .k { font-size: 0.72rem; white-space: nowrap; }
+  .pot-dot { width: 7px; height: 7px; margin-right: 3px; }
+}
+.pot-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }
+.pot-bar { display: flex; height: 10px; border-radius: 5px; overflow: hidden; gap: 2px; margin: 4px 0 12px; }
+.pot-personal { background: var(--t-color); }
+.pot-apt { background: var(--w-color); }
+.pot-common { background: var(--accent); }
+.status-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0 0;
+  font-size: 0.88rem; color: var(--ink-soft); }
+.status-line .btn { flex: none; }
