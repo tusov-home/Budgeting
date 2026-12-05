@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-05 a
+- **Rentals is now "My money"** (still only on Tõnis's devices, same private Sheet).
+- **New: Split** (My money's first section): your Swedbank salary account in three pots that always add up to the real balance:
+  - **Apartments**: rental money: every line sorted to an apartment (rent in, fees, repairs, tax, loan out).
+  - **Common**: your household share from the Month screen (your salary − your private half: the Revolut deposit plus the costs you pay), minus lines sorted as **Common**.
+  - **Personal**: the rest.
+  - Month by month: apartment result, common share, what was sent (✓ when the transfer is ticked on Month), personal in/out.
+  - One-time **starting point**: a month and how much apartment money was on the account on its 1st.
+  - Lines not sorted yet count as personal, with a hint and a Sort button.
+- Sorting a Swedbank line: **Belongs to** now offers **Common** (Revolut transfer, shared bills) and **Personal** (was "Not rental"). Category and split are only asked for an apartment.
+- Forms with five or more choices wrap whole choices onto a second row on narrow phones.
+
 ## 2026-11-17 a
 - A common purchase that was already withdrawn can still be marked for the tax return, but no longer offers "Not common after all" / "Delete" (that would have broken its withdrawal).
 

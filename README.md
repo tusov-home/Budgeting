@@ -49,6 +49,20 @@ Every month you enter both salaries, agree on the wallet size, and list the fixe
   half-yearly, quarterly) sets aside amount ÷ period every month. The share counts as paid by
   whoever pays the bill.
 
+## Salary split (My money → Split)
+
+Tõnis's salary lands on Swedbank Estonia. Split shows which part of that account's balance is whose:
+
+- **Apartments** = starting amount + every line sorted to an apartment since the start month (rent in, costs, tax, loan out).
+- **Common** = starting amount + Tõnis's common share for each month from the start month to the statement's month
+  + lines sorted as **Common** (money out, so they lower it). Common share = his salary − his private half
+  (Month screen) = his Revolut deposit + the fixed costs and big-cost shares he pays himself. 0 while his salary
+  for that month isn't entered. Negative = he sent more than his share.
+- **Personal** = real balance (latest statement) − apartments − common. Lines not sorted yet count here.
+- Only lines of the chosen account, dated from the 1st of the start month up to the balance date, count.
+- Starting point (`rsettings.pots = { accountId, start, apt, common }`): the month and what the apartment and common pots
+  held on its 1st. Kept in the private rentals data, never in the household Sheet.
+
 ## Screens
 
 In the order of the monthly routine. The app opens on Month until the month is locked, then on Wallet.
@@ -60,7 +74,7 @@ In the order of the monthly routine. The app opens on Month until the month is l
 | Purchases | Helper for the check-in, in steps: 1. import and sort, 2. withdraw; reminds after 7 days without sorting. Import the Revolut CSV, sort purchases into common/personal (with suggestions per shop), withdraw the common total; "Already settled before…" clears old purchases without affecting suggestions; recent withdrawals |
 | Big costs | Spread purchases and recurring bills |
 | Tax (from Purchases) | The year's household items for the joint German tax return: household services and craftsmen (§ 35a; labour part, invoice, cash check, estimated credit) and work items per person. Marked on common purchases and big costs, or added (e.g. from the landlord's utility statement). Copy as a table. |
-| Rentals | **Only on Tõnis's devices.** Private page for the Swedbank accounts (Estonia EUR, Sweden SEK) and the two rental apartments: Overview (balances, upcoming payments, month by month), Sort (import Swedbank CSV, sort lines to apartment + category, suggestions per payee or by your text rules, e.g. a policy number), Find (search and filter sorted lines; the Year table's rows and numbers open it), Bills (recurring payments), Year (income, costs, result and your share per apartment; copy as a table), Setup (names, share, SEK rates, private Sheet) |
+| My money (was Rentals) | **Only on Tõnis's devices.** Private page for the Swedbank accounts (Estonia EUR, Sweden SEK) and the two rental apartments: **Split** (the salary account in three pots: personal, apartments, common; see below), Overview (balances, upcoming payments, month by month), Sort (import Swedbank CSV, sort lines to apartment + category, suggestions per payee or by your text rules, e.g. a policy number), Find (search and filter sorted lines; the Year table's rows and numbers open it), Bills (recurring payments), Year (income, costs, result and your share per apartment; copy as a table), Setup (names, share, SEK rates, private Sheet) |
 | Settings | Names, whose phone, sync, backup, shortcuts, privacy |
 
 ## Keyboard shortcuts
@@ -107,9 +121,10 @@ js/ui/taxfields.js     the "For the tax return" form fields (purchases, big cost
 js/ui/tax.js           the Tax page (#tax)
 js/lib/swedbank.js     reading Swedbank Estonia / Sweden CSV statements (pure)
 js/lib/rentals.js      rental categories, year and month totals, recurring payments (pure)
+js/lib/pots.js         salary split: apartments / common / personal pots (pure)
 js/rentals/store.js    Rentals data (own records "hr.*", never in the household Sheet)
 js/rentals/sync.js     sync with Tõnis's private Sheet
-js/ui/rentals/         the Rentals screen: index (sections), overview, sort, find, bills, year, setup
+js/ui/rentals/         the My money screen: index (sections), split, overview, sort, find, bills, year, setup
 apps-script/Code.gs    the backend you paste into the Google Sheet
 sw.js, manifest.webmanifest, icons/   offline start and "Add to Home screen"
 tests/                 unit tests + Playwright end-to-end tests (made-up data)
@@ -124,7 +139,7 @@ changed the same record, the newer change wins.
 
 **Rentals** (Tõnis only) has its own records, stored as `hr.*` in the browser and synced to a separate private Sheet:
 `rsettings` (apartment names, your share, SEK per EUR per year), `racct` (account with its latest balance from a statement),
-`rtx` (one transaction; `apartment` null until sorted, then `a`, `b`, `both` or `none`, plus a `category`;
+`rtx` (one transaction; `apartment` null until sorted, then `a`, `b`, `both`, `common` (household money: Revolut transfer, shared bills) or `none` (personal), plus a `category`;
 `forMonth` (YYYY-MM) when a payment is for another month, used by Month by month; a split payment also has `parts: [{ category, amount }]`, e.g. rent + utilities, remembered as `split: { firstAmount, category2 }` with the payee or rule),
 `rpayee` (remembered choice per payee, and per payee + exact description; a payee used for both apartments is marked `mixed` and not guessed),
 `rrule` (your rule: lines whose payee, description or reference number contain `text`, optionally only with an amount between `min` and `max`, go to an apartment and category; a rule with an amount range wins, then the longest text),
@@ -139,6 +154,7 @@ python3 tests/update.spec.py       # a new version arrives on reload despite Git
 python3 tests/close.spec.py        # closing down last month on two phones, reopening
 python3 tests/tax.spec.py          # Tax page: marking purchases and big costs, utility statement, warnings, shared
 python3 tests/rentals.spec.py      # Rentals: only for Tõnis, Swedbank import, sorting, bills, year, private Sheet
+python3 tests/split.spec.py        # My money → Split: the three pots, Common/Personal sorting, phones 340–412 px, laptop
 ```
 
 Test data in `tests/fixtures/` is made up.

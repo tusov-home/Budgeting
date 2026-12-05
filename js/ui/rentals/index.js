@@ -1,5 +1,5 @@
-// Rentals screen: Tõnis's private page for the Swedbank accounts and the rental apartments.
-// Shown only on devices set to Tõnis. Sections: Overview, Sort, Bills, Year, Setup.
+// My money screen (route #rentals): Tõnis's private page for the Swedbank accounts and the rental apartments.
+// Shown only on devices set to Tõnis. Sections: Split, Overview, Sort, Find, Bills, Year, Setup.
 // Data: js/rentals/store.js (never in the shared household Sheet).
 
 import * as store from '../../rentals/store.js';
@@ -10,8 +10,10 @@ import * as bills from './bills.js';
 import * as year from './year.js';
 import * as setup from './setup.js';
 import * as find from './find.js';
+import * as split from './split.js';
 
 const SECTIONS = [
+  { id: 'split', label: 'Split' },
   { id: 'overview', label: 'Overview' },
   { id: 'sort', label: 'Sort' },
   { id: 'find', label: 'Find' },
@@ -23,13 +25,14 @@ const SECTIONS = [
 let section = null; // chosen section (null = pick: Sort when there is something to sort)
 let shownYear = null;
 
-/** The Rentals tab is only for Tõnis's devices. */
+/** The My money tab is only for Tõnis's devices. */
 export const isVisibleFor = (me) => me === 't';
 
 function currentSection() {
   if (section) return section;
   if (!store.hasData()) return 'setup';
-  return store.getUnsorted().length ? 'sort' : 'overview';
+  if (store.getUnsorted().length) return 'sort';
+  return store.getSettings().pots ? 'split' : 'overview';
 }
 
 export function render(main, ctx) {
@@ -48,12 +51,13 @@ export function render(main, ctx) {
   else if (current === 'year') body = year.html(y, yearNav);
   else if (current === 'setup') body = setup.html(todayKey);
   else if (current === 'find') body = find.html(todayKey);
+  else if (current === 'split') body = split.html(todayKey);
   else body = overview.html(todayKey, y, yearNav);
 
   main.innerHTML = `
     <div class="stack rentals">
       <div class="rent-head">
-        <div class="seg rent-tabs" role="tablist" aria-label="Rentals sections">
+        <div class="seg rent-tabs" role="tablist" aria-label="My money sections">
           ${SECTIONS.map((s) => `<button type="button" role="tab" data-section="${s.id}" aria-selected="${s.id === current}"
             data-testid="rent-tab-${s.id}">${esc(s.label)}${s.id === 'sort' && waiting ? ` <span class="tab-count">${waiting}</span>` : ''}</button>`).join('')}
         </div>
@@ -83,6 +87,13 @@ export function render(main, ctx) {
   else if (current === 'bills') bills.bind(main);
   else if (current === 'year') year.bind(main, y, openFind);
   else if (current === 'setup') setup.bind(main);
+  else if (current === 'split') {
+    split.bind(main, todayKey, (where) => {
+      if (where === 'import') return importAction(main, ctx);
+      section = where;
+      render(main, ctx);
+    });
+  }
   else overview.bind(main);
 }
 
