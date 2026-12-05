@@ -108,6 +108,8 @@ On a phone, **swipe left / right** to move between the screens.
 ## Files
 
 ```
+CLAUDE.md              working rules for Claude sessions
+docs/STYLE.md          Budgeting's own look and rules (shared phone rules: mobile.md in the skill)
 index.html             page structure
 css/style.css          the look (light + dark mode)
 js/main.js             starts the app, routing, wires modules together
