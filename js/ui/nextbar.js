@@ -1,6 +1,6 @@
 // The next-step bar: one line just above the bottom tabs, on every page, with the one next
 // action of the household routines and a button that does it. So the next step is always
-// in thumb reach and nobody has to scroll or look for it (skill §3b, mobile.md §1).
+// in thumb reach and nobody has to scroll or look for it (skill §3b, mobile.md §6).
 //
 // js/lib/nextstep.js decides WHAT is next (pure, tested); this module gathers the facts,
 // draws the bar and runs the action.
