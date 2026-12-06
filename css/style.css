@@ -651,3 +651,18 @@ a.nextbar-btn { color: var(--accent-ink); }
 .withdraw-card .btn-row { flex-direction: column; align-items: stretch; }
 #form-dialog .dialog-actions:has(a.btn.primary) { flex-direction: column-reverse; align-items: stretch; }
 #form-dialog .dialog-actions:has(a.btn.primary) .btn { width: 100%; }
+
+/* Typing on a phone (js/ui/keyboard.js): the bars step aside so the keyboard leaves room for the field. */
+body.typing .tabs, body.typing .nextbar { display: none; }
+body.typing { padding-bottom: 16px; }
+body.typing .toast { bottom: 16px; }
+
+/* Error safety net (js/errors.js) */
+.error-banner { background: var(--bad-soft); color: var(--ink); }
+.error-banner[hidden], .banner[hidden] { display: none; }
+.error-actions { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
+.error-actions .link-btn { min-height: 44px; }
+
+/* Form draft restored after the app was closed (js/ui/form.js) */
+.draft-note { margin: 0 0 12px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--accent-soft); font-size: 0.88rem; }
+.draft-note .link-btn { min-height: 44px; }

@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-06 f
+- **Typing on the phone:** the tab bar and the next-step bar step aside while a field has focus, so the keyboard leaves room for what you type; a focused field is never left behind a bar.
+- **Safety net for errors:** if something breaks, a banner says "Something went wrong. Your data is safe." with **Reload** and **Copy details**. A short note goes into a local error log (this phone only, last 20; Settings → Privacy: copy or clear).
+- **Content security policy:** the page may only load its own files and talk to Google Apps Script, so even a bug can't send data anywhere else.
+- **Forms survive the app being closed:** what you typed into an open form is kept on the phone; after a restart the app says so, and opening the same form fills it in again ("Start empty" throws it away). Saving or cancelling deletes it.
+- Fix: closing a form with Esc/Back and opening another one right away could leave the first one's "closed" event to the second.
+
 ## 2026-12-06 e
 - **My money sections all visible at once:** Split, Overview, Sort, Find / Bills, Year, Setup in two rows on a phone (one row when there is room). No more swiping the section names to reach Setup.
 - **Swiping inside something that scrolls sideways** (e.g. the wide Year table) scrolls that thing and no longer flips to the next screen.

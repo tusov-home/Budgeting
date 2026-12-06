@@ -84,7 +84,9 @@ export function render(main) {
           <li><b>Sent where:</b> common purchases and withdrawals, and the budget data, only to your own Google Sheet, through your own Apps Script, when sync is set up. Nothing goes to anyone else. No analytics, no tracking, no fonts or libraries loaded from other sites.</li>
           <li><b>Kept how long:</b> until you delete it. Deleted entries stay in the Sheet as "deleted" rows so the deletion reaches the other phone; you can remove those rows in the Sheet any time.</li>
           <li><b>Delete:</b> "Forget this phone" below removes everything from this phone. To delete everything, also delete the Google Sheet.</li>
+          <li><b>Error log:</b> if something breaks, a short note (what failed, when, app version) is kept <b>on this phone only</b>, the last 20. It is never sent; copy it below if you want to report it.</li>
         </ul>
+        ${errorLogHtml()}
         <button class="btn danger" data-act="reset">Forget this phone</button>
       </section>
 
@@ -151,6 +153,17 @@ export function render(main) {
     e.target.value = '';
   });
 
+  main.querySelector('[data-act="copy-errors"]')?.addEventListener('click', async () => {
+    await navigator.clipboard?.writeText(window.hbErrors.copyText()).catch(() => {});
+    toast('Error log copied');
+  });
+  main.querySelector('[data-act="clear-errors"]')?.addEventListener('click', () => {
+    const before = localStorage.getItem('hb.errors');
+    window.hbErrors.clear();
+    render(main);
+    toast('Error log cleared', { label: 'Undo', run: () => { localStorage.setItem('hb.errors', before); render(main); } });
+  });
+
   main.querySelector('[data-act="reset"]').addEventListener('click', async () => {
     // Undo can't bring this back (the sync key goes too), so this is one of the few questions.
     const pending = state.pendingCount();
@@ -163,6 +176,18 @@ export function render(main) {
       toast('This phone is now empty');
     }
   });
+}
+
+/** Settings → Privacy: the local error log (js/errors.js), when there is one. */
+function errorLogHtml() {
+  const list = window.hbErrors?.list() || [];
+  if (!list.length) return '<p class="muted small" data-testid="error-log">Error log: empty.</p>';
+  const last = list[list.length - 1];
+  return `<div class="notice" data-testid="error-log">Error log: ${list.length} error${list.length > 1 ? 's' : ''}, last ${esc(new Date(last.at).toLocaleString('en-GB'))}: ${esc(last.message)}</div>
+    <div class="btn-row" style="margin:8px 0 12px">
+      <button class="btn small-btn" data-act="copy-errors">Copy error log</button>
+      <button class="btn small-btn" data-act="clear-errors">Clear</button>
+    </div>`;
 }
 
 function personFields(p, s) {
