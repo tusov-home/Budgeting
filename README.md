@@ -198,6 +198,7 @@ python3 tests/close.spec.py        # closing down last month on two phones, reop
 python3 tests/tax.spec.py          # Tax page: marking purchases and big costs, utility statement, warnings, shared
 python3 tests/rentals.spec.py      # Rentals: only for Tõnis, Swedbank import, sorting, bills, year, private Sheet
 python3 tests/split.spec.py        # My money → Split: the three pots, Common/Personal sorting, phones 340–412 px, laptop
+python3 ../app-standards/tests/phone_checks.py tests/phone.config.json   # shared phone checks (clone tusov-home/app-standards next to this folder)
 python3 tests/nextstep.spec.py     # next-step bar through the whole routine, review pop-up, G key, laptop, 340–412 px
 python3 tests/mobile.spec.py       # phone standard: 44 px targets, 12 px text, Forget dialog, bars while typing, error net, CSP, form drafts, offline, 340/360/412 px
 ```

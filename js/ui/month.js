@@ -320,7 +320,7 @@ function fixedRow(f, locked) {
     <label class="check-hit"><input type="checkbox" class="check" data-paid="${esc(f.id)}" ${f.paid ? 'checked' : ''} aria-label="${esc(f.name)} paid"></label>
     ${locked
       ? `<span class="row-btn is-static">${inner}</span>`
-      : `<button class="row-btn" data-edit="${esc(f.id)}" aria-label="Edit ${esc(f.name)}">${inner}</button>`}
+      : `<button class="row-btn" data-edit="${esc(f.id)}" title="Edit ${esc(f.name)}"><span class="sr-only">Edit </span>${inner}</button>`}
   </li>`;
 }
 

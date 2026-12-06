@@ -1,0 +1,99 @@
+{
+  "app": "Budgeting",
+  "root": "..",
+  "start": "#settings",
+  "fixed_time": "2026-10-31T10:00:00+01:00",
+  "block": [
+    "https://script.google.com/**"
+  ],
+  "pages": {
+    "month": "#month",
+    "wallet": "#wallet",
+    "purchases": "#buys",
+    "big-costs": "#big",
+    "my-money": "#rentals",
+    "tax": "#tax",
+    "settings": "#settings"
+  },
+  "setup": [
+    {
+      "click": "label[for=\"me-t\"]"
+    },
+    {
+      "js": "async () => { const s = await import('/js/state.js'); s.setIncome('2026-10', 't', 300000); s.setIncome('2026-10', 'k', 200000); s.put({ id: 'month:2026-10', type: 'month', month: '2026-10', walletBudget: 80000 }); s.put({ id: 'fixed:test-rent', type: 'fixed', month: '2026-10', name: 'Rent', amount: 50000, payer: 't', order: 1 }); s.put({ id: 'fixed:test-net', type: 'fixed', month: '2026-10', name: 'Internet', amount: 3000, payer: 'k', order: 2 }); }"
+    },
+    {
+      "goto": "#buys"
+    },
+    {
+      "upload": [
+        "#csv-file",
+        "tests/fixtures/revolut-week1.csv"
+      ],
+      "wait": 400
+    },
+    {
+      "js": "() => [...document.querySelectorAll('#toast button')].find((b) => b.textContent.trim() === 'OK')?.click()"
+    },
+    {
+      "goto": "#month"
+    }
+  ],
+  "skip_targets": [
+    ".skip-link"
+  ],
+  "dialogs": [
+    {
+      "name": "add-fixed-cost",
+      "page": "month",
+      "open": [
+        {
+          "key": "f"
+        }
+      ]
+    },
+    {
+      "name": "check-in",
+      "page": "wallet",
+      "open": [
+        {
+          "key": "c"
+        }
+      ]
+    },
+    {
+      "name": "forget-this-phone",
+      "page": "settings",
+      "open": [
+        {
+          "click": "[data-act=\"reset\"]"
+        }
+      ]
+    },
+    {
+      "name": "shortcuts",
+      "page": "month",
+      "open": [
+        {
+          "key": "?"
+        }
+      ]
+    }
+  ],
+  "typing": [
+    {
+      "name": "Month: wallet budget",
+      "page": "month",
+      "field": "#wallet-budget",
+      "bars": [
+        ".tabs",
+        "#nextbar"
+      ]
+    }
+  ],
+  "error_banner": "#error-banner",
+  "offline": {
+    "page": "month",
+    "text": "Rent"
+  }
+}

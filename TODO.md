@@ -14,11 +14,13 @@
 - Salary timing: a month's common share counts from the 1st, so Personal can dip below zero until that month's salary is on a statement.
 
 ## Ideas
+- Cleanup: `tests/mobile.spec.py` now overlaps with the shared phone checks (targets, text, widths, CSP, error banner, offline); keep only Budgeting's own parts (Forget dialog, drafts, bars while typing details).
 - Next-step bar: a small "why" line on long-press (which rule chose the step).
 - Split: a small "move between pots" entry (e.g. lend apartment money to personal) without a bank line.
 - Split: show Kristiina's half of the apartment money (Setup → your share).
 
 ## Done
+- 2026-12-06 g: shared phone checks (54/54) and the contrast / label fixes they found.
 - 2026-12-06 f: bars hide while typing, error safety net + log, CSP, form drafts.
 - 2026-12-06 e: My money sections in two rows (no sideways scrolling); swipes inside sideways scrollers stay there.
 - 2026-12-06 d: next-step bar (all four routines, G key), review pop-up with Copy & open Revolut after the last sort.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-06 g
+- Runs the **shared phone checks** from `tusov-home/app-standards` (`tests/phone.config.json`): tap sizes, text size, widths, landscape, 200 % text, typing, CSP, error banner, offline and an automatic accessibility check (axe), on every page and four dialogs. All 54 pass.
+- Accessibility fixes it found: amber and green status text a little darker (contrast 4.9:1 and 5.0:1 on their tinted backgrounds), the underlined action in notices in text colour with a coloured underline, initials badges (TT/KM) and the version in the sync chip in stronger colours, and fixed-cost rows now tell screen readers their visible text ("Edit TT Rent 500,00 €").
+
 ## 2026-12-06 f
 - **Typing on the phone:** the tab bar and the next-step bar step aside while a field has focus, so the keyboard leaves room for what you type; a focused field is never left behind a bar.
 - **Safety net for errors:** if something breaks, a banner says "Something went wrong. Your data is safe." with **Reload** and **Copy details**. A short note goes into a local error log (this phone only, last 20; Settings → Privacy: copy or clear).

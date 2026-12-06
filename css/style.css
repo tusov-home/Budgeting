@@ -11,9 +11,9 @@
   --accent: #2f6b4f;
   --accent-ink: #ffffff;
   --accent-soft: #dcebe2;
-  --good: #2f7a4e;
+  --good: #2a7047; /* 4.9:1 on --good-soft (was 4.4) */
   --good-soft: #def0e3;
-  --warn: #a8640d;
+  --warn: #94560a; /* darker amber: 4.9:1 on --warn-soft (was 3.9, failed axe) */
   --warn-soft: #f8e9cf;
   --bad: #b23b2e;
   --bad-soft: #f7dcd6;
@@ -129,7 +129,7 @@ button, .tabs a, .row-btn, .seg label {
   font-weight: 600; font-size: 0.88rem; text-align: left;
 }
 .sync-alert[hidden] { display: none; }
-.chip-version { opacity: 0.8; }
+.chip-version { } /* full colour: 0.8 opacity failed contrast (axe) */
 .sync-chip {
   position: relative; /* for the larger tap area below */
   border: 1px solid var(--line); background: var(--surface);
@@ -306,9 +306,9 @@ kbd {
   font-size: 0.75rem; font-weight: 800; letter-spacing: 0.04em;
   background: var(--surface-2); color: var(--ink-soft);
 }
-.badge.t { background: color-mix(in srgb, var(--t-color) 18%, transparent); color: var(--t-color); }
-.badge.k { background: color-mix(in srgb, var(--k-color) 18%, transparent); color: var(--k-color); }
-.badge.wallet { background: color-mix(in srgb, var(--w-color) 20%, transparent); color: var(--w-color); }
+.badge.t { background: color-mix(in srgb, var(--t-color) 18%, transparent); color: color-mix(in srgb, var(--t-color) 70%, var(--ink)); }
+.badge.k { background: color-mix(in srgb, var(--k-color) 18%, transparent); color: color-mix(in srgb, var(--k-color) 70%, var(--ink)); }
+.badge.wallet { background: color-mix(in srgb, var(--w-color) 20%, transparent); color: color-mix(in srgb, var(--w-color) 70%, var(--ink)); } /* mixed with ink: passes contrast (axe) */
 
 .empty { padding: 14px 4px; color: var(--ink-soft); }
 
@@ -378,7 +378,10 @@ kbd {
 .notice-tap:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .notice-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .notice-text { font-weight: 600; color: var(--ink); }
-.notice-action { font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+.notice-action { font-weight: 750; color: var(--ink); text-decoration: underline 2px; text-underline-offset: 3px; }
+/* The underline keeps the notice's colour; the text uses ink, so it passes contrast on the tinted background. */
+.notice-tap.warn .notice-action { text-decoration-color: var(--warn); }
+.notice-tap.request .notice-action { text-decoration-color: var(--accent); }
 .notice-go {
   flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
   background: currentColor; font-size: 1.4rem; font-weight: 700; line-height: 1;
@@ -666,3 +669,6 @@ body.typing .toast { bottom: 16px; }
 /* Form draft restored after the app was closed (js/ui/form.js) */
 .draft-note { margin: 0 0 12px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--accent-soft); font-size: 0.88rem; }
 .draft-note .link-btn { min-height: 44px; }
+
+/* Read by screen readers, not shown */
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
