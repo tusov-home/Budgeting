@@ -97,3 +97,11 @@ export function tapNotice({ text, action, href = null, act = null, data = {}, te
     ? `<a class="notice notice-tap ${esc(kind)}" href="${esc(href)}"${attrs}>${inner}</a>`
     : `<button type="button" class="notice notice-tap ${esc(kind)}" data-act="${esc(act)}"${attrs}>${inner}</button>`;
 }
+
+/**
+ * A notice that only gives the reason, when the next-step bar already offers the action
+ * (one message per screen: the notice says why, the bar says what to do). Flat, not tappable.
+ */
+export function reasonNotice({ text, testid = '', kind = 'warn' }) {
+  return `<div class="notice reason ${esc(kind)}" data-reason${testid ? ` data-testid="${esc(testid)}"` : ''}>${esc(text)}</div>`;
+}

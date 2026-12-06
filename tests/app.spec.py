@@ -209,8 +209,13 @@ def run(p):
     tops = page.evaluate("[...document.querySelectorAll('main .card')].map(c => (c.querySelector('h2')||{}).textContent || c.dataset.testid || '')")
     check("Month screen starts with the fixed costs", tops[0].startswith("Fixed costs"))
     first = page.locator("main .stack > *").first
-    check("Month (the landing page while unlocked) starts with the 'not locked yet' message",
-          first.get_attribute("data-testid") == "lock-notice" and "not locked yet" in first.inner_text() and "approve it together" in first.inner_text())
+    check("Month (the landing page while unlocked) starts with the 'not locked yet' reason",
+          first.get_attribute("data-testid") == "lock-notice" and "isn't locked yet" in first.inner_text() and "until you both approve it" in first.inner_text())
+    # One message per screen: the bar has the action, so the notice is reason only (no button, no ›).
+    check("…the bar has the action, the notice only the reason",
+          "Approve the October 2026 budget" in page.locator("#nextbar").inner_text()
+          and first.evaluate("e => e.tagName") == "DIV" and first.locator(".notice-go").count() == 0
+          and "approve" not in first.inner_text().split(":")[0].lower())
     page.locator('.tabs [data-view="wallet"]').click()
     expect(page.get_by_test_id("lock-notice")).to_have_count(1)
     check("wallet reminds that the budget isn't locked", True)
@@ -238,20 +243,22 @@ def run(p):
     check("lands on Month with Tõnis's approval request first",
           page.url.endswith("#month") and first.get_attribute("data-testid") == "lock-request"
           and "Tõnis approved the October 2026 budget" in first.inner_text() and "approve too" in first.inner_text())
-    check("…it looks tappable: a button with an action line and a ›",
-          first.evaluate("e => e.tagName") == "BUTTON" and first.locator(".notice-action").count() == 1 and first.locator(".notice-go").count() == 1)
+    check("…reason only: the bar says 'Approve … · Review', the notice has no second button",
+          first.evaluate("e => e.tagName") == "DIV" and first.locator(".notice-go").count() == 0
+          and "locks as soon as you approve too" in first.inner_text()
+          and "Approve the October 2026 budget" in page.locator("#nextbar").inner_text())
     page.screenshot(path=str(SHOTS / "lock-request-month.png"))
-    first.click()
+    page.get_by_test_id("nextbar-btn").click()
     page.wait_for_timeout(700)
-    check("tapping it brings the lock card into view and highlights it",
+    check("the bar's Review brings the lock card into view and highlights it",
           "flash" in page.get_by_test_id("lock-card").get_attribute("class")
           and page.evaluate("(() => { const r = document.querySelector('[data-testid=lock-card]').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; })()"))
     page.locator('.tabs [data-view="wallet"]').click()
     check("Wallet shows the request instead of the plain 'not locked' notice",
           page.get_by_test_id("lock-request").count() == 1 and page.get_by_test_id("lock-notice").count() == 0)
-    page.get_by_test_id("lock-request").click()
+    page.get_by_test_id("nextbar-btn").click()
     page.wait_for_timeout(700)
-    check("tapping it on Wallet opens Month at the lock card",
+    check("the bar's Review on Wallet opens Month at the lock card",
           page.url.endswith("#month") and "flash" in page.get_by_test_id("lock-card").get_attribute("class")
           and page.evaluate("scrollY") > 0)
     page.get_by_role("button", name=re.compile("I approve the October 2026 budget")).click()
@@ -337,7 +344,7 @@ def run(p):
         .filter(el => { const r = parseFloat(getComputedStyle(el).borderTopLeftRadius); return r > 14; })
         .map(el => el.className || el.tagName)""")
     check("no pill- or egg-shaped buttons or panels (corners ≤ 14 px)", pills == [])
-    check("version is shown on the wallet page (merged with sync status)", re.search(r"v\d\d\.\d\d [a-z]", page.get_by_test_id("version").inner_text()) is not None)
+    check("version is shown on the wallet page (merged with sync status)", re.search(r"v(\d\d\.\d\d [a-z]|\d+\.\d+\.\d+)", page.get_by_test_id("version").inner_text()) is not None)
     check("the header has only the month arrows (no sync chip next to them)", page.locator("header #sync-chip").count() == 0)
     check("no Add purchase button any more", page.get_by_role("button", name=re.compile("Add purchase")).count() == 0)
 

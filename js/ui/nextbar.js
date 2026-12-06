@@ -2,13 +2,12 @@
 // action of the household routines and a button that does it. So the next step is always
 // in thumb reach and nobody has to scroll or look for it (skill §3b, mobile.md §6).
 //
-// js/lib/nextstep.js decides WHAT is next (pure, tested); this module gathers the facts,
-// draws the bar and runs the action.
+// js/lib/nextstep.js decides WHAT is next (pure, tested), js/ui/nextfacts.js gathers the facts;
+// this module draws the bar and runs the action.
 
-import * as state from '../state.js';
 import * as purchases from '../purchases.js';
 import { nextStep } from '../lib/nextstep.js';
-import { dateKeyOf, monthLabel } from '../lib/months.js';
+import { gatherFacts } from './nextfacts.js';
 import { esc, REVOLUT_APP, isAndroid } from './dom.js';
 import { goToLockCard } from './lockrequest.js';
 import { askTransferDone } from './month.js';
@@ -18,39 +17,6 @@ import { checkIn } from './wallet.js';
 const bar = () => document.getElementById('nextbar');
 let current = null; // { step, month } shown now, for the button and the G shortcut
 let ctxRef = null;
-
-/** Everything nextStep needs, read from the app's data. The current month counts, not the one on screen. */
-export function gatherFacts(now = new Date()) {
-  const me = state.getDevice().me;
-  if (!me) return null; // "whose phone is this" not chosen yet: Settings asks first
-  const todayKey = dateKeyOf(now);
-  const month = todayKey.slice(0, 7);
-  const closeKey = state.monthToClose(todayKey);
-  const setUp = state.monthIsSetUp(month);
-  const { locked, status } = state.lockInfo(month);
-  const pendingList = state.pendingExpenses(me);
-  const checkins = state.checkinsFor(month);
-  const last = checkins.length ? checkins[checkins.length - 1].date : null;
-  const day = (key) => Date.UTC(Number(key.slice(0, 4)), Number(key.slice(5, 7)) - 1, Number(key.slice(8, 10)));
-  return {
-    month,
-    monthLabel: monthLabel(month),
-    dayOfMonth: Number(todayKey.slice(8, 10)),
-    close: closeKey ? { key: closeKey, label: monthLabel(closeKey), mine: state.closeInfo(closeKey).status[me] } : null,
-    setUp,
-    locked,
-    lockMine: status[me],
-    otherName: state.getSettings().names[me === 't' ? 'k' : 't'],
-    deposit: setUp ? state.planFor(month).plan.deposit[me] : 0,
-    transferDone: Boolean(state.getTransfersDone(month)[me]),
-    toSort: purchases.toSort().length,
-    pending: pendingList.reduce((a, e) => a + e.amount, 0),
-    pendingCount: pendingList.length,
-    sortOverdue: purchases.sortStatus(now).overdue,
-    walletBudget: state.getMonth(month)?.walletBudget || 0,
-    daysSinceCheckin: last ? Math.round((day(todayKey) - day(last)) / 86400000) : null,
-  };
-}
 
 /** Redraw the bar (main.js calls this with every render). */
 export function renderNextBar(ctx) {

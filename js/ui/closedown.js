@@ -13,7 +13,8 @@ import { toSort } from '../purchases.js';
 import { formatCents } from '../lib/money.js';
 import { monthLabel, shortDateLabel, daysInMonth } from '../lib/months.js';
 import { lastBalance } from '../lib/budget.js';
-import { esc, toast, tapNotice } from './dom.js';
+import { esc, toast, tapNotice, reasonNotice } from './dom.js';
+import { barOffers } from './nextfacts.js';
 import { openForm } from './form.js';
 
 const monthName = (key) => monthLabel(key).split(' ')[0];
@@ -41,6 +42,13 @@ export function reminderHtml(ctx) {
   const me = state.getDevice().me;
   const other = me === 't' ? 'k' : 't';
   const names = state.getSettings().names;
+  // The bar already says "Close down November · Close it down": the notice only says why.
+  if (status[me] !== 'approved' && barOffers('close')) {
+    const text = status[other] === 'approved'
+      ? `${names[other]} closed down ${monthName(key)}. It closes as soon as you close it down too.`
+      : `${monthLabel(key)} isn't closed down yet: its final balance decides what carries over into ${monthName(ctx.todayKey.slice(0, 7))}.`;
+    return reasonNotice({ text, testid: 'close-reminder', kind: status[other] === 'approved' ? 'request' : 'warn' });
+  }
   const [text, action, kind] = status[me] === 'approved'
     ? [`You closed down ${monthName(key)}.`, `Waiting for ${names[other]} · see where it stands`, 'warn']
     : status[other] === 'approved'

@@ -99,9 +99,13 @@ def run(p):
     tonis.locator('.tabs [data-view="month"]').click()
     check("November Month screen shows the reminder too", tonis.get_by_test_id("close-reminder").count() == 1)
     tonis.screenshot(path=str(SHOTS / "close-phone-reminder-month.png"), full_page=True)
-    tonis.get_by_test_id("close-reminder").click()
+    r = tonis.get_by_test_id("close-reminder")
+    check("one message: the reminder gives the reason, the bar has 'Close it down'",
+          r.evaluate("e => e.tagName") == "DIV" and "carries over" in r.inner_text()
+          and "Close down October 2026" in tonis.locator("#nextbar").inner_text())
+    tonis.get_by_test_id("nextbar-btn").click()
     expect(tonis.get_by_test_id("close-card")).to_be_visible(timeout=5000)
-    check("the reminder opens October's Wallet", tonis.locator("#month-title").inner_text() == "October 2026"
+    check("the bar's button opens October's Wallet", tonis.locator("#month-title").inner_text() == "October 2026"
           and tonis.get_by_test_id("close-card").count() == 1)
     tonis.screenshot(path=str(SHOTS / "close-phone-card.png"), full_page=True)
 

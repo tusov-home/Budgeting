@@ -5,7 +5,8 @@
 import * as state from '../state.js';
 import { lockRequest } from '../lib/budget.js';
 import { monthLabel } from '../lib/months.js';
-import { tapNotice } from './dom.js';
+import { tapNotice, reasonNotice } from './dom.js';
+import { barOffers } from './nextfacts.js';
 
 /** The request notice for this month, or '' when nobody is waiting for me. */
 export function lockRequestHtml(month) {
@@ -16,6 +17,10 @@ export function lockRequestHtml(month) {
   if (!kind) return '';
   const other = state.getSettings().names[me === 't' ? 'k' : 't'];
   const label = monthLabel(month);
+  // The bar already says "Approve the … budget · Review": the notice only says why.
+  if (kind === 'approve' && barOffers('lock', month)) {
+    return reasonNotice({ text: `${other} approved the ${label} budget. It locks as soon as you approve too.`, testid: 'lock-request', kind: 'request' });
+  }
   return kind === 'approve'
     ? tapNotice({ text: `${other} approved the ${label} budget.`, action: 'Check it and approve too', act: 'goto-lock', testid: 'lock-request', kind: 'request' })
     : tapNotice({ text: `${other} asks to unlock the ${label} budget.`, action: 'Agree, or keep it locked', act: 'goto-lock', testid: 'lock-request', kind: 'request' });
@@ -25,6 +30,7 @@ export function lockRequestHtml(month) {
  * The lock message for the top of a page: the other person's request if there is one, otherwise
  * (month not locked yet) where the approval stands. '' when locked with nothing to answer.
  * onMonth: the lock card is on this page, so the action doesn't say "on Month".
+ * When the next-step bar already offers "Approve", the notice only gives the reason (no action).
  */
 export function lockNoticeHtml(month, { onMonth = false } = {}) {
   const request = lockRequestHtml(month);
@@ -35,6 +41,12 @@ export function lockNoticeHtml(month, { onMonth = false } = {}) {
   const other = me ? state.getSettings().names[me === 't' ? 'k' : 't'] : '';
   const label = monthLabel(month);
   const iApproved = me && status[me] === 'approved';
+  if (!iApproved && barOffers('lock', month)) {
+    const text = status[me] === 'stale'
+      ? `The ${label} budget changed after you approved it, so it needs your approval again.`
+      : `The ${label} budget isn't locked yet: deposits and the wallet budget can still change until you both approve it.`;
+    return reasonNotice({ text, testid: 'lock-notice' });
+  }
   return tapNotice(iApproved
     ? { text: `You approved the ${label} budget. Waiting for ${other}.`, action: 'See where it stands', act: 'goto-lock', testid: 'lock-notice' }
     : { text: `The budget for ${label} is not locked yet.`, action: onMonth ? 'Check it and approve it together' : 'Approve it together on Month', act: 'goto-lock', testid: 'lock-notice' });

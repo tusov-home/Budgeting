@@ -11,6 +11,8 @@ const KEYS = {
   inbox: 'hb.inbox',         // imported bank transactions (this phone only, never synced)
   shops: 'hb.shops',         // remembered choice per shop: 'common' | 'personal' (this phone only)
   lastSorted: 'hb.lastSorted', // when this phone's purchases were last fully sorted (ISO time)
+  conflicts: 'hb.conflicts',   // "both changed it" messages not read yet (this phone only)
+  seenVersion: 'hb.seenVersion', // the app version whose "What's new" line was shown here
 };
 
 function read(key, fallback) {
@@ -50,6 +52,11 @@ export const loadShops = () => read(KEYS.shops, {});
 export const saveShops = (shops) => write(KEYS.shops, shops);
 export const loadLastSorted = () => read(KEYS.lastSorted, '');
 export const saveLastSorted = (iso) => write(KEYS.lastSorted, iso);
+
+export const loadConflicts = () => read(KEYS.conflicts, []);
+export const saveConflicts = (list) => write(KEYS.conflicts, list);
+export const loadSeenVersion = () => read(KEYS.seenVersion, '');
+export const saveSeenVersion = (v) => write(KEYS.seenVersion, v);
 
 export const loadDevice = () => ({ syncUrl: '', syncKey: '', me: 't', ...read(KEYS.device, {}) });
 export const saveDevice = (device) => write(KEYS.device, device);

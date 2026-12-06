@@ -81,7 +81,7 @@ In the order of the monthly routine. The app opens on Month until the month is l
 | Big costs | Spread purchases and recurring bills |
 | Tax (from Purchases) | The year's household items for the joint German tax return: household services and craftsmen (§ 35a; labour part, invoice, cash check, estimated credit) and work items per person. Marked on common purchases and big costs, or added (e.g. from the landlord's utility statement). Copy as a table. |
 | My money (was Rentals) | **Only on Tõnis's devices.** Private page for the Swedbank accounts (Estonia EUR, Sweden SEK) and the two rental apartments: **Split** (the salary account in three pots: personal, apartments, common; see below), Overview (balances, upcoming payments, month by month), Sort (import Swedbank CSV, sort lines to apartment + category, suggestions per payee or by your text rules, e.g. a policy number), Find (search and filter sorted lines; the Year table's rows and numbers open it), Bills (recurring payments), Year (income, costs, result and your share per apartment; copy as a table), Setup (names, share, SEK rates, private Sheet) |
-| Settings | Names, whose phone, sync, backup, shortcuts, privacy |
+| Settings | Names, whose phone, **Hide amounts** (this phone: ••• instead of money, also `H`), sync, backup, shortcuts, privacy |
 
 ## States and next actions
 
@@ -108,7 +108,12 @@ purchases, **Put back** on each, the total, and **Copy … & open Revolut** / La
 opened, and doesn't open if you left Purchases; the bar then still shows the withdrawal.
 
 Per screen, the top of the page carries what someone waits for: lock request or "not locked yet" (Month, Wallet),
-close-down reminder, sort reminder (Wallet). Empty lists say what to do (e.g. "Import CSV").
+close-down reminder, sort reminder (Wallet, Purchases). **One message per screen:** when the bar already offers the
+action (approve, close down, sort/withdraw/import), the notice only gives the reason, flat and without ›; otherwise it
+is tappable and carries the action (`barHasAction` in `js/lib/nextstep.js`, `barOffers` in `js/ui/nextfacts.js`).
+
+**What's new:** once after an update, a line under the header shows `WHATS_NEW` from `js/version.js` (OK hides it;
+`hb.seenVersion` remembers it). A phone without data just remembers the version. Empty lists say what to do (e.g. "Import CSV").
 
 ## Keyboard shortcuts
 
@@ -146,16 +151,18 @@ js/state.js            data model; the only place that changes data (incl. undo/
 js/storage.js          storage on this device, backup file format
 js/purchases.js        imported transactions (this phone only), sorting, shop memory
 js/sync.js             sync with the Google Sheet
-js/version.js          APP_VERSION (also in version.json)
+js/version.js          APP_VERSION (MAJOR.MINOR.PATCH, also in version.json) and WHATS_NEW (the one line shown after an update)
 js/lib/money.js        cents, parsing "12,30", formatting
 js/lib/months.js       month keys like "2026-10"
 js/lib/budget.js       deposits, big-cost shares, pace (pure functions)
-js/lib/merge.js        merging records from two phones
+js/lib/merge.js        merging records from two phones; finding "both changed it" (findConflicts)
+js/lib/conflicts.js    the words of a "both changed it" message (pure)
 js/lib/nextstep.js     the one next action of the routines (pure)
 js/lib/versions.js     comparing app versions (date + letter and MAJOR.MINOR.PATCH)
 js/ui/*.js             one file per screen + form dialog, shortcuts, helpers
 js/ui/closedown.js     closing down last month's wallet (card, result, reminder)
-js/ui/nextbar.js       the next-step bar above the tabs: gathers facts, draws, runs the step
+js/ui/nextbar.js       the next-step bar above the tabs: draws it, runs the step
+js/ui/nextfacts.js     the facts the bar decides from; barOffers() tells a notice to give only the reason
 js/ui/keyboard.js      while typing on a phone the tab bar and next-step bar step aside
 js/ui/revolut.js       "Copy & open Revolut" and the question on the way back
 js/ui/lockrequest.js   lock message at the top of Month and Wallet (request, not locked yet, waiting for); goes to the lock card
@@ -178,7 +185,13 @@ tests/                 unit tests + Playwright end-to-end tests (made-up data)
 Everything is a flat list of **records**, each with `id`, `type`, `updatedAt`, `deleted`, `by`:
 `settings`, `month` (wallet budget), `income` (one per person per month, so both phones can enter theirs at once), `fixed`, `spread`, `checkin` (balance), `topup` (money added), `transfer` (deposit done, one per person per month), `lockvote` (each person's approval or unlock request, with a fingerprint of the approved numbers), `closevote` (each person's close-down or reopen request, with a fingerprint of the final result; the final balance is a `checkin` with `final: true`, and a closed month has `closed` and `closedResult` on its `month` record), `expense` (a common purchase paid with private money), `settlement` (a withdrawal from the pocket, with the months it covers). Imported bank transactions and the per-shop memory are kept only on the phone (`hb.inbox`, `hb.shops`), never synced. Amounts are whole
 cents. Deleting marks a record `deleted` so the deletion can reach the other phone. When both phones
-changed the same record, the newer change wins.
+changed the same record, the newer change wins, and **the person whose change was replaced is told** (banner
+under the header: "You and Kristiina both changed …: Kristiina's change was kept: 520,00 € (yours: 500,00 €)", with
+**Use mine** and **OK, keep it**). Every change carries `base`: the `updatedAt` of the last synced version it was built
+on (edits while still waiting to sync keep the same base). A change of mine lost when (1) it hadn't been sent yet and a
+newer one from the other phone arrives, or (2) the other phone's newer change has a `base` older than my version (they
+hadn't seen mine). The same message appears when the other person's change made my lock approval or close-down stale.
+Messages wait on this phone only (`hb.conflicts`). Older records without `base` never raise a message.
 
 **Rentals** (Tõnis only) has its own records, stored as `hr.*` in the browser and synced to a separate private Sheet:
 `rsettings` (apartment names, your share, SEK per EUR per year), `racct` (account with its latest balance from a statement),
@@ -200,6 +213,7 @@ python3 tests/rentals.spec.py      # Rentals: only for Tõnis, Swedbank import, 
 python3 tests/split.spec.py        # My money → Split: the three pots, Common/Personal sorting, phones 340–412 px, laptop
 python3 ../app-standards/tests/phone_checks.py tests/phone.config.json   # shared phone checks incl. speed (clone tusov-home/app-standards next to this folder)
 python3 tests/nextstep.spec.py     # next-step bar through the whole routine, review pop-up, G key, laptop, 340–412 px
+python3 tests/bothchanged.spec.py # both changed it (unsent / sent-but-unseen / approval), Use mine, Hide amounts, What's new
 python3 tests/mobile.spec.py       # phone standard: 44 px targets, 12 px text, Forget dialog, bars while typing, error net, CSP, form drafts, offline, 340/360/412 px
 ```
 

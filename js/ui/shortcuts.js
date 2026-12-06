@@ -14,6 +14,7 @@ export const SHORTCUTS = [
   { keys: ['/'], label: 'Search sorted lines (on My money)', action: 'search' },
   { keys: ['N'], label: 'Add big cost (on Big costs); add by hand or a recurring payment (on My money)', action: 'new' },
   { keys: ['F'], label: 'Add fixed cost', action: 'fixed' },
+  { keys: ['H'], label: 'Hide / show amounts on this device', action: 'hide' },
   { keys: ['Ctrl', 'Z'], label: 'Undo', action: null },
   { keys: ['Ctrl', 'Y'], label: 'Redo (also Ctrl+Shift+Z)', action: null },
   { keys: ['Ctrl', 'S'], label: 'Sync now', action: null },
@@ -27,7 +28,7 @@ const PLAIN = {
   // Digits follow the visible tabs (Rentals only shows on Tõnis's devices).
   '1': 'tab:1', '2': 'tab:2', '3': 'tab:3', '4': 'tab:4', '5': 'tab:5', '6': 'tab:6', '/': 'search', i: 'import',
   ArrowLeft: 'prevMonth', ArrowRight: 'nextMonth',
-  t: 'today', g: 'next', c: 'checkin', a: 'topup', n: 'new', f: 'fixed', '?': 'help',
+  t: 'today', g: 'next', c: 'checkin', a: 'topup', n: 'new', f: 'fixed', h: 'hide', '?': 'help',
 };
 
 function isTyping(target) {

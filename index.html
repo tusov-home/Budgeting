@@ -48,6 +48,12 @@
     A new version is available. <button class="link-btn" id="reload-btn">Reload</button>
   </div>
 
+  <!-- "Both changed it": a change of yours lost against the other person's (state.getConflicts). -->
+  <div class="banner conflict-banner" id="conflict-banner" role="status" hidden></div>
+
+  <!-- One line about the new version, once after an update (WHATS_NEW in js/version.js). -->
+  <div class="banner whatsnew-banner" id="whatsnew-banner" role="status" hidden></div>
+
   <div class="banner error-banner" id="error-banner" role="alert" hidden>
     Something went wrong. Your data is safe.
     <span class="error-actions"><button class="link-btn" data-err="reload">Reload</button>
