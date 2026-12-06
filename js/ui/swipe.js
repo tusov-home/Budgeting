@@ -134,5 +134,19 @@ function settle(target, from, kind, edgeDirection = 0) {
 
 // Don't treat dragging inside an input (e.g. selecting text) as a swipe.
 function startsOnControl(target) {
-  return Boolean(target && target.closest && target.closest('input, textarea, select, [contenteditable="true"]'));
+  if (!target || !target.closest) return false;
+  if (target.closest('input, textarea, select, [contenteditable="true"]')) return true;
+  return inSidewaysScroller(target);
+}
+
+/**
+ * Started on something that scrolls sideways by itself (a wide table, a row of chips)?
+ * Then the finger is scrolling that, not asking for the next screen.
+ */
+function inSidewaysScroller(el) {
+  for (let node = el; node && node !== document.body; node = node.parentElement) {
+    const x = getComputedStyle(node).overflowX;
+    if ((x === 'auto' || x === 'scroll') && node.scrollWidth > node.clientWidth + 1) return true;
+  }
+  return false;
 }

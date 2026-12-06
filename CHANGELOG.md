@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-06 e
+- **My money sections all visible at once:** Split, Overview, Sort, Find / Bills, Year, Setup in two rows on a phone (one row when there is room). No more swiping the section names to reach Setup.
+- **Swiping inside something that scrolls sideways** (e.g. the wide Year table) scrolls that thing and no longer flips to the next screen.
+
 ## 2026-12-06 d
 - **Next-step bar** above the tabs on every page: the one next thing to do in your routines, with a button that does it, so nothing needs scrolling or searching. Covers close-down, month setup, approving, your transfer to the wallet, sorting, withdrawing, importing and the weekly check-in (order in the README under *States and next actions*). `G` does it on the laptop.
 - **Review pop-up after the last sort:** your common purchases with **Put back**, the total, and **Copy … & open Revolut**: one tap copies the amount and opens Revolut. Back in the app, "Withdrawn 33,80 €? · Yes, record it" records the withdrawal.

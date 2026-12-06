@@ -17,6 +17,7 @@
 - Split: show Kristiina's half of the apartment money (Setup → your share).
 
 ## Done
+- 2026-12-06 e: My money sections in two rows (no sideways scrolling); swipes inside sideways scrollers stay there.
 - 2026-12-06 d: next-step bar (all four routines, G key), review pop-up with Copy & open Revolut after the last sort.
 - 2026-12-06 c: budget approval message on top of Month too, with "waiting for" after approving.
 - 2026-12-06 b: lock requests on top of the landing page; tappable notices with border, action line and ›.
