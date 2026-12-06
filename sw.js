@@ -20,6 +20,7 @@ const APP_FILES = [
   'js/lib/conflicts.js',
   'js/lib/merge.js',
   'js/lib/money.js',
+  'js/lib/homestatus.js',
   'js/lib/monthlist.js',
   'js/lib/months.js',
   'js/lib/nextstep.js',

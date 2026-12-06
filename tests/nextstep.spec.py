@@ -32,7 +32,11 @@ def bar_text(page):
 
 
 def step(page):
-    return page.locator("#nextbar .nextbar-inner").get_attribute("data-step") if page.locator("#nextbar").is_visible() else None
+    """The next step on screen: the bar above the tabs, or on Home the step inside the page."""
+    if page.locator("#nextbar").is_visible():
+        return page.locator("#nextbar .nextbar-inner").get_attribute("data-step")
+    inline = page.locator("main [data-testid=home-next] .nextbar-btn")
+    return inline.get_attribute("data-step") if inline.count() else None
 
 
 def setup_month(page):
@@ -147,7 +151,11 @@ def run(p):
 
     print("Never covers the page")
     t.evaluate("""async () => { (await import('/js/state.js')).setTransferDone('2026-10', 't', false); }""")
-    for name in ["month", "wallet", "buys", "big", "rentals", "settings"]:
+    t.evaluate("location.hash = 'wallet'")
+    t.wait_for_timeout(200)
+    check("Home: the step sits inside the page, the bar above the tabs is hidden",
+          step(t) == "transfer" and t.locator("#nextbar").is_hidden() and t.get_by_test_id("nextbar-btn").count() == 1)
+    for name in ["month", "buys", "big", "rentals", "settings"]:
         t.evaluate(f"location.hash = '{name}'")
         t.wait_for_timeout(200)
         t.evaluate("window.scrollTo(0, document.body.scrollHeight)")

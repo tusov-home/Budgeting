@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.0.0
+Calmer app, after Kristiina's feedback ("too much going on"). A relearn, hence the new major version; no data changes.
+- **Home replaces Wallet** and is where the app always opens: one sentence with a colour (*On track*, *Spending a bit fast*, *Spending too fast*), what is left ("left for 9 days · about 45 € a day"), the meter, and your **one next step** as a button, or "Nothing to do right now ✓". Figures, pace in %, check-ins, added money and the **Check in** / **Add money** buttons are under **Details** (`C` and `A` still work anywhere).
+- **One message at a time:** errors, "both changed it", sync problems, a new version, lock and reminder notices and "what's new" no longer stack up; only the most important shows and the next one appears when it's dealt with. On Home a notice that would only repeat the step's reason is left out.
+- **Four tabs:** Home, Month, Purchases (and My money on Tõnis's phone). Big costs opens from Month (*All big costs*, or `B`), Settings is the ⚙ in the header. Number keys: `1` Home, `2` Month, `3` Purchases, then My money / Settings.
+- **Technical bits out of sight:** the sync status only shows when something is wrong; the version number is in Settings.
+- Words before figures: "93,6 % of the expected pace" moved into Details; Home says it in a sentence.
+
 ## 1.1.0
 - **Month chip instead of the big month title with arrows:** the header shows the page's name on the left and the month as a small chip on the right. Tapping it (or `M`) opens a list of months by year, each marked ✓ closed down, 🔒 locked or • set up, with **This month**. The arrows made the header look swipeable, but a swipe changes the page; now nothing invites that. `←` `→` and `T` still work on the laptop.
 - **Month starts with "At a glance":** where the month is (Plan → Track → Close down), three numbers (wallet budget, private money each, what the wallet starts with) and the two transfers.

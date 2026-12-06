@@ -1,5 +1,5 @@
 // "Kristiina approved the budget" / "… asks to unlock": shown at the top of the landing page
-// (Month while unlocked, Wallet once locked), so a request from the other person is seen first.
+// (Home, and Month), so a request from the other person is seen first.
 // Tapping it goes to the lock card on Month and highlights it.
 
 import * as state from '../state.js';

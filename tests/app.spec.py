@@ -70,6 +70,25 @@ checks = []
 
 
 
+def open_fold(page, name):
+    """Open a folded section (Details on Home, Fixed costs on Month…) unless it is open already."""
+    fold = page.get_by_test_id(f"fold-{name}")
+    if fold.get_attribute("open") is None:
+        fold.locator("summary").click()
+
+
+def click_checkin(page):
+    """Home's own "Check in balance" button lives under Details."""
+    open_fold(page, "details")
+    page.locator("main [data-act=checkin]").click()
+
+
+def click_topup(page):
+    """Home's "+ Add money" button lives under Details."""
+    open_fold(page, "details")
+    page.locator("main [data-act=topup]").click()
+
+
 def step_month(page, n):
     """Go n months back/ahead through the month chip and its list (the header has no arrows)."""
     import datetime
@@ -116,7 +135,7 @@ def swipe(page, dx, dy=0, ms=150):
 
 def be(page, name):
     """Switch 'This phone belongs to' (Settings) and come back to the Month screen."""
-    page.locator('.tabs [data-view="settings"]').click()
+    page.locator("#settings-btn").click()
     page.locator('label[for="me-%s"]' % ("t" if name == "Tõnis" else "k")).click()
     page.locator('.tabs [data-view="month"]').click()
 
@@ -253,9 +272,17 @@ def run(p):
     # Tõnis approved, Kristiina not yet: his request sits at the very top of her landing page
     page.goto(BASE)
     page.wait_for_timeout(200)
+    check("lands on Home, whose one step is approving (the bar above the tabs stays hidden there)",
+          page.url.endswith("#wallet") and "Approve the October 2026 budget" in page.get_by_test_id("home-next").inner_text()
+          and page.locator("#nextbar").is_hidden())
+    check("Home doesn't repeat it in a notice: the step says it",
+          page.get_by_test_id("lock-request").count() == 0 and page.get_by_test_id("lock-notice").count() == 0)
+    page.screenshot(path=str(SHOTS / "home-approve-step.png"))
+    page.locator('.tabs [data-view="month"]').click()
     first = page.locator("main .stack > *").first
-    check("lands on Month with Tõnis's approval request first",
-          page.url.endswith("#month") and first.get_attribute("data-testid") == "lock-request"
+    expect(page.get_by_test_id("lock-request")).to_be_visible()
+    check("Month shows Tõnis's approval request first",
+          first.get_attribute("data-testid") == "lock-request"
           and "Tõnis approved the October 2026 budget" in first.inner_text() and "approve too" in first.inner_text())
     check("…reason only: the bar says 'Approve … · Review', the notice has no second button",
           first.evaluate("e => e.tagName") == "DIV" and first.locator(".notice-go").count() == 0
@@ -268,11 +295,9 @@ def run(p):
           "flash" in page.get_by_test_id("lock-card").get_attribute("class")
           and page.evaluate("(() => { const r = document.querySelector('[data-testid=lock-card]').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; })()"))
     page.locator('.tabs [data-view="wallet"]').click()
-    check("Wallet shows the request instead of the plain 'not locked' notice",
-          page.get_by_test_id("lock-request").count() == 1 and page.get_by_test_id("lock-notice").count() == 0)
     page.get_by_test_id("nextbar-btn").click()
     page.wait_for_timeout(700)
-    check("the bar's Review on Wallet opens Month at the lock card",
+    check("Home's Review button opens Month at the lock card",
           page.url.endswith("#month") and "flash" in page.get_by_test_id("lock-card").get_attribute("class")
           and page.evaluate("scrollY") > 0)
     page.get_by_role("button", name=re.compile("I approve the October 2026 budget")).click()
@@ -306,7 +331,7 @@ def run(p):
     page.goto(BASE)
     page.wait_for_timeout(200)
     first = page.locator("main .stack > *").first
-    check("locked: Tõnis lands on Wallet with Kristiina's unlock request first",
+    check("locked: Tõnis lands on Home with Kristiina's unlock request first",
           page.url.endswith("#wallet") and first.get_attribute("data-testid") == "lock-request" and "asks to unlock" in first.inner_text())
     page.screenshot(path=str(SHOTS / "lock-request-wallet.png"))
     first.click()
@@ -319,15 +344,19 @@ def run(p):
     page.get_by_role("button", name=re.compile("I approve the October 2026 budget")).click()
     check("locked again after both approve", "Budget locked" in page.get_by_test_id("lock-card").inner_text())
     page.goto(BASE)
-    check("once locked, opening the app starts on Wallet", page.url.endswith("#wallet"))
+    check("opening the app starts on Home", page.url.endswith("#wallet") and page.locator("h1").inner_text() == "Home")
     tabs = page.evaluate("[...document.querySelectorAll('.tabs a')].filter(a => !a.hidden).map(a => a.dataset.view)")
-    check("tabs follow the routine: Month, Wallet, Purchases, Big costs, Settings (Kristiina's phone: no Rentals)", tabs == ["month", "wallet", "buys", "big", "settings"])
+    check("four tabs at most: Home, Month, Purchases (Kristiina's phone: no My money); Settings is the gear", tabs == ["wallet", "month", "buys"]
+          and page.locator("#settings-btn").is_visible())
     page.goto(BASE + "#month")
     be(page, "Tõnis")
 
     # Wallet
     page.locator('.tabs [data-view="wallet"]').click()
-    page.locator("main").get_by_role("button", name=re.compile("Check in")).click()
+    check("Home: the figures start folded under Details", page.get_by_test_id("fold-details").get_attribute("open") is None
+          and not page.get_by_test_id("balance-line").is_visible())
+    open_fold(page, "details")
+    page.locator("main [data-act=checkin]").click()
     dlg = page.locator("#form-dialog")
     sort_btn = dlg.get_by_role("button", name="Sort transactions")
     check("check-in: 'Sort transactions' is the green main button", "primary" in sort_btn.get_attribute("class")
@@ -341,17 +370,18 @@ def run(p):
     page.screenshot(path=str(SHOTS / "phone-sort-opens-import.png"))
     page.keyboard.press("Escape")
     page.locator('.tabs [data-view="wallet"]').click()
-    expect(page.get_by_test_id("balance-line")).to_contain_text("Check in with the Revolut balance", timeout=2000)
+    expect(page.get_by_test_id("balance-line")).to_contain_text("No check-in with the Revolut balance yet", timeout=2000)
     check("…and no check-in was made", True)
-    page.locator("main").get_by_role("button", name=re.compile("Check in")).click()
+    click_checkin(page)
     page.get_by_role("button", name="Yes, enter balance").click()
     page.locator('#form-dialog [name="balance"]').fill("59,61")
     page.locator("#form-dialog").get_by_role("button", name="Save").click()
-    pace = page.get_by_test_id("pace").inner_text()
-    check("pace shows 93,6 % like the sheet", "93,6" in pace and "under plan" in pace)
+    pace = page.get_by_test_id("pace-detail").inner_text() + page.get_by_test_id("fold-details").inner_text()
+    check("Home says it in words: On track", page.get_by_test_id("pace").inner_text() == "On track")
+    check("Details: pace 93,6 % like the sheet", "93,6" in pace and "under plan" in pace)
     check("remaining 59,61 €", "59,61" in page.get_by_test_id("remaining").inner_text())
     # A second check-in replaces the balance; it must not stack on the first
-    page.locator("main").get_by_role("button", name=re.compile("Check in")).click()
+    click_checkin(page)
     page.get_by_role("button", name="Yes, enter balance").click()
     page.locator('#form-dialog [name="balance"]').fill("50")
     page.locator('#form-dialog [name="balance"]').press("Enter")
@@ -365,13 +395,13 @@ def run(p):
         .filter(el => { const r = parseFloat(getComputedStyle(el).borderTopLeftRadius); return r > 14; })
         .map(el => el.className || el.tagName)""")
     check("no pill- or egg-shaped buttons or panels (corners ≤ 14 px)", pills == [])
-    check("version is shown on the wallet page (merged with sync status)", re.search(r"v(\d\d\.\d\d [a-z]|\d+\.\d+\.\d+)", page.get_by_test_id("version").inner_text()) is not None)
-    check("the header has only the month arrows (no sync chip next to them)", page.locator("header #sync-chip").count() == 0)
+    check("Home shows no sync chip or version while all is well", page.locator("#sync-chip").count() == 0
+          and page.get_by_test_id("version").count() == 0 and page.locator("#sync-alert").is_hidden())
     check("no Add purchase button any more", page.get_by_role("button", name=re.compile("Add purchase")).count() == 0)
 
     # Keyboard open = only ~420 px visible: the form sits at the top and fits (scrolls inside)
     page.set_viewport_size({"width": 412, "height": 420})
-    page.locator("main").get_by_role("button", name=re.compile("Check in")).click()
+    click_checkin(page)
     page.get_by_role("button", name="Yes, enter balance").click()
     box = page.locator("#form-dialog").bounding_box()
     field = page.locator('#form-dialog [name="balance"]').bounding_box()
@@ -388,12 +418,12 @@ def run(p):
     page.set_viewport_size({"width": 412, "height": 915})
 
     # Kristiina tops up 100 € of personal money; the balance rises, spending doesn't go down
-    page.get_by_role("button", name=re.compile("Add money")).click()
+    click_topup(page)
     dlg = page.locator("#form-dialog")
     dlg.locator('[name="amount"]').fill("100")
     dlg.get_by_text("Kristiina", exact=True).click()
     dlg.get_by_role("button", name="Save").click()
-    page.locator("main").get_by_role("button", name=re.compile("Check in")).click()
+    click_checkin(page)
     page.get_by_role("button", name="Yes, enter balance").click()
     page.locator('#form-dialog [name="balance"]').fill("120")
     page.locator('#form-dialog [name="balance"]').press("Enter")
@@ -412,13 +442,6 @@ def run(p):
             return t.right > a.left + 1;
         }).length""")
         check(f"entry titles don't run under the amounts at {w}px", overlaps == 0)
-        beside = page.evaluate("""() => {
-            const pill = document.querySelector('.pace-pill'), btn = document.querySelector('.quiet-btn');
-            if (!pill || !btn) return true;
-            const p = pill.getBoundingClientRect(), b = btn.getBoundingClientRect();
-            return b.left >= p.right && b.top < p.bottom && b.bottom > p.top;
-        }""")
-        check(f"'+ Add money' sits beside the pace message at {w}px", beside)
         overflow = page.evaluate("document.documentElement.scrollWidth > window.innerWidth")
         check(f"no horizontal scroll at {w}px (wallet)", not overflow)
         page.screenshot(path=str(SHOTS / f"phone-{w}-wallet.png"), full_page=True)
@@ -427,10 +450,10 @@ def run(p):
         check(f"no horizontal scroll at {w}px (month)", not overflow)
         page.goto(BASE + "#wallet")
 
-    # Swipe between screens (order: Month, Wallet, Purchases, Big costs, Settings)
-    page.goto(BASE + "#month")
+    # Swipe between screens (order: Home, Month, Purchases, My money on Tõnis's phone)
+    page.goto(BASE + "#wallet")
     swipe(page, -150)
-    check("swipe left: Month → Wallet (with slide feedback)", page.url.endswith("#wallet") and feedback(page) == "go")
+    check("swipe left: Home → Month (with slide feedback)", page.url.endswith("#month") and feedback(page) == "go")
     stopped = page.evaluate("""() => {
         const el = document.querySelector('main');
         const touch = (x, y) => new Touch({ identifier: 7, target: el, clientX: x, clientY: y });
@@ -456,20 +479,20 @@ def run(p):
     step_month(page, 1)
     swipe(page, 150)
     swipe(page, -150)
-    check("swipe left: Wallet → Purchases", page.url.endswith("#buys"))
+    check("swipe left: Month → Purchases", page.url.endswith("#buys"))
     swipe(page, -150)
-    check("swipe left: Purchases → Big costs", page.url.endswith("#big"))
+    check("swipe left: Purchases → My money", page.url.endswith("#rentals"))
     swipe(page, 150)
     check("swipe right: back to Purchases", page.url.endswith("#buys"))
     swipe(page, 40, 300)
     check("scrolling down does not switch screens", page.url.endswith("#buys"))
     swipe(page, -60, 30, ms=600)
-    check("a short, slightly diagonal swipe counts (more sensitive)", page.url.endswith("#big"))
+    check("a short, slightly diagonal swipe counts (more sensitive)", page.url.endswith("#rentals"))
     swipe(page, 60, 30, ms=600)
     swipe(page, -150, ms=1500)
     check("a slow drag does not switch screens", page.url.endswith("#buys"))
-    # Swiping also works on the empty space below a short page (Big costs)
-    page.goto(BASE + "#big")
+    # Swiping also works on the empty space below a short page (Home)
+    page.goto(BASE + "#wallet")
     page.evaluate("""async () => {
         const y = window.innerHeight - 120, el = document.documentElement;
         const t = (x) => new Touch({ identifier: 2, target: el, clientX: x, clientY: y });
@@ -479,15 +502,18 @@ def run(p):
         el.dispatchEvent(new TouchEvent('touchend', { bubbles: true, touches: [], changedTouches: [t(100)] }));
     }""")
     page.wait_for_timeout(400)
-    check("swiping on empty space below a short page works (Big costs → next tab: Rentals on Tõnis's phone)", page.url.endswith("#rentals"))
-    page.goto(BASE + "#month")
-    swipe(page, 150)
-    check("swipe right on the first screen (Month) stays there and bounces", page.url.endswith("#month") and feedback(page) == "bounce")
-    swipe(page, -20)
-    check("too-short swipe glides back without switching", page.url.endswith("#month") and feedback(page) == "cancel")
-    check("page is back in place after the feedback", page.evaluate("getComputedStyle(document.querySelector('main')).transform") in ("none", "matrix(1, 0, 0, 1, 0, 0)"))
+    check("swiping on empty space below a short page works (Home → Month)", page.url.endswith("#month"))
     page.goto(BASE + "#wallet")
-    page.locator("main").get_by_role("button", name=re.compile("Check in")).click()
+    swipe(page, 150)
+    check("swipe right on the first screen (Home) stays there and bounces", page.url.endswith("#wallet") and feedback(page) == "bounce")
+    swipe(page, -20)
+    check("too-short swipe glides back without switching", page.url.endswith("#wallet") and feedback(page) == "cancel")
+    check("page is back in place after the feedback", page.evaluate("getComputedStyle(document.querySelector('main')).transform") in ("none", "matrix(1, 0, 0, 1, 0, 0)"))
+    page.goto(BASE + "#big")
+    swipe(page, -150)
+    check("Big costs (opened from Month) doesn't swipe away", page.url.endswith("#big"))
+    page.goto(BASE + "#wallet")
+    click_checkin(page)
     page.get_by_role("button", name="Yes, enter balance").click()
     swipe(page, -150)
     check("no swipe while a form is open", page.url.endswith("#wallet"))
@@ -504,7 +530,7 @@ def run(p):
     check("November copied the salaries", page.input_value("#income-t") == "3000,00" and page.input_value("#income-k") == "2500,00")
 
     # Big cost: 300 € washer over 3 months paid by Tõnis, from November
-    page.locator('.tabs [data-view="big"]').click()
+    page.keyboard.press("b")
     page.get_by_role("button", name=re.compile(r"\+ Add")).click()
     dlg = page.locator("#form-dialog")
     dlg.locator('[name="name"]').fill("Washing machine")
@@ -520,12 +546,12 @@ def run(p):
     check("carry-over taken from October's last check-in", "120,00" in page.get_by_test_id("carry-hint").inner_text())
     check("November wallet starts with 930 + 120 = 1.050 €", "1.050,00" in page.get_by_test_id("start-balance").inner_text())
     page.locator('.tabs [data-view="wallet"]').click()
-    page.locator("main").get_by_role("button", name=re.compile("Check in")).click()
+    click_checkin(page)
     page.get_by_role("button", name="Yes, enter balance").click()
     page.locator('#form-dialog [name="balance"]').fill("1000")
     page.locator('#form-dialog [name="balance"]').press("Enter")
     check("budget vs actual uses only the agreed 930 € (50 spent → 880 left)",
-          "880,00" in page.get_by_test_id("remaining").inner_text() and "of the agreed 930,00" in page.locator("main").inner_text())
+          "880,00" in page.get_by_test_id("remaining").inner_text() and "of 930,00" in page.get_by_test_id("fold-details").inner_text())
     check("balance line mentions the carry-over", "120,00 € carried over" in page.get_by_test_id("balance-line").inner_text().replace("\xa0", " "))
     # Override the carry-over by hand, then back to automatic
     page.locator('.tabs [data-view="month"]').click()
@@ -544,26 +570,36 @@ def run(p):
     ctx, page = new_page(browser, viewport={"width": 1366, "height": 860})
     page.goto(BASE)
     expect(page.locator("#month-title")).to_have_text("October 2026")  # app has started
-    check("opening the app without a screen starts on Month (not locked yet)", page.url.endswith("#month"))
+    check("opening the app without a screen starts on Home, even before the month is locked", page.url.endswith("#wallet"))
     page.keyboard.press("2")
-    expect(page).to_have_url(re.compile("#wallet$"), timeout=2000)
-    check("key 2 opens Wallet", page.url.endswith("#wallet"))
+    expect(page).to_have_url(re.compile("#month$"), timeout=2000)
+    check("key 2 opens Month", page.url.endswith("#month"))
     page.keyboard.press("1")
-    check("key 1 opens Month", page.url.endswith("#month"))
+    expect(page).to_have_url(re.compile("#wallet$"), timeout=2000)
+    check("key 1 opens Home", page.url.endswith("#wallet"))
+    page.keyboard.press("b")
+    expect(page).to_have_url(re.compile("#big$"), timeout=2000)
+    check("B opens Big costs (no tab of its own)", page.locator("h1").inner_text() == "Big costs"
+          and page.locator('.tabs [data-view="month"]').get_attribute("aria-current") == "page")
+    page.keyboard.press("5")  # Tõnis's laptop: Home, Month, Purchases, My money, then Settings
+    expect(page).to_have_url(re.compile("#settings$"), timeout=2000)
+    expect(page.locator("#settings-btn")).to_have_attribute("aria-current", "page", timeout=2000)
+    check("the number after the last tab opens Settings; the gear shows it", True)
+    page.keyboard.press("2")
     with page.expect_file_chooser(timeout=2000) as fc:
         page.keyboard.press("i")
     check("laptop: I goes straight to the file picker", fc.value is not None)
     check("laptop: no Revolut chooser", not page.locator("#form-dialog[open]").count())
-    page.keyboard.press("1")
+    page.keyboard.press("2")
     page.get_by_role("button", name="Start empty").click()
     page.fill("#wallet-budget", "600")
     page.locator("body").click(position={"x": 5, "y": 400})
-    page.keyboard.press("2")
+    page.keyboard.press("1")
     page.keyboard.press("c")
     with page.expect_file_chooser(timeout=3000) as chooser:
         page.keyboard.press("Enter")  # the focused green "Sort transactions"
     check("laptop: Sort transactions opens the file picker on Purchases", chooser.value is not None and "#buys" in page.url)
-    page.keyboard.press("2")
+    page.keyboard.press("1")
     page.keyboard.press("c")
     check("C first asks whether purchases are sorted", page.locator("#form-dialog[open] h2").inner_text() == "Are the latest purchases sorted?")
     focused = page.evaluate("document.activeElement.textContent.trim()")
@@ -592,7 +628,7 @@ def run(p):
     page.keyboard.press("t")
     check("T returns to this month", page.locator("#month-title").inner_text() == "October 2026")
     check("the header names the page (h1) and has no month arrows",
-          page.locator("h1#page-name").inner_text() == "Wallet" and page.locator("#prev-month, #next-month").count() == 0)
+          page.locator("h1#page-name").inner_text() == "Home" and page.locator("#prev-month, #next-month").count() == 0)
     page.keyboard.press("m")
     check("M opens the month list with this month marked", page.locator("#form-dialog[open] h2").inner_text() == "Choose month"
           and page.locator('.mp-month[aria-current="true"]').get_attribute("data-finish") == "month:2026-10")
@@ -627,7 +663,7 @@ def run(p):
         page.fill("#sync-key", KEY)
         page.get_by_role("button", name="Test and save").click()
         page.locator('.tabs [data-view="wallet"]').click()
-        expect(page.locator("#sync-chip")).to_contain_text("Synced", timeout=5000)
+        expect(page.locator("html")).to_have_attribute("data-sync", "ok", timeout=5000)
 
     connect(tonis, "Tõnis")
     connect(kris, "Kristiina")
@@ -680,7 +716,7 @@ def run(p):
     check("transfer status syncs to the other phone", True)
     kris.goto(BASE + "#wallet")
 
-    kris.get_by_role("button", name=re.compile("Add money")).click()
+    click_topup(kris)
     kris.locator('#form-dialog [name="amount"]').fill("45")
     kris.locator('#form-dialog [name="note"]').fill("Market week")
     kris.locator("#form-dialog").get_by_role("button", name="Save").click()
@@ -689,6 +725,7 @@ def run(p):
     tonis.keyboard.press("Control+s")
     expect(tonis.get_by_test_id("balance-line")).to_contain_text(re.compile(r"45,00\s€ topped up"), timeout=5000)
     check("Tõnis's phone receives Kristiina's top-up (auto-sync)", True)
+    open_fold(tonis, "details")
     check("entry shows who added it (Kristiina, KM)", "Kristiina added money" in tonis.locator(".list").inner_text() and "KM" in tonis.locator(".list").inner_text())
 
     # Delete on one phone travels to the other
@@ -703,12 +740,12 @@ def run(p):
     # Offline edits wait and go out later
     ctx_k.set_offline(True)
     kris.evaluate("window.dispatchEvent(new Event('offline'))")
-    kris.locator("main").get_by_role("button", name=re.compile("Check in")).click()
+    click_checkin(kris)
     kris.get_by_role("button", name="Yes, enter balance").click()
     kris.locator('#form-dialog [name="balance"]').fill("700")
     kris.locator("#form-dialog").get_by_role("button", name="Save").click()
     kris.wait_for_timeout(300)
-    check("offline chip shows waiting change", "waiting" in kris.locator("#sync-chip").inner_text())
+    check("offline: the line under the header shows the waiting change", "waiting" in kris.locator("#sync-alert").inner_text())
     kris.locator('.tabs [data-view="month"]').click()
     expect(kris.locator("#sync-alert")).to_be_visible(timeout=3000)
     alert_text = kris.locator("#sync-alert").inner_text()
@@ -716,7 +753,7 @@ def run(p):
     kris.locator('.tabs [data-view="wallet"]').click()
     ctx_k.set_offline(False)
     kris.evaluate("window.dispatchEvent(new Event('online'))")
-    expect(kris.locator("#sync-chip")).to_contain_text("Synced", timeout=5000)
+    expect(kris.locator("html")).to_have_attribute("data-sync", "ok", timeout=5000)
     tonis.keyboard.press("Control+s")
     expect(tonis.get_by_test_id("remaining")).to_contain_text("700,00", timeout=5000)
     check("offline check-in arrives after reconnecting", True)
@@ -823,7 +860,7 @@ def run(p):
     # Wallet counts unwithdrawn common purchases as spent already: 800 − 700 balance = 100, + 49,40
     tonis.locator('.tabs [data-view="wallet"]').click()
     check("wallet: common purchases count as spent before withdrawal", "149,40" in tonis.get_by_test_id("spent").inner_text())
-    check("wallet shows what is not withdrawn yet", "49,40" in tonis.get_by_test_id("pending-line").inner_text())
+    check("Home Details hold what is not withdrawn yet", "49,40" in tonis.get_by_test_id("pending-line").text_content())
 
     # Sync and privacy
     tonis.keyboard.press("Control+s")
@@ -845,7 +882,7 @@ def run(p):
     check("withdrawal listed under recent withdrawals", "49,40" in tonis.locator("main").inner_text() and "Tõnis withdrew" in tonis.locator("main").inner_text())
     tonis.locator('.tabs [data-view="wallet"]').click()
     check("wallet spent unchanged right after withdrawing (149,40)", "149,40" in tonis.get_by_test_id("spent").inner_text())
-    tonis.locator("main").get_by_role("button", name=re.compile("Check in")).click()
+    click_checkin(tonis)
     tonis.get_by_role("button", name="Yes, enter balance").click()
     tonis.locator('#form-dialog [name="balance"]').fill("650,60")
     tonis.locator('#form-dialog [name="balance"]').press("Enter")
@@ -921,7 +958,7 @@ def run(p):
     step_month(solo, 1)
     buzz = solo.evaluate("window.__buzz")
     check(f"tapping buttons gives a tiny vibration (8 ms each; tab, month chip, month): {buzz}", buzz == [8, 8, 8])
-    solo.locator('.tabs [data-view="settings"]').click()
+    solo.locator("#settings-btn").click()
     solo.locator("#vibrate").uncheck()
     solo.evaluate("window.__buzz = []")
     solo.locator('.tabs [data-view="wallet"]').click()

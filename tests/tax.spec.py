@@ -84,7 +84,7 @@ def run(p):
     t.wait_for_timeout(100)
 
     print("Big cost as a work item")
-    t.locator('.tabs [data-view="big"]').click()
+    t.keyboard.press("b")
     expect(t).to_have_url(re.compile("#big$"), timeout=3000)
     t.wait_for_timeout(200)
     t.keyboard.press("n")
@@ -234,9 +234,9 @@ def run(p):
     k.goto(BASE + "#tax")
     expect(k.get_by_test_id("tax-hero")).to_be_visible(timeout=3000)
     check("Kristiina sees the same tax list (joint return)", "Fenster Putz" in k.get_by_test_id("tax-kind-services").inner_text())
-    k.keyboard.press("5")
+    k.keyboard.press("4")
     k.wait_for_timeout(150)
-    check("the Tax page has no tab of its own (5 is still Settings on her phone)", "#settings" in k.url)
+    check("the Tax page has no tab of its own (4 is Settings on her phone)", "#settings" in k.url)
 
     ctx_l, lap = app.new_page(browser, viewport={"width": 1366, "height": 900}, sheet=sheet)
     connect(lap, "Tõnis")
