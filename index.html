@@ -5,6 +5,10 @@
   <!-- interactive-widget=resizes-content: when the on-screen keyboard opens, the app area ends where
        the keyboard starts (instead of the keyboard covering it), so forms can fit above it. -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <!-- Content security policy (mobile.md §9): the page may only load its own files and talk to
+       Google Apps Script (the Sheet sync). Even a bug can't send data anywhere else.
+       style-src 'unsafe-inline' is for style="" attributes in the screens; no inline scripts. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
   <title>Household Budget</title>
   <meta name="description" content="Shared household budget and wallet tracker.">
   <!-- Colour of Android's status and navigation bars: match the page background. -->
@@ -44,11 +48,20 @@
     A new version is available. <button class="link-btn" id="reload-btn">Reload</button>
   </div>
 
+  <div class="banner error-banner" id="error-banner" role="alert" hidden>
+    Something went wrong. Your data is safe.
+    <span class="error-actions"><button class="link-btn" data-err="reload">Reload</button>
+    <button class="link-btn" data-err="copy">Copy details</button>
+    <button class="link-btn" data-err="hide">Hide</button></span>
+  </div>
+
   <main id="main" tabindex="-1"></main>
 
   <dialog id="form-dialog" aria-labelledby="form-dialog-title"></dialog>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <!-- Plain script first: catches errors even if an app module fails to load (js/errors.js). -->
+  <script src="js/errors.js"></script>
   <script type="module" src="js/main.js"></script>
 </body>
 </html>

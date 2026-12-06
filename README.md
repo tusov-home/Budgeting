@@ -140,6 +140,7 @@ CLAUDE.md              working rules for Claude sessions
 docs/STYLE.md          Budgeting's own look and rules (shared phone rules: mobile.md in the skill)
 index.html             page structure
 css/style.css          the look (light + dark mode)
+js/errors.js           safety net: catches errors (plain script, loads first), local error log, "Something went wrong" banner
 js/main.js             starts the app, routing, wires modules together
 js/state.js            data model; the only place that changes data (incl. undo/redo)
 js/storage.js          storage on this device, backup file format
@@ -155,6 +156,7 @@ js/lib/versions.js     comparing app versions (date + letter and MAJOR.MINOR.PAT
 js/ui/*.js             one file per screen + form dialog, shortcuts, helpers
 js/ui/closedown.js     closing down last month's wallet (card, result, reminder)
 js/ui/nextbar.js       the next-step bar above the tabs: gathers facts, draws, runs the step
+js/ui/keyboard.js      while typing on a phone the tab bar and next-step bar step aside
 js/ui/revolut.js       "Copy & open Revolut" and the question on the way back
 js/ui/lockrequest.js   lock message at the top of Month and Wallet (request, not locked yet, waiting for); goes to the lock card
 js/lib/tax.js          tax kinds, labour part, warnings, totals and credit estimate (pure)
@@ -197,7 +199,7 @@ python3 tests/tax.spec.py          # Tax page: marking purchases and big costs, 
 python3 tests/rentals.spec.py      # Rentals: only for Tõnis, Swedbank import, sorting, bills, year, private Sheet
 python3 tests/split.spec.py        # My money → Split: the three pots, Common/Personal sorting, phones 340–412 px, laptop
 python3 tests/nextstep.spec.py     # next-step bar through the whole routine, review pop-up, G key, laptop, 340–412 px
-python3 tests/mobile.spec.py       # phone standard: 44 px targets, 12 px text, Forget dialog, offline, 340/360/412 px light + dark
+python3 tests/mobile.spec.py       # phone standard: 44 px targets, 12 px text, Forget dialog, bars while typing, error net, CSP, form drafts, offline, 340/360/412 px
 ```
 
 Test data in `tests/fixtures/` is made up.
@@ -208,7 +210,8 @@ Test data in `tests/fixtures/` is made up.
 - Data is kept in the browser on each phone and in **your own** Google Sheet via **your own** Apps Script.
 - The sync key is stored only on the phones and in the script's properties, never in this repository or in backups.
 - **Rentals** data never goes into the shared household Sheet: it stays in the browser and, if set up, in Tõnis's own private Sheet. The tab only shows on devices set to Tõnis. Swedbank statements are read in the app; the files are not uploaded.
-- No analytics, no tracking, no third-party code or fonts.
+- No analytics, no tracking, no third-party code or fonts. A **content security policy** in `index.html` lets the page talk only to itself and Google Apps Script.
+- **Error log** (`hb.errors`, last 20) and **form draft** (`hb.draft`, one form, 7 days) stay on the phone, are never synced or backed up; the error log can be copied or cleared in Settings → Privacy.
 - "Forget this phone" in Settings removes everything locally; delete the Sheet to remove the rest.
 
 ## Credits

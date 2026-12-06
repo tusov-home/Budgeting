@@ -4,10 +4,12 @@ import * as state from './state.js';
 import * as sync from './sync.js';
 import { requestPersistence } from './storage.js';
 import { APP_VERSION } from './version.js';
+
+window.HB_VERSION = APP_VERSION; // for the error log (js/errors.js)
 import { isNewerVersion } from './lib/versions.js';
 import { monthKeyOf, dateKeyOf, addMonths, monthLabel } from './lib/months.js';
 import { toast, esc } from './ui/dom.js';
-import { openForm, isFormOpen } from './ui/form.js';
+import { openForm, isFormOpen, pendingDraft, discardDraft } from './ui/form.js';
 import { installShortcuts, SHORTCUTS } from './ui/shortcuts.js';
 import * as walletView from './ui/wallet.js';
 import * as monthView from './ui/month.js';
@@ -22,6 +24,7 @@ import { toSort, sortStatus } from './purchases.js';
 import { installSwipe } from './ui/swipe.js';
 import { installHaptics } from './ui/haptics.js';
 import { renderNextBar, installNextBar, run as runNextStep } from './ui/nextbar.js';
+import { installKeyboardMode } from './ui/keyboard.js';
 
 // Order = the monthly routine = tab order = swipe order = keys 1–6.
 const VIEWS = { month: monthView, wallet: walletView, buys: purchasesView, big: bigView, rentals: rentalsView, settings: settingsView, tax: taxView };
@@ -352,7 +355,13 @@ sync.onStatus(renderSyncChip);
 installShortcuts(actions);
 installHaptics();
 installNextBar();
+installKeyboardMode();
 render();
+// The app was closed while a form was open (mobile.md §4): say that what was typed is kept.
+const draft = pendingDraft();
+if (draft) {
+  toast(`Your unfinished "${draft.title}" is kept. Open it again to continue.`, { label: 'Discard', run: discardDraft }, 'sticky');
+}
 renderSyncChip(sync.getStatus());
 sync.startAutoSync();
 

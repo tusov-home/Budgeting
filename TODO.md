@@ -5,6 +5,8 @@
 - Please check on your phone: set the Split starting point with your real November numbers and see if the three pots look right.
 
 ## To check
+- Please check on your phone: typing in Month's salary fields hides both bars and the keyboard doesn't cover the field.
+- Please check: syncing still works with the new content security policy (Settings → Sync now). Google may redirect to another address; if sync fails, the error log will show it.
 - Please check on your phone: after Copy & open Revolut, coming back to the app shows "Withdrawn …? · Yes, record it"; the amount pastes in Revolut.
 - Please check: is the bar ever in the way (e.g. on My money)? If so, hide it on chosen pages.
 - Please check on your phone: the lock request and its › look clear in dark mode, and tapping it lands on the lock card.
@@ -17,6 +19,7 @@
 - Split: show Kristiina's half of the apartment money (Setup → your share).
 
 ## Done
+- 2026-12-06 f: bars hide while typing, error safety net + log, CSP, form drafts.
 - 2026-12-06 e: My money sections in two rows (no sideways scrolling); swipes inside sideways scrollers stay there.
 - 2026-12-06 d: next-step bar (all four routines, G key), review pop-up with Copy & open Revolut after the last sort.
 - 2026-12-06 c: budget approval message on top of Month too, with "waiting for" after approving.

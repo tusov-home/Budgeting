@@ -15,6 +15,66 @@ import { parseCents, centsToInput } from '../lib/money.js';
 
 const dialog = () => document.getElementById('form-dialog');
 
+// ---------- drafts (mobile.md §4: interruptions) ----------
+// Android may close the app in the background (a phone call, the camera). What was typed into
+// an open form is kept on this phone ("hb.draft", one form, 7 days) and filled in again the next
+// time the same form opens. Saving, cancelling or closing the form deletes it.
+const DRAFT_KEY = 'hb.draft';
+const DRAFT_DAYS = 7;
+const TYPED = new Set(['text', 'money', 'number', 'date', 'textarea']);
+
+function readDraft() {
+  try {
+    const d = JSON.parse(localStorage.getItem(DRAFT_KEY));
+    if (!d || Date.now() - Date.parse(d.at) > DRAFT_DAYS * 86400000) return null;
+    return d;
+  } catch {
+    return null;
+  }
+}
+
+/** The kept draft, if any: { title, at } (for the hint at start-up). */
+export function pendingDraft() {
+  const d = readDraft();
+  return d ? { title: d.title, at: d.at } : null;
+}
+
+export function discardDraft() {
+  try { localStorage.removeItem(DRAFT_KEY); } catch { /* ignore */ }
+}
+
+/** The same form = same title and same starting values (so an edit of another record never gets it). */
+function draftIdentity(title, fields) {
+  return `${title}|${fields.map((f) => `${f.name}=${JSON.stringify(f.value ?? null)}`).join(',')}`;
+}
+
+function rawValues(form, fields) {
+  const raw = {};
+  for (const f of fields) {
+    if (f.type === 'choice') raw[f.name] = form.querySelector(`input[name="${f.name}"]:checked`)?.value ?? null;
+    else if (f.type === 'checkbox') raw[f.name] = form.querySelector(`input[name="${f.name}"]`)?.checked ?? false;
+    else raw[f.name] = form.querySelector(`[name="${f.name}"]`)?.value ?? '';
+  }
+  return raw;
+}
+
+function fillRaw(form, fields, raw) {
+  for (const f of fields) {
+    if (!(f.name in raw)) continue;
+    const v = raw[f.name];
+    if (f.type === 'choice') {
+      const input = form.querySelector(`input[name="${f.name}"][value="${CSS.escape(String(v))}"]`);
+      if (input) input.checked = true;
+    } else if (f.type === 'checkbox') {
+      const input = form.querySelector(`input[name="${f.name}"]`);
+      if (input) input.checked = Boolean(v);
+    } else {
+      const input = form.querySelector(`[name="${f.name}"]`);
+      if (input) input.value = v;
+    }
+  }
+}
+
 export function isFormOpen() {
   return dialog().open;
 }
@@ -61,6 +121,36 @@ export function openForm({ title, fields, submitLabel = 'Save', cancelLabel = 'C
   const form = dlg.querySelector('form');
   const errorEl = dlg.querySelector('.form-error');
 
+  // Draft: only for forms with something typed (not for yes/no questions).
+  const keepsDraft = fields.some((f) => TYPED.has(f.type));
+  const identity = draftIdentity(title, fields);
+  if (keepsDraft) {
+    const draft = readDraft();
+    if (draft && draft.key === identity) {
+      fillRaw(form, fields, draft.raw);
+      const note = document.createElement('p');
+      note.className = 'draft-note';
+      note.dataset.testid = 'draft-note';
+      note.innerHTML = 'Filled in what you typed before the app closed. <button type="button" class="link-btn" data-act="discard-draft">Start empty</button>';
+      form.querySelector('h2').after(note);
+      note.querySelector('button').addEventListener('click', () => {
+        discardDraft();
+        for (const f of fields) {
+          const input = form.querySelector(`[name="${f.name}"]`);
+          if (input && TYPED.has(f.type)) input.value = f.type === 'money' ? (f.value != null ? centsToInput(f.value) : '') : (f.value ?? '');
+        }
+        note.remove();
+      });
+    }
+    const save = () => {
+      try {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({ key: identity, title, at: new Date().toISOString(), raw: rawValues(form, fields) }));
+      } catch { /* storage full: no draft */ }
+    };
+    form.addEventListener('input', save);
+    form.addEventListener('change', save);
+  }
+
   // Remember where focus was, to give it back when the form closes.
   const opener = document.activeElement;
 
@@ -70,6 +160,8 @@ export function openForm({ title, fields, submitLabel = 'Save', cancelLabel = 'C
     const finish = (result) => {
       if (done) return;
       done = true;
+      // Saved, cancelled or closed on purpose: the draft has done its job.
+      if (keepsDraft && readDraft()?.key === identity) discardDraft();
       cleanups.forEach((undo) => undo());
       if (dlg.open) dlg.close();
       // Without this, focus can stay on an input inside the closed dialog,
@@ -98,6 +190,10 @@ export function openForm({ title, fields, submitLabel = 'Save', cancelLabel = 'C
     // The "close" event arrives a moment after closing. When one form opens right after
     // another, the old form's close must not shut the new one: only react while closed.
     const onClose = () => { if (!dlg.open) finish(null); };
+    // Esc / Back fire "cancel" right away (before "close"), so this form is finished before any next one opens.
+    const onCancel = () => finish(null);
+    dlg.addEventListener('cancel', onCancel);
+    cleanups.push(() => dlg.removeEventListener('cancel', onCancel));
     dlg.addEventListener('close', onClose);
     cleanups.push(() => dlg.removeEventListener('close', onClose));
 
