@@ -26,7 +26,9 @@ Three layers, nothing copied:
 2. **Bump the version** in `js/version.js` **and** `version.json` (same value, date + letter, always increasing) and
    add a CHANGELOG entry. Move to MAJOR.MINOR.PATCH only as described in TODO.md (old phones compare strings).
 3. **Run the tests** listed in the README's *Tests* section before pushing (`node --test tests/lib.test.mjs` and the
-   Playwright `tests/*.spec.py` that touch the change; `app.spec.py` and `update.spec.py` always). For layout changes,
+   Playwright `tests/*.spec.py` that touch the change; `app.spec.py` and `update.spec.py` always). For anything
+   visible, also the **shared phone checks**: clone `tusov-home/app-standards` next to this repo once, then
+   `python3 ../app-standards/tests/phone_checks.py tests/phone.config.json`. New page or dialog? Add it to the config. For layout changes,
    look at screenshots at 340, 360 and 412 px, light and dark.
 4. **Update README, TODO.md** (Next / To check / Ideas / Done) when behaviour or files change.
 5. **Money and data:** amounts are whole cents; never rename a record type, field or storage key (`hb.*`, `hr.*`)
