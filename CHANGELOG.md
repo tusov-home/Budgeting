@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-06 h
+- **Faster with years of data:** the data stores keep each kind of record ready instead of searching all records again for every line. With two years of made-up data on a phone slowed down 4×, My money → Sort now answers in 72 ms (was 216 ms) and opening My money takes 65 ms (was 183 ms).
+- New **speed checks** (shared phone checks): start until usable (0,3 s), no layout jumps, every page within 200 ms, every listed tap within 200 ms, also with two years of made-up data (`tests/bigdata.js`).
+
 ## 2026-12-06 g
 - Runs the **shared phone checks** from `tusov-home/app-standards` (`tests/phone.config.json`): tap sizes, text size, widths, landscape, 200 % text, typing, CSP, error banner, offline and an automatic accessibility check (axe), on every page and four dialogs. All 54 pass.
 - Accessibility fixes it found: amber and green status text a little darker (contrast 4.9:1 and 5.0:1 on their tinted backgrounds), the underlined action in notices in text colour with a coloured underline, initials badges (TT/KM) and the version in the sync chip in stronger colours, and fixed-cost rows now tell screen readers their visible text ("Edit TT Rent 500,00 €").

@@ -86,6 +86,7 @@ function commit(changes, { recordUndo = true } = {}) {
     if (undoStack.length > UNDO_LIMIT) undoStack.shift();
     redoStack.length = 0;
   }
+  byType.clear();
   storage.saveRecords(records);
   storage.saveDirty(dirty);
   notify();
@@ -143,6 +144,7 @@ export function applyRemote(incoming, sent) {
   for (const s of sent) {
     if (records[s.id] && records[s.id].updatedAt === s.updatedAt) dirty.delete(s.id);
   }
+  byType.clear();
   storage.saveRecords(records);
   storage.saveDirty(dirty);
   if (result.changedIds.length) notify();
@@ -156,6 +158,7 @@ export function importRecords(list) {
   const result = mergeRecords(records, list);
   records = result.records;
   for (const id of result.changedIds) dirty.add(id);
+  byType.clear();
   storage.saveRecords(records);
   storage.saveDirty(dirty);
   notify();
@@ -168,6 +171,7 @@ export const allRecords = () => records;
 export function resetDevice() {
   storage.clearDevice();
   records = {};
+  byType.clear();
   dirty = new Set();
   device = storage.loadDevice();
   undoStack.length = 0;
@@ -177,7 +181,12 @@ export function resetDevice() {
 
 // ---------- reading data ----------
 
-const live = (type) => Object.values(records).filter((r) => r.type === type && !r.deleted);
+// Records of one type, cached until the next change (see changed()): faster with years of data.
+const byType = new Map();
+const live = (type) => {
+  if (!byType.has(type)) byType.set(type, Object.values(records).filter((r) => r.type === type && !r.deleted));
+  return byType.get(type).slice(); // a copy: callers sort it
+};
 
 const byOrder = (a, b) => (a.order ?? 0) - (b.order ?? 0) || (a.createdAt || '').localeCompare(b.createdAt || '');
 const byDate = (a, b) => (b.date + (b.createdAt || '')).localeCompare(a.date + (a.createdAt || ''));

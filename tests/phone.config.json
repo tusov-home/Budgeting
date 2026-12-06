@@ -95,5 +95,118 @@
   "offline": {
     "page": "month",
     "text": "Rent"
+  },
+  "speed": {
+    "ready": "main .card",
+    "start_hash": "",
+    "interactions": [
+      {
+        "name": "next month (→)",
+        "page": "month",
+        "steps": [
+          {
+            "key": "ArrowRight"
+          }
+        ],
+        "after": [
+          {
+            "key": "ArrowLeft"
+          }
+        ]
+      },
+      {
+        "name": "tick a fixed cost as paid",
+        "page": "month",
+        "steps": [
+          {
+            "click": ".check-hit"
+          }
+        ],
+        "after": [
+          {
+            "click": ".check-hit"
+          }
+        ]
+      },
+      {
+        "name": "open Add fixed cost (F)",
+        "page": "month",
+        "steps": [
+          {
+            "key": "f"
+          }
+        ],
+        "after": [
+          {
+            "key": "Escape"
+          }
+        ]
+      },
+      {
+        "name": "sort a purchase as personal",
+        "page": "purchases",
+        "steps": [
+          {
+            "click": "[data-choice=\"personal\"]"
+          }
+        ],
+        "after": [
+          {
+            "key": "Escape"
+          }
+        ]
+      },
+      {
+        "name": "open check-in (C)",
+        "page": "wallet",
+        "steps": [
+          {
+            "key": "c"
+          }
+        ],
+        "after": [
+          {
+            "key": "Escape"
+          }
+        ]
+      },
+      {
+        "name": "My money: open Year",
+        "page": "my-money",
+        "steps": [
+          {
+            "click": "[data-testid=\"rent-tab-year\"]"
+          }
+        ],
+        "after": [
+          {
+            "click": "[data-testid=\"rent-tab-split\"]"
+          }
+        ]
+      },
+      {
+        "name": "My money: open Sort",
+        "page": "my-money",
+        "steps": [
+          {
+            "click": "[data-testid=\"rent-tab-sort\"]"
+          }
+        ],
+        "after": [
+          {
+            "click": "[data-testid=\"rent-tab-split\"]"
+          }
+        ]
+      }
+    ],
+    "big_data": [
+      {
+        "js_file": "tests/bigdata.js"
+      },
+      {
+        "reload": true,
+        "wait": 800
+      }
+    ]
   }
 }
