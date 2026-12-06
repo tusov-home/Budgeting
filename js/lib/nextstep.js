@@ -71,3 +71,17 @@ export function nextStep(f) {
   }
   return null;
 }
+
+// One message per screen: a notice at the top of a page and the bar must not both ask for
+// the same thing. When the bar shows one of these steps, the matching notice only says WHY
+// (the reason); the bar keeps the action.
+const STEPS_FOR_NOTICE = {
+  lock: ['approve'],                   // "not locked yet" / "Kristiina approved"
+  close: ['close'],                    // "November isn't closed down yet"
+  sort: ['sort', 'withdraw', 'import'], // "Purchases last sorted 9 days ago"
+};
+
+/** True when `step` (from nextStep) is the action for the notice `notice` ('lock' | 'close' | 'sort'). */
+export function barHasAction(step, notice) {
+  return Boolean(step && (STEPS_FOR_NOTICE[notice] || []).includes(step.id));
+}

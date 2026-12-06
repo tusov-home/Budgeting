@@ -40,13 +40,25 @@ export function parseCents(text) {
   return Math.round(parseFloat(s) * 100);
 }
 
+// "Hide amounts" (Settings, H key): every amount the screens show becomes dots, e.g. when
+// someone looks over your shoulder. Only the shown text changes; data, copying and
+// fields being edited keep the real numbers.
+let hidden = false;
+export function setAmountsHidden(on) {
+  hidden = Boolean(on);
+}
+export const amountsHidden = () => hidden;
+const HIDDEN = '•••';
+
 /** 123456 → "1.234,56 €" */
 export function formatCents(cents) {
+  if (hidden) return `${HIDDEN} €`;
   return formatter.format((cents || 0) / 100);
 }
 
 /** 123456 → "1.235 €" (for compact stats) */
 export function formatCentsWhole(cents) {
+  if (hidden) return `${HIDDEN} €`;
   return formatterWhole.format(Math.round((cents || 0) / 100));
 }
 
@@ -56,6 +68,7 @@ export function formatMoney(cents, currency = 'EUR') {
   if (!byCurrency[currency]) {
     byCurrency[currency] = new Intl.NumberFormat('de-DE', { style: 'currency', currency, minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
+  if (hidden) return `${HIDDEN} ${currency === 'EUR' ? '€' : currency}`;
   return byCurrency[currency].format((cents || 0) / 100);
 }
 

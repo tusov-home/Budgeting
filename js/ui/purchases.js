@@ -5,6 +5,7 @@ import * as state from '../state.js';
 import * as purchases from '../purchases.js';
 import { formatCents } from '../lib/money.js';
 import { dateKeyOf, shortDateLabel, monthLabel, daysInMonth } from '../lib/months.js';
+import { barOffers } from './nextfacts.js';
 import { esc, toast, REVOLUT_APP, isAndroid } from './dom.js';
 import { openForm, isFormOpen } from './form.js';
 import { revolutButtonHtml, copyAndAsk } from './revolut.js';
@@ -84,7 +85,8 @@ export function render(main, ctx) {
         personal or already settled. Withdrawing still works.</div>` : '';
   const reminder = sorting.overdue ? `
       <div class="notice" data-testid="sort-reminder">Last sorted ${esc(purchases.daysAgoLabel(sorting.daysAgo))}.
-        Import your Revolut statement and sort your purchases soon, so the wallet balance is right.</div>` : '';
+        ${barOffers('sort') ? 'Until your purchases are sorted, the wallet balance isn\'t right.'
+          : 'Import your Revolut statement and sort your purchases soon, so the wallet balance is right.'}</div>` : '';
 
   main.innerHTML = `
     <div class="stack">

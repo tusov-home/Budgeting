@@ -9,7 +9,7 @@ Three layers, nothing copied:
 1. **Every app:** the `home-web-app-builder` skill.
 2. **Phone apps:** `mobile.md` in the same skill (master: `tusov-home/app-standards`). Its status table lists
    Budgeting's open gaps; fix them when touching that area and update the table there.
-3. **Budgeting only:** `docs/STYLE.md` (look, mood and the app's own rules).
+3. **Budgeting only:** `docs/STYLE.md` (look, mood, the app's own rules and the **glossary**: use its words).
 
 ## The app and the people
 
@@ -23,8 +23,9 @@ Three layers, nothing copied:
 
 1. **No build step:** plain HTML/CSS and native ES modules. UI modules go through `js/state.js` (or
    `js/rentals/store.js`); pure logic in `js/lib/` with unit tests.
-2. **Bump the version** in `js/version.js` **and** `version.json` (same value, date + letter, always increasing) and
-   add a CHANGELOG entry. Move to MAJOR.MINOR.PATCH only as described in TODO.md (old phones compare strings).
+2. **Bump the version** in `js/version.js` **and** `version.json` (same value, MAJOR.MINOR.PATCH since 1.0.0: PATCH a
+   fix, MINOR something new, MAJOR a relearn or data change) and add a CHANGELOG entry. Set `WHATS_NEW` in
+   `js/version.js` to one short line for the people (or '' when there is nothing worth telling).
 3. **Run the tests** listed in the README's *Tests* section before pushing (`node --test tests/lib.test.mjs` and the
    Playwright `tests/*.spec.py` that touch the change; `app.spec.py` and `update.spec.py` always). For anything
    visible, also the **shared phone checks**: clone `tusov-home/app-standards` next to this repo once, then

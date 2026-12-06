@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.0
+- **Version numbers now look like 1.0.0** (MAJOR.MINOR.PATCH). The update banner already counted 1.0.0 as newer than any date version.
+- **One message per screen:** when the next-step bar already offers the action, the notice at the top only says why. E.g. Month: "The December 2026 budget isn't locked yet: deposits and the wallet budget can still change until you both approve it." with **Approve the December 2026 budget · Review** in the bar. Same for "Kristiina approved …", the close-down reminder and the sort reminders. When the bar shows something else, the notice stays tappable with its action.
+- **"Both changed it":** when you and Kristiina change the same amount, tick or entry before seeing each other's change, the newer change still wins, but the person whose change was replaced now sees: "You and Kristiina both changed the fixed cost "Rent" (December 2026). Kristiina's change was kept: 520,00 € (yours: 500,00 €)." with **Use mine** (puts yours back, Undo works) and **OK, keep it**. Also when her change makes your approval or close-down stale: "… changed the December 2026 budget after you approved it … approve again" with **Review the budget**. Works with changes made from now on (no Sheet or Apps Script change).
+- **What's new:** after an update, one line under the header says what changed (once; OK hides it).
+- **Hide amounts:** Settings → Hide amounts (or `H`) shows ••• instead of money on this phone; money fields show dots until you tap them.
+- **Glossary** in `docs/STYLE.md`: the app's words (wallet, deposit, approve, close down, sort, withdraw, …) and the words not to use.
+
 ## 2026-12-06 h
 - **Faster with years of data:** the data stores keep each kind of record ready instead of searching all records again for every line. With two years of made-up data on a phone slowed down 4×, My money → Sort now answers in 72 ms (was 216 ms) and opening My money takes 65 ms (was 183 ms).
 - New **speed checks** (shared phone checks): start until usable (0,3 s), no layout jumps, every page within 200 ms, every listed tap within 200 ms, also with two years of made-up data (`tests/bigdata.js`).

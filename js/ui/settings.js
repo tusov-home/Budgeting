@@ -35,6 +35,8 @@ export function render(main) {
             <label for="me-${p}">${esc(s.names[p])}</label>`).join('')}
         </div>
         <p class="muted small" style="margin:8px 0 0">Used as the default "paid from" and to show who entered what.</p>
+        <label class="check-field" style="margin-top:12px" title="Hide amounts (H)"><input type="checkbox" class="check" id="hide-amounts" data-testid="hide-amounts" ${d.hideAmounts ? 'checked' : ''}> Hide amounts on this phone <kbd>H</kbd></label>
+        <p class="muted small" style="margin:4px 0 0">Shows ••• instead of numbers, e.g. when someone looks at your screen. Fields you are typing in still show the number.</p>
         ${canVibrate() ? `<label class="check-field" style="margin-top:12px"><input type="checkbox" class="check" id="vibrate" ${d.vibrate === false ? '' : 'checked'}> Small vibration when tapping buttons</label>` : ''}
       </section>
 
@@ -136,6 +138,10 @@ export function render(main) {
   main.querySelector('[data-act="sync"]')?.addEventListener('click', () => sync.syncNow());
 
   main.querySelector('[data-act="export"]').addEventListener('click', downloadBackup);
+  main.querySelector('#hide-amounts').addEventListener('change', (e) => {
+    state.setDevice({ hideAmounts: e.target.checked });
+  });
+
   main.querySelector('#vibrate')?.addEventListener('change', (e) => {
     state.setDevice({ vibrate: e.target.checked });
     toast(e.target.checked ? 'Vibration on' : 'Vibration off');

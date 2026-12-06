@@ -38,3 +38,43 @@ also their name or initial (never colour alone).
   budget, three pots = the real balance) are shown so the user can see they add up.
 - **Private stays private:** device-only data (imported statements, shop memory) and Tõnis-only data (My money) are
   named as such on screen and in Settings → Privacy.
+- **One message per screen:** a notice at the top of a page and the next-step bar never ask for the same thing.
+  When the bar offers the action, the notice only gives the reason (flat, no ›); otherwise the notice is tappable
+  and carries the action itself (`barHasAction` in `js/lib/nextstep.js`).
+- **Nobody loses a change silently:** the newer change wins, and the person whose change was replaced is told,
+  with "Use mine" to put it back.
+
+## Glossary
+
+Use these words, and only these, on screen, in the README and in the CHANGELOG, so the app always speaks the same
+language. When a word changes, change it everywhere.
+
+| Word | Means | Not |
+|---|---|---|
+| **Wallet** | the shared Revolut account for everyday spending | pocket (except below), account, kitty |
+| **Wallet budget** | what you agree to spend from the wallet this month | allowance, limit |
+| **Pocket** | only in "withdraw from the pocket": the shared Revolut pocket the common money comes from | |
+| **Deposit** | what each person puts into the wallet this month (salary − own costs − private half) | contribution, payment |
+| **Fixed cost** | a cost that comes every month (rent, phone), paid by one person or from the wallet | bill, expense |
+| **Big cost** | a one-off purchase spread over months, or a yearly/quarterly bill set aside monthly | large expense |
+| **Share** | the part of a big cost that counts in one month | instalment |
+| **Leftover** | salaries − household costs; split in two as **private money** | savings, surplus |
+| **Approve** | say yes to this month's numbers; both approvals **lock** the month | confirm, sign |
+| **Lock / Unlock** | the month's budget is fixed / open again; both must agree | freeze, finalise |
+| **Close down / Reopen** | at month-end both agree on the final balance; the month is **closed** | archive, finish |
+| **Final balance** | the Revolut balance at the end of a month; it becomes the next month's **carry-over** | |
+| **Carry-over** | what was left in the wallet from last month | rollover |
+| **Check in** | enter the wallet's real balance now | update, sync |
+| **Add money** | personal money put into the wallet (record: `topup`) | top up (in text) |
+| **Purchase** | one line from a Revolut statement | transaction (on Purchases) |
+| **Sort** | mark each purchase **Common** or **Personal** | categorise, classify |
+| **Withdraw** | take the common total out of the pocket to your own account | settle, refund |
+| **Transfer** | your deposit going into the wallet (Month) | send, pay |
+| **Line** | one row of a Swedbank statement (My money) | transaction |
+| **Pot** | one part of the salary account on My money → Split: Apartments, Common, Personal | bucket, envelope |
+| **Next step** | the one action in the bar above the tabs (G) | task, to-do |
+| **Notice** | a line at the top of a page: tappable (with ›) or a reason only | alert, banner |
+| **Banner** | a strip under the header for the app itself: update, error, "both changed it", what's new | |
+| **Both changed it** | you and the other person changed the same thing before seeing each other's change | conflict (on screen) |
+| **Hide amounts** | shows ••• instead of money on this device (Settings, H) | privacy mode |
+| **This phone / this device** | data or a setting that never syncs | local |

@@ -760,3 +760,82 @@ test('nextStep: one next action, in routine order', () => {
   assert.equal(id({ daysSinceCheckin: null, dayOfMonth: 7 }), 'checkin');
   assert.equal(id({ daysSinceCheckin: 9, walletBudget: 0 }), null);
 });
+
+import { barHasAction } from '../js/lib/nextstep.js';
+import { findConflicts, changedFields } from '../js/lib/merge.js';
+import { describeConflict, conflictText } from '../js/lib/conflicts.js';
+import { setAmountsHidden } from '../js/lib/money.js';
+
+test('barHasAction: the notice only gives the reason when the bar has its action', () => {
+  assert.equal(barHasAction({ id: 'approve' }, 'lock'), true);
+  assert.equal(barHasAction({ id: 'transfer' }, 'lock'), false);
+  assert.equal(barHasAction({ id: 'close' }, 'close'), true);
+  for (const id of ['sort', 'withdraw', 'import']) assert.equal(barHasAction({ id }, 'sort'), true);
+  assert.equal(barHasAction({ id: 'checkin' }, 'sort'), false);
+  assert.equal(barHasAction(null, 'lock'), false);
+  assert.equal(barHasAction({ id: 'approve' }, 'nonsense'), false);
+});
+
+test('findConflicts: tells the person whose change was replaced, not after an ordinary later edit', () => {
+  const v0 = { id: 'fx1', type: 'fixed', month: '2026-12', name: 'Rent', amount: 50000, updatedAt: '2026-12-01T10:00:00.000Z', by: 'k', base: null };
+  const mine = { ...v0, amount: 51000, updatedAt: '2026-12-02T10:00:00.000Z', by: 't', base: v0.updatedAt };
+  // 1. Mine still waiting to sync, theirs is newer.
+  const theirsBlind = { ...v0, amount: 52000, updatedAt: '2026-12-02T11:00:00.000Z', by: 'k', base: v0.updatedAt };
+  let c = findConflicts({ fx1: mine }, [theirsBlind], 't', new Set(['fx1']));
+  assert.equal(c.length, 1);
+  assert.deepEqual(c[0].fields, ['amount']);
+  // 2. Mine was synced, theirs built on the version before mine.
+  c = findConflicts({ fx1: mine }, [theirsBlind], 't', new Set());
+  assert.equal(c.length, 1);
+  // Ordinary later edit: they had seen mine (base = my updatedAt).
+  const theirsSeen = { ...theirsBlind, base: mine.updatedAt };
+  assert.equal(findConflicts({ fx1: mine }, [theirsSeen], 't').length, 0);
+  // Older app without base, and mine already synced: no message (can't tell).
+  assert.equal(findConflicts({ fx1: mine }, [{ ...theirsBlind, base: undefined }], 't').length, 0);
+  // Theirs is older than mine: mine wins, nothing lost here.
+  assert.equal(findConflicts({ fx1: mine }, [{ ...theirsBlind, updatedAt: '2026-12-02T09:00:00.000Z' }], 't', new Set(['fx1'])).length, 0);
+  // Both typed the same amount: nothing lost.
+  assert.equal(findConflicts({ fx1: mine }, [{ ...theirsBlind, amount: 51000 }], 't', new Set(['fx1'])).length, 0);
+  // My own change coming back, or the local version wasn't mine.
+  assert.equal(findConflicts({ fx1: mine }, [{ ...theirsBlind, by: 't' }], 't', new Set(['fx1'])).length, 0);
+  assert.equal(findConflicts({ fx1: v0 }, [theirsBlind], 't', new Set(['fx1'])).length, 0);
+  // Approvals are per person and never collide here.
+  const vote = { id: 'lockvote:2026-12:t', type: 'lockvote', want: 'lock', updatedAt: '2026-12-02T10:00:00.000Z', by: 't' };
+  assert.equal(findConflicts({ [vote.id]: vote }, [{ ...vote, by: 'k', want: 'unlock', updatedAt: '2026-12-03T10:00:00.000Z' }], 't', new Set([vote.id])).length, 0);
+});
+
+test('changedFields: ignores bookkeeping and the automatic lock fields', () => {
+  const a = { id: 'month:2026-12', type: 'month', walletBudget: 80000, locked: true, lockedAt: 'x', updatedAt: '1', by: 't' };
+  assert.deepEqual(changedFields(a, { ...a, lockedAt: 'y', updatedAt: '2', by: 'k', base: '1' }), []);
+  assert.deepEqual(changedFields(a, { ...a, walletBudget: 90000 }), ['walletBudget']);
+  assert.deepEqual(changedFields({ ...a, deleted: false }, { ...a }), []); // missing = not deleted
+});
+
+test('conflict messages name what changed and both values', () => {
+  const names = { t: 'Tõnis', k: 'Kristiina' };
+  const mine = { id: 'fx1', type: 'fixed', month: '2026-12', name: 'Rent', amount: 51000 };
+  const theirs = { ...mine, amount: 52000 };
+  const d = describeConflict({ type: 'fixed', mine, theirs, fields: ['amount'] }, names);
+  assert.equal(d.what, 'the fixed cost "Rent" (December 2026)');
+  assert.equal(d.mine.replace(' ', ' '), '510,00 €');
+  assert.equal(d.theirs.replace(' ', ' '), '520,00 €');
+  const t = conflictText({ kind: 'value', type: 'fixed', mine, theirs, fields: ['amount'] }, names, 'Kristiina').replace(/ /g, ' ');
+  assert.equal(t, 'You and Kristiina both changed the fixed cost "Rent" (December 2026). Kristiina\'s change was kept: 520,00 € (yours: 510,00 €).');
+  const ticked = describeConflict({ type: 'transfer', mine: { type: 'transfer', person: 't', month: '2026-12', done: true }, theirs: { type: 'transfer', person: 't', month: '2026-12', done: false }, fields: ['done'] }, names);
+  assert.deepEqual(ticked, { what: "Tõnis's transfer for December 2026", mine: 'ticked', theirs: 'not ticked' });
+  assert.match(conflictText({ kind: 'value', mine, theirs: { ...theirs, deleted: true }, fields: ['deleted'] }, names, 'Kristiina'), /Kristiina deleted the fixed cost "Rent" .* stays deleted/);
+  assert.match(conflictText({ kind: 'approval', month: '2026-12', close: false }, names, 'Kristiina'), /changed the December 2026 budget after you approved it/);
+  assert.match(conflictText({ kind: 'approval', month: '2026-11', close: true }, names, 'Kristiina'), /after you closed it down/);
+});
+
+test('Hide amounts: money shows as dots, parsing and inputs keep the numbers', () => {
+  setAmountsHidden(true);
+  try {
+    assert.equal(formatCents(123456), '••• €');
+    assert.equal(centsToInput(123456), '1234,56');
+    assert.equal(parseCents('12,30'), 1230);
+  } finally {
+    setAmountsHidden(false);
+  }
+  assert.equal(formatCents(123456).replace(' ', ' '), '1.234,56 €');
+});

@@ -2,8 +2,10 @@
 
 import * as state from './state.js';
 import * as sync from './sync.js';
-import { requestPersistence } from './storage.js';
-import { APP_VERSION } from './version.js';
+import { requestPersistence, loadSeenVersion, saveSeenVersion } from './storage.js';
+import { APP_VERSION, WHATS_NEW } from './version.js';
+import { setAmountsHidden } from './lib/money.js';
+import { conflictText } from './lib/conflicts.js';
 
 window.HB_VERSION = APP_VERSION; // for the error log (js/errors.js)
 import { isNewerVersion } from './lib/versions.js';
@@ -24,6 +26,7 @@ import { toSort, sortStatus } from './purchases.js';
 import { installSwipe } from './ui/swipe.js';
 import { installHaptics } from './ui/haptics.js';
 import { renderNextBar, installNextBar, run as runNextStep } from './ui/nextbar.js';
+import { goToLockCard } from './ui/lockrequest.js';
 import { installKeyboardMode } from './ui/keyboard.js';
 
 // Order = the monthly routine = tab order = swipe order = keys 1–6.
@@ -68,6 +71,12 @@ function render() {
   }
   pendingRender = false;
 
+  // Hide amounts (this device's choice) applies to everything drawn below.
+  const hide = Boolean(state.getDevice().hideAmounts);
+  setAmountsHidden(hide);
+  document.documentElement.classList.toggle('hide-amounts', hide);
+  renderConflict();
+
   const view = currentView();
   const shown = visibleViews();
   document.getElementById('month-title').textContent = monthLabel(currentMonth);
@@ -111,6 +120,72 @@ main.addEventListener('focusout', () => {
 function setMonth(key) {
   currentMonth = key;
   render();
+}
+
+// ---------- "both changed it" ----------
+
+/** The first change of mine that lost against the other person's, with what I can do about it. */
+function renderConflict() {
+  const el = document.getElementById('conflict-banner');
+  const list = state.getConflicts();
+  if (!list.length) {
+    el.hidden = true;
+    el.innerHTML = '';
+    return;
+  }
+  const c = list[0];
+  const me = state.getDevice().me;
+  const names = state.getSettings().names;
+  const text = conflictText(c, names, names[me === 't' ? 'k' : 't']);
+  const more = list.length > 1 ? ` <span class="banner-count">(1 of ${list.length})</span>` : '';
+  // Their change was kept; "Use mine" puts mine back (Undo works too). An approval needs a fresh look.
+  const fix = c.kind === 'approval'
+    ? `<button class="link-btn" data-conflict="review">${c.close ? 'Go to the close-down' : 'Review the budget'}</button>`
+    : `<button class="link-btn" data-conflict="mine" title="Put your version back">Use mine</button>`;
+  el.innerHTML = `<span data-testid="conflict-text">${esc(text)}</span>${more}
+    <span class="banner-actions">${fix}<button class="link-btn" data-conflict="ok">OK, keep it</button></span>`;
+  el.hidden = false;
+}
+
+document.getElementById('conflict-banner').addEventListener('click', (e) => {
+  const act = e.target.closest('[data-conflict]')?.dataset.conflict;
+  if (!act) return;
+  const c = state.getConflicts()[0];
+  if (!c) return;
+  if (act === 'mine') {
+    state.keepMine(c);
+    toast('Your version is back and goes to the other phone with the next sync', { label: 'Undo', run: state.undo });
+    return;
+  }
+  state.dismissConflict();
+  if (act === 'review') {
+    // After the redraw that dismissing causes, so the highlight isn't drawn over.
+    setTimeout(() => {
+      setMonth(c.month);
+      if (c.close) location.hash = 'wallet';
+      else goToLockCard();
+    }, 0);
+  }
+});
+
+// ---------- what's new ----------
+
+/** Once after an update: one line about what changed. A new phone (no data yet) just remembers the version. */
+function showWhatsNew() {
+  const seen = loadSeenVersion();
+  const el = document.getElementById('whatsnew-banner');
+  const hasData = Object.keys(state.allRecords()).length > 0;
+  if (seen === APP_VERSION || !WHATS_NEW || (!seen && !hasData) || (seen && !isNewerVersion(APP_VERSION, seen))) {
+    saveSeenVersion(APP_VERSION);
+    return;
+  }
+  el.innerHTML = `<span data-testid="whatsnew"><b>New in ${esc(APP_VERSION)}:</b> ${esc(WHATS_NEW)}</span>
+    <span class="banner-actions"><button class="link-btn" data-act="whatsnew-ok">OK</button><a class="link-btn" href="https://github.com/tusov-home/Budgeting/blob/main/CHANGELOG.md" target="_blank" rel="noopener">All changes</a></span>`;
+  el.hidden = false;
+  el.querySelector('[data-act="whatsnew-ok"]').addEventListener('click', () => {
+    saveSeenVersion(APP_VERSION);
+    el.hidden = true;
+  });
 }
 
 // ---------- sync status chip ----------
@@ -210,6 +285,11 @@ const actions = {
   },
   fixed: () => { location.hash = 'month'; monthView.editFixed(ctx()); },
   next: runNextStep,
+  hide: () => {
+    const on = !state.getDevice().hideAmounts;
+    state.setDevice({ hideAmounts: on });
+    toast(on ? 'Amounts hidden (H to show)' : 'Amounts shown');
+  },
   help: showHelp,
   undo: doUndo,
   redo: doRedo,
@@ -357,6 +437,7 @@ installHaptics();
 installNextBar();
 installKeyboardMode();
 render();
+showWhatsNew();
 // The app was closed while a form was open (mobile.md §4): say that what was typed is kept.
 const draft = pendingDraft();
 if (draft) {

@@ -390,6 +390,9 @@ kbd {
 .notice-go { color: inherit; -webkit-text-fill-color: var(--surface); padding-bottom: 2px; }
 /* A request from the other person: their turn is in your hands, so it uses the accent, not the warning colour. */
 .notice-tap.request { background: var(--accent-soft); color: var(--accent); }
+/* A reason-only notice (reasonNotice in dom.js): the bar above the tabs has the action. */
+.notice.reason { color: var(--ink); font-weight: 500; border-left: 4px solid var(--warn); }
+.notice.reason.request { background: var(--accent-soft); border-left-color: var(--accent); }
 /* The lock card briefly lights up when a notice brings you to it. */
 .lock-card.flash { animation: flash 1.6s ease-out; }
 @keyframes flash { 0%, 30% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
@@ -665,6 +668,13 @@ body.typing .toast { bottom: 16px; }
 .error-banner[hidden], .banner[hidden] { display: none; }
 .error-actions { display: inline-flex; flex-wrap: wrap; gap: 4px 12px; }
 .error-actions .link-btn { min-height: 44px; }
+/* "Both changed it" and "What's new": the message, then its buttons on one line. */
+.conflict-banner { background: var(--warn-soft); color: var(--ink); }
+.banner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px; margin-top: 2px; }
+.banner-actions .link-btn { min-height: 44px; }
+.banner-count { color: var(--ink-soft); font-size: 0.85rem; }
+/* Hide amounts: money fields not being typed in show dots too. */
+html.hide-amounts input.money:not(:focus) { -webkit-text-security: disc; }
 
 /* Form draft restored after the app was closed (js/ui/form.js) */
 .draft-note { margin: 0 0 12px; padding: 8px 12px; border-radius: var(--radius-sm); background: var(--accent-soft); font-size: 0.88rem; }

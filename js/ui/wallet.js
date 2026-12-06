@@ -9,7 +9,8 @@ import { formatCents, formatCentsWhole } from '../lib/money.js';
 import { dateKeyOf, shortDateLabel, monthLabel, daysInMonth } from '../lib/months.js';
 import { APP_VERSION } from '../version.js';
 import { sortStatus, daysAgoLabel, toSort } from '../purchases.js';
-import { esc, toast, payerOptions, tapNotice } from './dom.js';
+import { esc, toast, payerOptions, tapNotice, reasonNotice } from './dom.js';
+import { barOffers } from './nextfacts.js';
 import { openForm } from './form.js';
 import * as closedown from './closedown.js';
 import { lockNoticeHtml, bindLockLinks } from './lockrequest.js';
@@ -97,12 +98,16 @@ export function render(main, ctx) {
   const lockNotice = closing ? '' : lockNoticeHtml(month);
 
   const sorting = sortStatus();
-  const sortNotice = sorting.overdue && !closing ? tapNotice({
+  // When the bar already offers sorting, withdrawing or importing, the notice only says why.
+  const sortNotice = !sorting.overdue || closing ? '' : barOffers('sort') ? reasonNotice({
+    text: `Purchases last sorted ${daysAgoLabel(sorting.daysAgo)}, so the balance may still hold common purchases that aren't withdrawn yet. Check in after sorting.`,
+    testid: 'wallet-sort-reminder',
+  }) : tapNotice({
     text: `Purchases last sorted ${daysAgoLabel(sorting.daysAgo)}.`,
     action: 'Sort and withdraw them before checking in',
     href: '#buys',
     testid: 'wallet-sort-reminder',
-  }) : '';
+  });
 
   main.innerHTML = `
     <div class="stack">${lockNotice}${reminder}${sortNotice}
