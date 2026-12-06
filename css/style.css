@@ -364,7 +364,33 @@ kbd {
   background: var(--warn-soft); color: var(--warn); font-weight: 600; font-size: 0.9rem; text-decoration: none;
 }
 .lock-card.is-locked { border-color: var(--good); }
-.notice-btn { width: 100%; border: 0; text-align: left; font: inherit; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+/* A notice you can tap (tapNotice in dom.js): a border, the action on its own line, and a › at the right.
+   Flat notices without these are information only. */
+.notice-tap {
+  display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px;
+  border: 1.5px solid color-mix(in srgb, currentColor 45%, transparent);
+  text-align: left; font: inherit; font-size: 0.9rem; cursor: pointer;
+  box-shadow: 0 1px 2px rgb(0 0 0 / 8%);
+  transition: transform 0.1s, filter 0.1s;
+}
+.notice-tap:hover { filter: brightness(0.97); }
+.notice-tap:active { transform: scale(0.985); filter: brightness(0.93); }
+.notice-tap:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.notice-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.notice-text { font-weight: 600; color: var(--ink); }
+.notice-action { font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+.notice-go {
+  flex: none; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: currentColor; font-size: 1.4rem; font-weight: 700; line-height: 1;
+}
+/* The chevron's glyph in the page colour on a disc of the notice colour. */
+.notice-go { color: inherit; -webkit-text-fill-color: var(--surface); padding-bottom: 2px; }
+/* A request from the other person: their turn is in your hands, so it uses the accent, not the warning colour. */
+.notice-tap.request { background: var(--accent-soft); color: var(--accent); }
+/* The lock card briefly lights up when a notice brings you to it. */
+.lock-card.flash { animation: flash 1.6s ease-out; }
+@keyframes flash { 0%, 30% { box-shadow: 0 0 0 4px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
+@media (prefers-reduced-motion: reduce) { .lock-card.flash { animation: none; outline: 3px solid var(--accent); } .notice-tap { transition: none; } }
 .close-card { border-color: var(--accent); }
 .closed-card { border-color: var(--good); }
 .chip-btn[aria-disabled="true"] { opacity: 0.45; border-style: dashed; }

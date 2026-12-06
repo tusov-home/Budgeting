@@ -278,6 +278,17 @@ export function lockDecision({ locked, votes, currentFp }) {
 }
 
 /**
+ * Is the other person waiting for me on the lock? (status from lockDecision, me = 't' | 'k')
+ * 'approve' = they approved the budget and I haven't; 'unlock' = they asked to unlock and I haven't; else null.
+ */
+export function lockRequest({ locked, status, me }) {
+  const other = me === 't' ? 'k' : 't';
+  if (!locked && status[other] === 'approved' && status[me] !== 'approved') return 'approve';
+  if (locked && status[other] === 'unlock' && status[me] !== 'unlock') return 'unlock';
+  return null;
+}
+
+/**
  * What the two votes mean for closing down a month's wallet.
  * Returns { action: 'close' | 'reopen' | null, status: { t, k } } where status is
  * 'approved' (closed down) | 'stale' (closed down with other numbers) | 'waiting' | 'reopen'.

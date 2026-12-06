@@ -6,6 +6,7 @@
 - Please check on your phone: set the Split starting point with your real November numbers and see if the three pots look right.
 
 ## To check
+- Please check on your phone: the lock request and its › look clear in dark mode, and tapping it lands on the lock card.
 - Please check on your phone: Back closes the Forget-this-phone dialog (Chrome does this for native dialogs; tests can only press Esc).
 - Salary timing: a month's common share counts from the 1st, so Personal can dip below zero until that month's salary is on a statement.
 
@@ -14,6 +15,7 @@
 - Split: show Kristiina's half of the apartment money (Setup → your share).
 
 ## Done
+- 2026-12-06 b: lock requests on top of the landing page; tappable notices with border, action line and ›.
 - 2026-12-06 a: phone standard: 44 px targets, 12 px text, no confirm() (Undo / in-app dialog), APP_FILES precache, version compare ready for 1.0.0, tests/mobile.spec.py.
 - 2026-12-05 b: To Revolut card (one monthly transfer: deposit + your fixed costs + big-cost shares). Fixed costs go out from Revolut.
 - 2026-12-05 a: My money → Split (salary account in three pots), Common/Personal when sorting.

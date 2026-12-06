@@ -13,7 +13,7 @@ import { toSort } from '../purchases.js';
 import { formatCents } from '../lib/money.js';
 import { monthLabel, shortDateLabel, daysInMonth } from '../lib/months.js';
 import { lastBalance } from '../lib/budget.js';
-import { esc, toast } from './dom.js';
+import { esc, toast, tapNotice } from './dom.js';
 import { openForm } from './form.js';
 
 const monthName = (key) => monthLabel(key).split(' ')[0];
@@ -41,12 +41,12 @@ export function reminderHtml(ctx) {
   const me = state.getDevice().me;
   const other = me === 't' ? 'k' : 't';
   const names = state.getSettings().names;
-  const text = status[me] === 'approved'
-    ? `You closed down ${monthName(key)}. Waiting for ${names[other]} →`
+  const [text, action, kind] = status[me] === 'approved'
+    ? [`You closed down ${monthName(key)}.`, `Waiting for ${names[other]} · see where it stands`, 'warn']
     : status[other] === 'approved'
-      ? `${names[other]} closed down ${monthName(key)}. Please close it down too →`
-      : `${monthLabel(key)} isn't closed down yet. Close it down together →`;
-  return `<button type="button" class="notice notice-btn" data-act="goto-close" data-month="${esc(key)}" data-testid="close-reminder">${esc(text)}</button>`;
+      ? [`${names[other]} closed down ${monthName(key)}.`, 'Please close it down too', 'request']
+      : [`${monthLabel(key)} isn't closed down yet.`, 'Close it down together', 'warn'];
+  return tapNotice({ text, action, act: 'goto-close', data: { month: key }, testid: 'close-reminder', kind });
 }
 
 export function bindReminder(main, ctx) {

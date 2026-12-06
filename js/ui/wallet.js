@@ -9,9 +9,10 @@ import { formatCents, formatCentsWhole } from '../lib/money.js';
 import { dateKeyOf, shortDateLabel, monthLabel, daysInMonth } from '../lib/months.js';
 import { APP_VERSION } from '../version.js';
 import { sortStatus, daysAgoLabel, toSort } from '../purchases.js';
-import { esc, toast, payerOptions } from './dom.js';
+import { esc, toast, payerOptions, tapNotice } from './dom.js';
 import { openForm } from './form.js';
 import * as closedown from './closedown.js';
+import { lockRequestHtml, bindLockLinks } from './lockrequest.js';
 import { openImport } from './purchases.js';
 
 export function render(main, ctx) {
@@ -92,17 +93,25 @@ export function render(main, ctx) {
     ? `Revolut balance ${formatCents(lastCheckin.balance)} on ${shortDateLabel(lastCheckin.date)}`
     : 'Check in with the Revolut balance to see how you are doing';
 
-  const lockNotice = m.locked || closing ? '' : `
-      <a class="notice" href="#month" data-testid="lock-notice">The budget for ${esc(monthLabel(month))} is not locked yet.
-        Both of you approve it on the Month screen →</a>`;
+  // A request from the other person (approve / unlock) comes first and replaces the plain "not locked" notice.
+  const request = closing ? '' : lockRequestHtml(month);
+  const lockNotice = m.locked || closing || request ? '' : tapNotice({
+    text: `The budget for ${monthLabel(month)} is not locked yet.`,
+    action: 'Approve it together on Month',
+    act: 'goto-lock',
+    testid: 'lock-notice',
+  });
 
   const sorting = sortStatus();
-  const sortNotice = sorting.overdue && !closing ? `
-      <a class="notice" href="#buys" data-testid="wallet-sort-reminder">Purchases last sorted ${esc(daysAgoLabel(sorting.daysAgo))}.
-        Sort and withdraw them before checking in →</a>` : '';
+  const sortNotice = sorting.overdue && !closing ? tapNotice({
+    text: `Purchases last sorted ${daysAgoLabel(sorting.daysAgo)}.`,
+    action: 'Sort and withdraw them before checking in',
+    href: '#buys',
+    testid: 'wallet-sort-reminder',
+  }) : '';
 
   main.innerHTML = `
-    <div class="stack">${reminder}${lockNotice}${sortNotice}
+    <div class="stack">${request}${reminder}${lockNotice}${sortNotice}
       ${closing ? closedown.closeCardHtml(month) : ''}
       <section class="card hero" aria-label="Wallet status">
         <div class="hero-top"><span class="label">Budget left</span>${versionTag}</div>
@@ -143,6 +152,7 @@ export function render(main, ctx) {
   main.querySelector('[data-act="checkin"]').addEventListener('click', () => checkIn(ctx));
   main.querySelector('[data-act="topup"]').addEventListener('click', () => addTopup(ctx));
   closedown.bindReminder(main, ctx);
+  bindLockLinks(main);
   closedown.bindCard(main, ctx);
   bindEntries(main);
 }

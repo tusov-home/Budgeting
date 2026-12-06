@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-06 b
+- **Lock requests on top of the landing page:** when the other person has approved the month's budget and you haven't, "Kristiina approved the December 2026 budget · Check it and approve too" is the first thing on Month. When the budget is locked and they ask to unlock, the request is the first thing on Wallet. On Wallet the request replaces the plain "not locked yet" notice.
+- Tapping a lock notice opens Month, scrolls to the lock card and briefly highlights it.
+- **Tappable notices look tappable:** a border, the action underlined on its own line, and a › disc on the right; pressing gives feedback. Requests from the other person use the green accent, reminders stay amber. Information-only notices stay flat (no border, no ›), so the look tells them apart. Applies to the lock, close-down and sort reminders.
+
 ## 2026-12-06 a
 Brought up to the shared phone standard (`mobile.md`). No change to data or the Sheet.
 - **Bigger tap targets:** everything tappable is at least 44 px (icon buttons, small buttons, Common/Personal chips, My money section tabs, form choices, month title, list rows, "How to export" and "Sorted away" openers, toast buttons, the sync chip). The Month check boxes keep their look with a 44 px tap area around them.
