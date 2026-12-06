@@ -69,6 +69,7 @@ function notify() {
 }
 
 function save() {
+  byType.clear(); // every change goes through here
   write(KEYS.records, records);
   write(KEYS.dirty, [...dirty]);
 }
@@ -163,6 +164,7 @@ export function applyRemote(incoming, sent) {
 export function clearDevice() {
   for (const key of Object.values(KEYS)) localStorage.removeItem(key);
   records = {};
+  byType.clear();
   dirty = new Set();
   device = { syncUrl: '', syncKey: '' };
   notify();
@@ -170,7 +172,13 @@ export function clearDevice() {
 
 // ---------- reading ----------
 
-const live = (type) => Object.values(records).filter((r) => r.type === type && !r.deleted);
+// Records of one type, cached until the next change: screens ask for the same type many times per
+// redraw (e.g. the rules once per line to sort), and scanning every record each time was slow with years of data.
+const byType = new Map();
+const live = (type) => {
+  if (!byType.has(type)) byType.set(type, Object.values(records).filter((r) => r.type === type && !r.deleted));
+  return byType.get(type).slice(); // a copy: callers sort it
+};
 export const get = (id) => (records[id] && !records[id].deleted ? records[id] : null);
 export const hasData = () => Object.values(records).some((r) => !r.deleted && r.type !== 'rsettings');
 

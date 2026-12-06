@@ -20,6 +20,7 @@
 - Split: show Kristiina's half of the apartment money (Setup → your share).
 
 ## Done
+- 2026-12-06 h: speed checks (start 0,3 s; pages and taps under 200 ms with two years of data); record cache per type in both stores.
 - 2026-12-06 g: shared phone checks (54/54) and the contrast / label fixes they found.
 - 2026-12-06 f: bars hide while typing, error safety net + log, CSP, form drafts.
 - 2026-12-06 e: My money sections in two rows (no sideways scrolling); swipes inside sideways scrollers stay there.
