@@ -82,3 +82,18 @@ export function toast(message, action, ms = null) {
   const readingTime = 1500 + message.length * 65;
   toastTimer = setTimeout(hide, Math.max(ms || 0, action ? 6000 : 2500, readingTime));
 }
+
+/**
+ * A notice you can tap: the message, then what tapping does, with a › at the right.
+ * href → a link (another page); act → a button handled by the screen. Plain information
+ * stays a flat <div class="notice">, so the look tells the two apart.
+ */
+export function tapNotice({ text, action, href = null, act = null, data = {}, testid = '', kind = 'warn' }) {
+  const attrs = Object.entries(data).map(([k, v]) => ` data-${k}="${esc(v)}"`).join('')
+    + (testid ? ` data-testid="${esc(testid)}"` : '');
+  const inner = `<span class="notice-body"><span class="notice-text">${esc(text)}</span>`
+    + `<span class="notice-action">${esc(action)}</span></span><span class="notice-go" aria-hidden="true">›</span>`;
+  return href
+    ? `<a class="notice notice-tap ${esc(kind)}" href="${esc(href)}"${attrs}>${inner}</a>`
+    : `<button type="button" class="notice notice-tap ${esc(kind)}" data-act="${esc(act)}"${attrs}>${inner}</button>`;
+}

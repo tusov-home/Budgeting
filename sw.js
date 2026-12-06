@@ -36,6 +36,7 @@ const APP_FILES = [
   'js/ui/dom.js',
   'js/ui/form.js',
   'js/ui/haptics.js',
+  'js/ui/lockrequest.js',
   'js/ui/month.js',
   'js/ui/purchases.js',
   'js/ui/rentals/bills.js',

@@ -714,3 +714,17 @@ test('sw.js APP_FILES lists every JS file, so every screen works offline', () =>
   assert.deepEqual(missing, []);
   for (const f of ['index.html', 'css/style.css', 'manifest.webmanifest']) assert.ok(listed.has(f), f);
 });
+
+import { lockRequest } from '../js/lib/budget.js';
+
+test('lockRequest: is the other person waiting for me?', () => {
+  const st = (t, k) => ({ t, k });
+  assert.equal(lockRequest({ locked: false, status: st('waiting', 'approved'), me: 't' }), 'approve');
+  assert.equal(lockRequest({ locked: false, status: st('stale', 'approved'), me: 't' }), 'approve'); // my approval is for old numbers
+  assert.equal(lockRequest({ locked: false, status: st('approved', 'waiting'), me: 't' }), null); // I'm the one waiting
+  assert.equal(lockRequest({ locked: false, status: st('waiting', 'stale'), me: 't' }), null); // their approval no longer counts
+  assert.equal(lockRequest({ locked: true, status: st('waiting', 'unlock'), me: 't' }), 'unlock');
+  assert.equal(lockRequest({ locked: true, status: st('unlock', 'waiting'), me: 't' }), null);
+  assert.equal(lockRequest({ locked: true, status: st('unlock', 'waiting'), me: 'k' }), 'unlock');
+  assert.equal(lockRequest({ locked: false, status: st('approved', 'approved'), me: 'k' }), null);
+});

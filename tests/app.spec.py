@@ -219,7 +219,31 @@ def run(p):
     page.wait_for_timeout(100)
     check("back to the approved numbers: approval counts again", "✓ approved" in page.get_by_test_id("vote-t").inner_text())
     be(page, "Kristiina")
+    # Tõnis approved, Kristiina not yet: his request sits at the very top of her landing page
+    page.goto(BASE)
+    page.wait_for_timeout(200)
+    first = page.locator("main .stack > *").first
+    check("lands on Month with Tõnis's approval request first",
+          page.url.endswith("#month") and first.get_attribute("data-testid") == "lock-request"
+          and "Tõnis approved the October 2026 budget" in first.inner_text() and "approve too" in first.inner_text())
+    check("…it looks tappable: a button with an action line and a ›",
+          first.evaluate("e => e.tagName") == "BUTTON" and first.locator(".notice-action").count() == 1 and first.locator(".notice-go").count() == 1)
+    page.screenshot(path=str(SHOTS / "lock-request-month.png"))
+    first.click()
+    page.wait_for_timeout(700)
+    check("tapping it brings the lock card into view and highlights it",
+          "flash" in page.get_by_test_id("lock-card").get_attribute("class")
+          and page.evaluate("(() => { const r = document.querySelector('[data-testid=lock-card]').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight; })()"))
+    page.locator('.tabs [data-view="wallet"]').click()
+    check("Wallet shows the request instead of the plain 'not locked' notice",
+          page.get_by_test_id("lock-request").count() == 1 and page.get_by_test_id("lock-notice").count() == 0)
+    page.get_by_test_id("lock-request").click()
+    page.wait_for_timeout(700)
+    check("tapping it on Wallet opens Month at the lock card",
+          page.url.endswith("#month") and "flash" in page.get_by_test_id("lock-card").get_attribute("class")
+          and page.evaluate("scrollY") > 0)
     page.get_by_role("button", name=re.compile("I approve the October 2026 budget")).click()
+    check("the request is gone once she approves", page.get_by_test_id("lock-request").count() == 0)
     check("locked: shows 'Budget locked' once both approved", "Budget locked" in page.get_by_test_id("lock-card").inner_text())
     check("locked: salary and budget fields are read-only", page.locator("#income-t").get_attribute("readonly") is not None and page.locator("#wallet-budget").get_attribute("readonly") is not None)
     check("locked: no + Add for fixed costs", page.get_by_role("button", name=re.compile(r"\+ Add")).count() == 0)
@@ -238,6 +262,15 @@ def run(p):
     check("one unlock request keeps it locked", "Budget locked" in page.get_by_test_id("lock-card").inner_text() and page.locator("#income-t").get_attribute("readonly") is not None)
     check("the request is shown", "asked to unlock" in page.get_by_test_id("vote-k").inner_text())
     be(page, "Tõnis")
+    page.goto(BASE)
+    page.wait_for_timeout(200)
+    first = page.locator("main .stack > *").first
+    check("locked: Tõnis lands on Wallet with Kristiina's unlock request first",
+          page.url.endswith("#wallet") and first.get_attribute("data-testid") == "lock-request" and "asks to unlock" in first.inner_text())
+    page.screenshot(path=str(SHOTS / "lock-request-wallet.png"))
+    first.click()
+    page.wait_for_timeout(700)
+    check("tapping it opens Month at the lock card", page.url.endswith("#month") and "flash" in page.get_by_test_id("lock-card").get_attribute("class"))
     page.get_by_role("button", name=re.compile("Agree to unlock")).click()
     check("unlocks when both agree; fields editable again", page.locator("#income-t").get_attribute("readonly") is None)
     page.get_by_role("button", name=re.compile("I approve the October 2026 budget")).click()
