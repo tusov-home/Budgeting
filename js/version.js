@@ -1,3 +1,3 @@
 // Bump with every delivered change (date + letter, must always increase),
 // and put the same value in version.json.
-export const APP_VERSION = '2026-12-06 c';
+export const APP_VERSION = '2026-12-06 d';

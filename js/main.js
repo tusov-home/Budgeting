@@ -21,6 +21,7 @@ import * as rentalsSync from './rentals/sync.js';
 import { toSort, sortStatus } from './purchases.js';
 import { installSwipe } from './ui/swipe.js';
 import { installHaptics } from './ui/haptics.js';
+import { renderNextBar, installNextBar, run as runNextStep } from './ui/nextbar.js';
 
 // Order = the monthly routine = tab order = swipe order = keys 1–6.
 const VIEWS = { month: monthView, wallet: walletView, buys: purchasesView, big: bigView, rentals: rentalsView, settings: settingsView, tax: taxView };
@@ -96,6 +97,7 @@ function render() {
   badge.textContent = waiting ? (waiting > 99 ? '99+' : String(waiting)) : '!';
 
   VIEWS[view].render(main, ctx());
+  renderNextBar(ctx());
   renderSyncChip(sync.getStatus());
 }
 
@@ -204,6 +206,7 @@ const actions = {
     else if (currentView() === 'rentals') rentalsView.newAction();
   },
   fixed: () => { location.hash = 'month'; monthView.editFixed(ctx()); },
+  next: runNextStep,
   help: showHelp,
   undo: doUndo,
   redo: doRedo,
@@ -348,6 +351,7 @@ if (!visibleViews().includes(location.hash.replace('#', '')) && !SUB_PAGES[locat
 sync.onStatus(renderSyncChip);
 installShortcuts(actions);
 installHaptics();
+installNextBar();
 render();
 renderSyncChip(sync.getStatus());
 sync.startAutoSync();

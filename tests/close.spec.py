@@ -197,7 +197,7 @@ def run(p):
     check("a closed month's purchase can't be sorted as common", "only be personal" in toast(tonis))
     tonis.locator('.sort-row [data-choice="personal"]').first.click()
     check("…but personal still works", "personal" in toast(tonis))
-    tonis.get_by_role("button", name=re.compile("I've withdrawn 20,00")).click()
+    tonis.get_by_role("button", name=re.compile("I've withdrawn it")).click()
     tonis.locator("#form-dialog").get_by_role("button", name=re.compile("Yes, 20,00")).click()
     check("withdrawing October's common purchase still works", "Withdrawal of 20,00" in toast(tonis))
     tonis.locator('.tabs [data-view="wallet"]').click()

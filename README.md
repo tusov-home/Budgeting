@@ -83,11 +83,39 @@ In the order of the monthly routine. The app opens on Month until the month is l
 | My money (was Rentals) | **Only on Tõnis's devices.** Private page for the Swedbank accounts (Estonia EUR, Sweden SEK) and the two rental apartments: **Split** (the salary account in three pots: personal, apartments, common; see below), Overview (balances, upcoming payments, month by month), Sort (import Swedbank CSV, sort lines to apartment + category, suggestions per payee or by your text rules, e.g. a policy number), Find (search and filter sorted lines; the Year table's rows and numbers open it), Bills (recurring payments), Year (income, costs, result and your share per apartment; copy as a table), Setup (names, share, SEK rates, private Sheet) |
 | Settings | Names, whose phone, sync, backup, shortcuts, privacy |
 
+## States and next actions
+
+**The next-step bar** sits above the tabs on every page (a floating strip on the laptop) and shows the one next
+action of the routines, with a button that does it (`G` on the keyboard). It hides when nothing is due.
+`js/lib/nextstep.js` decides, in this order (tested in `tests/lib.test.mjs`):
+
+| # | When | Bar says | Button does |
+| --- | --- | --- | --- |
+| 1 | Last month over, not closed down by you | Close down October 2026 | Wallet of that month (close-down card) |
+| 2 | This month not set up | Set up December 2026 | Month |
+| 3 | Not locked, you haven't approved (or numbers changed) | Approve the December 2026 budget | Month, lock card highlighted |
+| 4 | Locked, your deposit not ticked | Transfer 650,00 € to the wallet | **Copy & open Revolut**; on return: "Transferred? · Yes, mark done" |
+| 5 | Imported purchases waiting | Sort 3 purchases | Purchases, at the list |
+| 6 | Your common purchases not withdrawn | Withdraw 33,80 € from the pocket | **Copy & open Revolut**; on return: "Withdrawn? · Yes, record it" |
+| 7 | Last full sort over a week ago | Import this week's Revolut statement | Import dialog |
+| 8 | Locked, no check-in for 7 days (from day 7) | Check in the wallet balance | Check-in form (no "sorted?" question: all is sorted) |
+
+Once you approved and wait for the other one, steps 5–8 go on; the lock message at the top of Month/Wallet shows
+who you wait for. On the laptop (no Revolut app) the money buttons say **Copy amount** and ask at once.
+
+**Review pop-up:** sorting the last purchase (on Purchases) opens *All sorted. Quick review*: your common
+purchases, **Put back** on each, the total, and **Copy … & open Revolut** / Later. It never replaces a form you
+opened, and doesn't open if you left Purchases; the bar then still shows the withdrawal.
+
+Per screen, the top of the page carries what someone waits for: lock request or "not locked yet" (Month, Wallet),
+close-down reminder, sort reminder (Wallet). Empty lists say what to do (e.g. "Import CSV").
+
 ## Keyboard shortcuts
 
 | Keys | Action |
 | --- | --- |
 | `1` … `6` | Screens in tab order: Month / Wallet / Purchases / Big costs / (Rentals) / Settings. Rentals only shows on Tõnis's devices, so there Settings is `6` |
+| `G` | Do the next step (the bar above the tabs) |
 | `I` | Import Revolut statement (on Rentals: Swedbank statement) |
 | `←` `→` | Previous / next month |
 | `T` | Jump to this month |
@@ -122,9 +150,12 @@ js/lib/money.js        cents, parsing "12,30", formatting
 js/lib/months.js       month keys like "2026-10"
 js/lib/budget.js       deposits, big-cost shares, pace (pure functions)
 js/lib/merge.js        merging records from two phones
+js/lib/nextstep.js     the one next action of the routines (pure)
 js/lib/versions.js     comparing app versions (date + letter and MAJOR.MINOR.PATCH)
 js/ui/*.js             one file per screen + form dialog, shortcuts, helpers
 js/ui/closedown.js     closing down last month's wallet (card, result, reminder)
+js/ui/nextbar.js       the next-step bar above the tabs: gathers facts, draws, runs the step
+js/ui/revolut.js       "Copy & open Revolut" and the question on the way back
 js/ui/lockrequest.js   lock message at the top of Month and Wallet (request, not locked yet, waiting for); goes to the lock card
 js/lib/tax.js          tax kinds, labour part, warnings, totals and credit estimate (pure)
 js/ui/taxfields.js     the "For the tax return" form fields (purchases, big costs, tax items)
@@ -165,6 +196,7 @@ python3 tests/close.spec.py        # closing down last month on two phones, reop
 python3 tests/tax.spec.py          # Tax page: marking purchases and big costs, utility statement, warnings, shared
 python3 tests/rentals.spec.py      # Rentals: only for Tõnis, Swedbank import, sorting, bills, year, private Sheet
 python3 tests/split.spec.py        # My money → Split: the three pots, Common/Personal sorting, phones 340–412 px, laptop
+python3 tests/nextstep.spec.py     # next-step bar through the whole routine, review pop-up, G key, laptop, 340–412 px
 python3 tests/mobile.spec.py       # phone standard: 44 px targets, 12 px text, Forget dialog, offline, 340/360/412 px light + dark
 ```
 

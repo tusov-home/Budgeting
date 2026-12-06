@@ -728,3 +728,35 @@ test('lockRequest: is the other person waiting for me?', () => {
   assert.equal(lockRequest({ locked: true, status: st('unlock', 'waiting'), me: 'k' }), 'unlock');
   assert.equal(lockRequest({ locked: false, status: st('approved', 'approved'), me: 'k' }), null);
 });
+
+import { nextStep } from '../js/lib/nextstep.js';
+
+test('nextStep: one next action, in routine order', () => {
+  const base = {
+    monthLabel: 'December 2026', dayOfMonth: 10, close: null, setUp: true, locked: true, lockMine: 'approved',
+    otherName: 'Kristiina', deposit: 65750, transferDone: true, toSort: 0, pending: 0, pendingCount: 0,
+    sortOverdue: false, walletBudget: 80000, daysSinceCheckin: 2,
+  };
+  const id = (changes) => nextStep({ ...base, ...changes })?.id ?? null;
+  assert.equal(id({}), null); // all done
+  assert.equal(id({ close: { key: '2026-11', label: 'November 2026', mine: 'waiting' } }), 'close');
+  assert.equal(id({ close: { key: '2026-11', label: 'November 2026', mine: 'approved' } }), null); // waiting for the other one
+  assert.equal(id({ setUp: false, locked: false, lockMine: 'waiting' }), 'setup');
+  assert.equal(id({ locked: false, lockMine: 'waiting' }), 'approve');
+  assert.match(nextStep({ ...base, locked: false, lockMine: 'stale' }).text, /approve again/);
+  assert.equal(id({ locked: false, lockMine: 'approved', toSort: 3 }), 'sort'); // approved, waiting: weekly steps go on
+  assert.equal(id({ transferDone: false }), 'transfer');
+  assert.equal(nextStep({ ...base, transferDone: false }).amount, 65750);
+  assert.equal(id({ transferDone: false, locked: false, lockMine: 'approved' }), null); // no transfer before the lock
+  assert.equal(id({ toSort: 1, pending: 4210 }), 'sort'); // sort first, then withdraw
+  assert.equal(nextStep({ ...base, toSort: 1 }).text, 'Sort 1 purchase: common or personal');
+  const w = nextStep({ ...base, pending: 4210, pendingCount: 2 });
+  assert.equal(w.id, 'withdraw');
+  assert.equal(w.amount, 4210);
+  assert.equal(w.text, 'Withdraw 42,10 € from the pocket');
+  assert.equal(id({ sortOverdue: true }), 'import');
+  assert.equal(id({ daysSinceCheckin: 7 }), 'checkin');
+  assert.equal(id({ daysSinceCheckin: null, dayOfMonth: 6 }), null); // first week: no check-in nag yet
+  assert.equal(id({ daysSinceCheckin: null, dayOfMonth: 7 }), 'checkin');
+  assert.equal(id({ daysSinceCheckin: 9, walletBudget: 0 }), null);
+});

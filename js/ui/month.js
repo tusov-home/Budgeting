@@ -8,6 +8,7 @@ import { esc, payerBadge, payerOptions, toast, REVOLUT_APP, isAndroid } from './
 import { openForm } from './form.js';
 import * as closedown from './closedown.js';
 import { lockNoticeHtml, bindLockLinks } from './lockrequest.js';
+import { copyAndAsk } from './revolut.js';
 
 export function render(main, ctx) {
   const { month } = ctx;
@@ -273,9 +274,6 @@ function revolutButton(s, plan, done) {
       When you come back, the app asks whether it's done.</p>`;
 }
 
-/** Amount as Revolut accepts it when pasted: no thousands separator, dot for cents (1234.56). */
-const pasteAmount = (cents) => (cents / 100).toFixed(2);
-
 /**
  * After "Open Revolut": copy the amount, and when the app is shown again,
  * offer to mark the transfer as done (one tap instead of finding the box).
@@ -283,24 +281,20 @@ const pasteAmount = (cents) => (cents / 100).toFixed(2);
 function bindRevolut(main, month) {
   const link = main.querySelector('[data-act="revolut-transfer"]');
   if (!link) return;
-  link.addEventListener('click', () => {
-    const cents = Number(link.dataset.amount);
-    navigator.clipboard?.writeText(pasteAmount(cents)).catch(() => {});
-    const me = state.getDevice().me;
-    const onBack = () => {
-      if (document.visibilityState !== 'visible') return;
-      document.removeEventListener('visibilitychange', onBack);
-      if (state.getTransfersDone(month)[me]) return;
-      toast(`Transferred ${formatCents(cents)} to the wallet?`, {
-        label: 'Yes, mark done',
-        run: () => {
-          state.setTransferDone(month, me, true);
-          toast('Marked as transferred', { label: 'Undo', run: state.undo });
-        },
-      }, 'sticky');
-    };
-    // Wait until we have actually left for Revolut before listening for the way back.
-    setTimeout(() => document.addEventListener('visibilitychange', onBack), 500);
+  link.addEventListener('click', () => askTransferDone(month, Number(link.dataset.amount)));
+}
+
+/** Copy the deposit, open Revolut, and on the way back ask to tick the transfer. Also used by the next-step bar. */
+export function askTransferDone(month, cents) {
+  const me = state.getDevice().me;
+  copyAndAsk(cents, {
+    question: `Transferred ${formatCents(cents)} to the wallet?`,
+    yes: 'Yes, mark done',
+    isDone: () => Boolean(state.getTransfersDone(month)[me]),
+    markDone: () => {
+      state.setTransferDone(month, me, true);
+      toast('Marked as transferred', { label: 'Undo', run: state.undo });
+    },
   });
 }
 

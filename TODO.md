@@ -2,19 +2,22 @@
 
 ## Next
 - Switch APP_VERSION to `1.0.0` (js/version.js + version.json) with the next release, once both phones show v06.12 a. The compare (js/lib/versions.js), the version chip and update.spec.py already handle it; after the switch the old date-format branch in versions.js can stay (it costs nothing).
-- README: add *States and next actions* per screen (skill §3b): empty / editing / locked / closed, the primary action and hint for each.
 - Please check on your phone: set the Split starting point with your real November numbers and see if the three pots look right.
 
 ## To check
+- Please check on your phone: after Copy & open Revolut, coming back to the app shows "Withdrawn …? · Yes, record it"; the amount pastes in Revolut.
+- Please check: is the bar ever in the way (e.g. on My money)? If so, hide it on chosen pages.
 - Please check on your phone: the lock request and its › look clear in dark mode, and tapping it lands on the lock card.
 - Please check on your phone: Back closes the Forget-this-phone dialog (Chrome does this for native dialogs; tests can only press Esc).
 - Salary timing: a month's common share counts from the 1st, so Personal can dip below zero until that month's salary is on a statement.
 
 ## Ideas
+- Next-step bar: a small "why" line on long-press (which rule chose the step).
 - Split: a small "move between pots" entry (e.g. lend apartment money to personal) without a bank line.
 - Split: show Kristiina's half of the apartment money (Setup → your share).
 
 ## Done
+- 2026-12-06 d: next-step bar (all four routines, G key), review pop-up with Copy & open Revolut after the last sort.
 - 2026-12-06 c: budget approval message on top of Month too, with "waiting for" after approving.
 - 2026-12-06 b: lock requests on top of the landing page; tappable notices with border, action line and ›.
 - 2026-12-06 a: phone standard: 44 px targets, 12 px text, no confirm() (Undo / in-app dialog), APP_FILES precache, version compare ready for 1.0.0, tests/mobile.spec.py.

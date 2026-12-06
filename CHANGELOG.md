@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-06 d
+- **Next-step bar** above the tabs on every page: the one next thing to do in your routines, with a button that does it, so nothing needs scrolling or searching. Covers close-down, month setup, approving, your transfer to the wallet, sorting, withdrawing, importing and the weekly check-in (order in the README under *States and next actions*). `G` does it on the laptop.
+- **Review pop-up after the last sort:** your common purchases with **Put back**, the total, and **Copy … & open Revolut**: one tap copies the amount and opens Revolut. Back in the app, "Withdrawn 33,80 €? · Yes, record it" records the withdrawal.
+- The withdraw card on Purchases has the same Copy & open Revolut button (above "✓ I've withdrawn it").
+- The check-in from the bar skips the "Are the latest purchases sorted?" question (the bar offers it only when everything is sorted).
+
 ## 2026-12-06 c
 - **The budget approval message is now also at the top of Month** (the landing page until the month is locked), not only on Wallet: "The budget for December 2026 is not locked yet · Check it and approve it together".
 - After you approve, it says who you are waiting for: "You approved the December 2026 budget. Waiting for Kristiina." Same on Wallet.
