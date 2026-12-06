@@ -54,7 +54,7 @@ def run(p):
         page.fill("#sync-key", app.KEY)
         page.get_by_role("button", name="Test and save").click()
         page.locator('.tabs [data-view="wallet"]').click()
-        expect(page.locator("#sync-chip")).to_contain_text("Synced", timeout=5000)
+        expect(page.locator("html")).to_have_attribute("data-sync", "ok", timeout=5000)
 
     connect(tonis, "Tõnis")
     connect(kris, "Kristiina")
@@ -171,7 +171,7 @@ def run(p):
     check("…and the number while typing", sec == "none")
     tonis.locator("#income-t").blur()
     tonis.screenshot(path=str(SHOTS / "hide-amounts-month.png"))
-    tonis.locator('.tabs [data-view="settings"]').click()
+    tonis.locator("#settings-btn").click()
     check("Settings shows the switch on", tonis.get_by_test_id("hide-amounts").is_checked())
     check("only this phone: Kristiina still sees numbers", re.search(r"\d", kris.locator("main").inner_text().split("Fixed costs")[0] + kris.locator("#wallet-budget").input_value()) is not None)
     tonis.get_by_test_id("hide-amounts").uncheck()
@@ -199,7 +199,12 @@ def run(p):
     kris.evaluate("localStorage.removeItem('hb.seenVersion')")
     kris.reload()
     kris.wait_for_timeout(300)
-    check("a phone with data that never saw a What's new line gets it once", kris.locator("#whatsnew-banner").is_visible())
+    wn_k = kris.locator("#whatsnew-banner")
+    shown = kris.evaluate("""[...document.querySelectorAll('.banner, #sync-alert, main .notice-tap, main .notice.reason')]
+        .filter(e => !e.hidden && getComputedStyle(e).display !== 'none').length""")
+    check("a phone with data that never saw a What's new line gets it once (shown, or waiting its turn)",
+          wn_k.get_attribute("hidden") is None)
+    check(f"only one message shows at a time ({shown})", shown == 1)
 
     ctx_t.close()
     ctx_k.close()

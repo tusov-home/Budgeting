@@ -868,3 +868,15 @@ test('month status: closed beats locked beats set up', () => {
   assert.equal(monthStatus('c', fake), 'setup');
   assert.equal(monthStatus('d', fake), 'empty');
 });
+
+// ---------- Home's sentence (js/lib/homestatus.js) ----------
+import { homeStatus } from '../js/lib/homestatus.js';
+
+test('Home says how the wallet is going in words', () => {
+  assert.deepEqual(homeStatus({ pace: 0.936, elapsed: 31, hasData: true }), { level: 'good', text: 'On track' });
+  assert.equal(homeStatus({ pace: 1, elapsed: 10, hasData: true }).level, 'good'); // exactly on plan is fine
+  assert.deepEqual(homeStatus({ pace: 1.05, elapsed: 10, hasData: true }), { level: 'warn', text: 'Spending a bit fast' });
+  assert.deepEqual(homeStatus({ pace: 1.2, elapsed: 10, hasData: true }), { level: 'bad', text: 'Spending too fast' });
+  assert.equal(homeStatus({ pace: 0, elapsed: 10, hasData: false }).text, 'No check-in yet');
+  assert.equal(homeStatus({ pace: 0, elapsed: 0, hasData: false }).text, "Month hasn't started yet");
+});

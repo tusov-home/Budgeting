@@ -26,12 +26,13 @@ also their name or initial (never colour alone).
   tables, with the currency or unit next to them.
 - Rectangles with slightly rounded corners: `--radius` 12 px panels and dialogs, `--radius-sm` 9 px boxes inside,
   `--r-control` 10 px buttons and inputs, `--r-tag` 6 px tags. Soft shadow in light mode, none in dark.
-- Tab icons are simple text symbols (▤ ◎ ⇄ ◇ ⌂ ⚙), no emoji.
+- Tab icons are simple text symbols (◎ ▤ ⇄ ⌂; ⚙ for Settings in the header), no emoji.
 
 ## The app's own rules
 
-- **Follows the monthly routine:** Month (until the month is locked) → Wallet → Purchases → Big costs → My money →
-  Settings. The app opens on the screen the routine needs next.
+- **Calm first:** the app opens on Home, which answers "are we OK, and is there anything to do?" in one sentence and
+  one button; figures are one tap away (Details, folds). One message at a time. Four tabs at most (Home, Month,
+  Purchases, My money); rarely used pages open from another one. Words before percentages.
 - **Two people agree:** locking a month, unlocking, closing down and reopening all need both approvals; the screen
   always shows who has approved and what is still missing.
 - **Money is exact:** whole cents in the data, decimal comma accepted, totals that must add up (deposits = wallet

@@ -18,28 +18,42 @@ const bar = () => document.getElementById('nextbar');
 let current = null; // { step, month } shown now, for the button and the G shortcut
 let ctxRef = null;
 
-/** Redraw the bar (main.js calls this with every render). */
-export function renderNextBar(ctx) {
+/**
+ * The step's button. On Android the Revolut steps are a real link: the tap itself opens the Revolut app.
+ * Used by the bar and by Home, which shows the step inside the page instead of the bar.
+ */
+export function nextButtonHtml(step, extraClass = '') {
+  const money = step.amount != null;
+  const label = money && !isAndroid() ? 'Copy amount' : step.action;
+  return money && isAndroid()
+    ? `<a class="btn primary nextbar-btn ${extraClass}" href="${REVOLUT_APP}" data-testid="nextbar-btn" data-step="${esc(step.id)}" title="Next step (G)">${esc(label)}</a>`
+    : `<button type="button" class="btn primary nextbar-btn ${extraClass}" data-testid="nextbar-btn" data-step="${esc(step.id)}" title="Next step (G)">${esc(label)} <span aria-hidden="true">›</span></button>`;
+}
+
+/** Wire a step button drawn by nextButtonHtml (Home's own copy). */
+export function bindNextButton(root) {
+  root.querySelector('.nextbar-btn')?.addEventListener('click', run);
+}
+
+/**
+ * Redraw the bar (main.js calls this with every render).
+ * inPage: the page shows the step itself (Home), so the bar stays hidden; G still runs it.
+ */
+export function renderNextBar(ctx, { inPage = false } = {}) {
   ctxRef = ctx;
   const el = bar();
   const facts = gatherFacts();
   const step = facts && nextStep(facts);
   current = step ? { step, month: facts.month } : null;
-  if (!step) {
+  if (!step || inPage) {
     el.hidden = true;
     el.innerHTML = '';
     document.documentElement.style.setProperty('--nextbar-h', '0px');
     return;
   }
-  const money = step.amount != null;
-  // On Android the Revolut steps are a real link: the tap itself opens the Revolut app.
-  const label = money && !isAndroid() ? 'Copy amount' : step.action;
-  const btn = money && isAndroid()
-    ? `<a class="btn primary nextbar-btn" href="${REVOLUT_APP}" data-testid="nextbar-btn" title="Next step (G)">${esc(label)}</a>`
-    : `<button type="button" class="btn primary nextbar-btn" data-testid="nextbar-btn" title="Next step (G)">${esc(label)} <span aria-hidden="true">›</span></button>`;
   el.innerHTML = `<div class="nextbar-inner" data-step="${esc(step.id)}">
       <span class="nextbar-text"><span class="nextbar-label">Next</span>${esc(step.text)}</span>
-      ${btn}
+      ${nextButtonHtml(step)}
     </div>`;
   el.hidden = false;
   el.querySelector('.nextbar-btn').addEventListener('click', run);

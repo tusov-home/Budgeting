@@ -26,21 +26,24 @@
     <div class="topbar-inner">
       <!-- The page's name (one h1 per page) and the month as a small chip that opens a list of months.
            No arrows: arrows made the header look swipeable, while a swipe changes the page (js/ui/monthpicker.js). -->
-      <h1 class="page-name" id="page-name">Month</h1>
-      <button class="month-chip" id="month-chip" aria-haspopup="dialog" title="Choose month (M) · ← → step">
-        <span id="month-title"></span><span class="chip-caret" aria-hidden="true">▾</span>
-      </button>
+      <h1 class="page-name" id="page-name">Home</h1>
+      <div class="topbar-right">
+        <button class="month-chip" id="month-chip" aria-haspopup="dialog" title="Choose month (M) · ← → step">
+          <span id="month-title"></span><span class="chip-caret" aria-hidden="true">▾</span>
+        </button>
+        <!-- Settings is a gear here, not a tab: it's rarely needed (four tabs are calmer than six). -->
+        <a class="icon-btn gear-btn" id="settings-btn" href="#settings" aria-label="Settings" title="Settings">⚙</a>
+      </div>
     </div>
   </header>
   <!-- The one next step of the routines, above the tabs (js/ui/nextbar.js). -->
   <div class="nextbar" id="nextbar" role="region" aria-label="Next step" hidden></div>
   <nav class="tabs" aria-label="Screens">
-    <a href="#month" data-view="month" title="Month (1)"><span class="tab-icon" aria-hidden="true">▤</span>Month</a>
-    <a href="#wallet" data-view="wallet" title="Wallet (2)"><span class="tab-icon" aria-hidden="true">◎</span>Wallet</a>
+    <!-- Home keeps the address #wallet (it replaced the Wallet page), so old links and the installed icon still work. -->
+    <a href="#wallet" data-view="wallet" title="Home (1)"><span class="tab-icon" aria-hidden="true">◎</span>Home</a>
+    <a href="#month" data-view="month" title="Month (2)"><span class="tab-icon" aria-hidden="true">▤</span>Month</a>
     <a href="#buys" data-view="buys" title="Purchases (3)"><span class="tab-icon" aria-hidden="true">⇄</span>Purchases<span class="tab-badge" id="buys-badge" hidden></span></a>
-    <a href="#big" data-view="big" title="Big costs (4)"><span class="tab-icon" aria-hidden="true">◇</span>Big costs</a>
-    <a href="#rentals" data-view="rentals" title="My money (5)" hidden><span class="tab-icon" aria-hidden="true">⌂</span>My money<span class="tab-badge" id="rent-badge" hidden></span></a>
-    <a href="#settings" data-view="settings" title="Settings (5)"><span class="tab-icon" aria-hidden="true">⚙</span>Settings</a>
+    <a href="#rentals" data-view="rentals" title="My money (4)" hidden><span class="tab-icon" aria-hidden="true">⌂</span>My money<span class="tab-badge" id="rent-badge" hidden></span></a>
   </nav>
 
   <button class="sync-alert" id="sync-alert" hidden title="Sync now (Ctrl+S)"></button>

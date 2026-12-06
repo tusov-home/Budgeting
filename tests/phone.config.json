@@ -7,8 +7,8 @@
     "https://script.google.com/**"
   ],
   "pages": {
+    "home": "#wallet",
     "month": "#month",
-    "wallet": "#wallet",
     "purchases": "#buys",
     "big-costs": "#big",
     "my-money": "#rentals",
@@ -54,7 +54,7 @@
     },
     {
       "name": "check-in",
-      "page": "wallet",
+      "page": "home",
       "open": [
         {
           "key": "c"
@@ -167,7 +167,7 @@
       },
       {
         "name": "open check-in (C)",
-        "page": "wallet",
+        "page": "home",
         "steps": [
           {
             "key": "c"

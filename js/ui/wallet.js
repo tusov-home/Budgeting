@@ -1,20 +1,34 @@
-// Wallet screen: how the everyday spending is going this month.
-// Check-ins record the actual balance of the shared (Revolut) account.
-// Top-ups record personal money added to it. Spending is always compared
-// with the agreed wallet budget only; carry-over and top-ups are extra.
+// Home (the "wallet" view; its address stays #wallet so old links and the home-screen icon keep working).
+// It answers one question at a glance: "are we OK, and is there anything I need to do?"
+//   - one sentence with a colour (on track / a bit fast / too fast) and what is left,
+//   - the one next step as a button (or "Nothing to do right now ✓"),
+//   - everything else (figures, check-ins, added money) folded under Details.
+// Check-ins record the actual balance of the shared (Revolut) account. Top-ups record personal
+// money added to it. Spending is always compared with the agreed wallet budget only.
 
 import * as state from '../state.js';
 import { walletSpent, walletPace, checkinSpent } from '../lib/budget.js';
 import { formatCents, formatCentsWhole } from '../lib/money.js';
 import { dateKeyOf, shortDateLabel, monthLabel, daysInMonth } from '../lib/months.js';
-import { APP_VERSION } from '../version.js';
+import { homeStatus } from '../lib/homestatus.js';
 import { sortStatus, daysAgoLabel, toSort } from '../purchases.js';
-import { esc, toast, payerOptions, tapNotice, reasonNotice } from './dom.js';
-import { barOffers } from './nextfacts.js';
+import { esc, toast, payerOptions, tapNotice, foldHtml, bindFolds } from './dom.js';
+import { barOffers, currentStep } from './nextfacts.js';
 import { openForm } from './form.js';
 import * as closedown from './closedown.js';
 import { lockNoticeHtml, bindLockLinks } from './lockrequest.js';
 import { openImport } from './purchases.js';
+import { nextButtonHtml, bindNextButton } from './nextbar.js';
+
+/** The one next step, inside the page (Home hides the bar above the tabs and shows it here). */
+function nextStepHtml() {
+  const cur = currentStep();
+  if (!cur) return '<p class="home-done" data-testid="home-done">Nothing to do right now ✓</p>';
+  return `<div class="home-next" data-testid="home-next">
+      <span class="home-next-text">${esc(cur.step.text)}</span>
+      ${nextButtonHtml(cur.step, 'home-next-btn')}
+    </div>`;
+}
 
 export function render(main, ctx) {
   const { month, todayKey } = ctx;
@@ -30,22 +44,19 @@ export function render(main, ctx) {
   const monthSettlements = settlements.filter((st) => st.month === month);
   // Something to compare with the plan: a check-in, or common purchases sorted this month.
   const hasData = Boolean(lastCheckin) || expenses.some((e) => e.month === month);
-  // Sync status + app version in one chip (main.js fills in the status). Tap = sync now.
-  // Old date versions ('2026-12-05 b') are shortened to 'v05.12 b'; MAJOR.MINOR.PATCH shows as is ('v1.0.0').
-  const [vDate, vLetter] = APP_VERSION.split(' ');
-  const shortVersion = vLetter ? `v${vDate.slice(8, 10)}.${vDate.slice(5, 7)} ${vLetter}` : `v${APP_VERSION}`;
-  const versionTag = `<button class="sync-chip" id="sync-chip" data-testid="version" title="Sync now (Ctrl+S) · version ${esc(APP_VERSION)}">
-    <span class="sync-text">Sync</span><span class="chip-version"> · ${esc(shortVersion)}</span></button>`;
+  const entries = () => foldHtml('entries', "This month's entries", entriesLine(checkins, topups, monthSettlements),
+    entriesList(checkins, topups, startBalance, monthSettlements));
 
   // A closed month shows its final result; its wallet can't change any more.
   if (state.isClosed(month)) {
     main.innerHTML = `
       <div class="stack">
-        ${closedown.closedCardHtml(month, versionTag)}
-        ${entriesCard(checkins, topups, startBalance, monthSettlements)}
+        ${closedown.closedCardHtml(month)}
+        ${entries()}
       </div>`;
     closedown.bindCard(main, ctx);
     bindEntries(main);
+    bindFolds(main);
     return;
   }
   const reminder = closedown.reminderHtml(ctx);
@@ -55,24 +66,31 @@ export function render(main, ctx) {
   if (!budget) {
     main.innerHTML = `
       <div class="stack">${reminder}
-        <div class="page-top">${versionTag}</div>
-        <section class="card">
-          <h2>No wallet budget for ${esc(monthLabel(month))} yet</h2>
-          <p class="muted">Set up the month first: salaries, the wallet budget and the fixed costs.
-          Next month you can copy it.</p>
-          <a class="btn primary" href="#month">Set up the month</a>
+        <section class="card hero home" aria-label="Wallet status">
+          <p class="home-status" data-testid="pace">No wallet budget for ${esc(monthLabel(month))} yet</p>
+          <p class="muted" style="margin:0 0 12px">Set up the month first: salaries, the wallet budget and the fixed costs.</p>
+          ${nextStepHtml()}
         </section>
-        ${entriesCard(checkins, topups, startBalance, monthSettlements)}
+        ${entries()}
       </div>`;
     closedown.bindReminder(main, ctx);
+    bindNextButton(main);
     bindEntries(main);
+    bindFolds(main);
     return;
   }
 
   const p = walletPace({ budget, spent, monthKey: month, todayKey });
-  const level = p.pace <= 1 ? 'good' : p.pace <= 1.1 ? 'warn' : 'bad';
+  const status = homeStatus({ pace: p.pace, elapsed: p.elapsed, hasData });
   const fillPct = Math.min(100, Math.max(0, (spent / budget) * 100));
   const markPct = Math.min(100, (p.expected / budget) * 100);
+  const left = budget - spent;
+
+  // Under the big number: what is left means in days, in words.
+  let leftLine;
+  if (p.elapsed === 0) leftLine = `for ${p.days} days`;
+  else if (p.daysLeft > 0) leftLine = `left for ${p.daysLeft} day${p.daysLeft === 1 ? '' : 's'}${left > 0 ? ` · about ${formatCentsWhole(p.perDayLeft)} a day` : ''}`;
+  else leftLine = 'left at the end of the month';
 
   let paceText;
   if (p.elapsed === 0) paceText = 'Month has not started yet';
@@ -80,7 +98,7 @@ export function render(main, ctx) {
   else if (p.aheadBy >= 0) paceText = `${formatCents(p.aheadBy)} under plan`;
   else paceText = `${formatCents(-p.aheadBy)} over plan`;
   const pacePct = p.elapsed > 0 && hasData
-    ? `${(p.pace * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} % of the expected pace` : '';
+    ? ` (${(p.pace * 100).toLocaleString('de-DE', { maximumFractionDigits: 1 })} % of the expected pace)` : '';
 
   // What the account holds beyond the budget: carry-over and top-ups.
   const topupTotal = topups.reduce((a, t) => a + t.amount, 0);
@@ -89,63 +107,55 @@ export function render(main, ctx) {
   if (topupTotal) extras.push(`${formatCents(topupTotal)} topped up`);
   const pendingLine = pending
     ? `<a class="pending-line" href="#buys" data-testid="pending-line">${formatCents(pending)} of common purchases not withdrawn yet (already counted as spent) →</a>` : '';
-
   const balanceLine = lastCheckin && lastCheckin.balance != null
     ? `Revolut balance ${formatCents(lastCheckin.balance)} on ${shortDateLabel(lastCheckin.date)}`
-    : 'Check in with the Revolut balance to see how you are doing';
+    : 'No check-in with the Revolut balance yet';
 
-  // The same lock message as on Month: the other person's request, or that the budget still needs approving.
-  const lockNotice = closing ? '' : lockNoticeHtml(month);
-
+  // Messages for the top (main.js shows only the most important one on screen).
+  // Home shows the next step itself, so a notice that would only repeat its reason is left out.
+  const lockHtml = closing ? '' : lockNoticeHtml(month);
+  const lockNotice = lockHtml.includes('data-reason') ? '' : lockHtml;
   const sorting = sortStatus();
-  // When the bar already offers sorting, withdrawing or importing, the notice only says why.
-  const sortNotice = !sorting.overdue || closing ? '' : barOffers('sort') ? reasonNotice({
-    text: `Purchases last sorted ${daysAgoLabel(sorting.daysAgo)}, so the balance may still hold common purchases that aren't withdrawn yet. Check in after sorting.`,
-    testid: 'wallet-sort-reminder',
-  }) : tapNotice({
+  const sortNotice = !sorting.overdue || closing || barOffers('sort') ? '' : tapNotice({
     text: `Purchases last sorted ${daysAgoLabel(sorting.daysAgo)}.`,
     action: 'Sort and withdraw them before checking in',
     href: '#buys',
     testid: 'wallet-sort-reminder',
   });
 
+  const details = foldHtml('details', 'Details', `spent <span class="num" data-testid="spent">${formatCents(spent)}</span> of ${formatCents(budget)}`, `
+      <p style="margin:0 0 4px"><b data-testid="pace-detail">${esc(paceText)}</b><span class="muted small">${esc(pacePct)}</span></p>
+      <p class="muted small" style="margin:0 0 10px" data-testid="balance-line">${esc(balanceLine)}${extras.length ? ` · includes ${esc(extras.join(' + '))}` : ''}</p>
+      ${pendingLine}
+      <div class="stats">
+        ${stat('Daily budget', formatCentsWhole(p.dailyBudget))}
+        ${stat('Actual per day', hasData ? formatCentsWhole(p.actualDaily) : '—')}
+        ${stat('Can spend per day', p.daysLeft > 0 ? formatCentsWhole(p.perDayLeft) : '—')}
+        ${stat('Weekly budget', formatCentsWhole(p.weeklyBudget))}
+        ${stat('Actual per week', hasData ? formatCentsWhole(p.actualWeekly) : '—')}
+        ${stat('Days left', String(p.daysLeft))}
+      </div>
+      <div class="btn-row" style="margin-top:12px">
+        <button class="btn" data-act="checkin" title="Check in the Revolut balance (C)">Check in balance <kbd>C</kbd></button>
+        <button class="btn" data-act="topup" title="Put personal money into the wallet (A)">+ Add money <kbd>A</kbd></button>
+      </div>
+      <h3 class="fold-sub">This month's entries</h3>
+      ${entriesList(checkins, topups, startBalance, monthSettlements)}`);
+
   main.innerHTML = `
     <div class="stack">${lockNotice}${reminder}${sortNotice}
       ${closing ? closedown.closeCardHtml(month) : ''}
-      <section class="card hero" aria-label="Wallet status">
-        <div class="hero-top"><span class="label">Budget left</span>${versionTag}</div>
-        <div class="big num ${budget - spent < 0 ? 'negative' : ''}" data-testid="remaining">${formatCents(budget - spent)}</div>
-        <div class="muted">spent <span class="num" data-testid="spent">${formatCents(spent)}</span> of the agreed <span class="num">${formatCents(budget)}</span></div>
+      <section class="card hero home" aria-label="Wallet status">
+        <p class="home-status ${status.level}" data-testid="pace"><span class="home-dot" aria-hidden="true"></span>${esc(status.text)}</p>
+        <div class="big num ${left < 0 ? 'negative' : ''}" data-testid="remaining">${formatCents(left)}</div>
+        <div class="muted" data-testid="left-line">${esc(leftLine)}</div>
         <div class="meter" role="img" aria-label="Spent ${Math.round(fillPct)} % of the budget; expected by today is ${Math.round(markPct)} %">
-          <div class="meter-fill ${level === 'good' ? '' : level}" style="width:${fillPct}%"></div>
+          <div class="meter-fill ${status.level === 'good' || status.level === 'none' ? '' : status.level}" style="width:${fillPct}%"></div>
           <div class="meter-mark" style="left:calc(${markPct}% - 1px)" title="Plan for today"></div>
         </div>
-        <div class="meter-legend"><span>Day ${p.elapsed} of ${p.days}</span><span>▮ expected by today: ${formatCentsWhole(p.expected)}</span></div>
-        <div class="hero-bottom">
-          <div class="pace-pill ${hasData ? level : ''}" data-testid="pace"><span>${esc(paceText)}</span>${pacePct ? `<span class="pace-sub">${esc(pacePct)}</span>` : ''}</div>
-          <button class="quiet-btn" data-act="topup" title="Put personal money into the wallet (A)">+ Add money</button>
-        </div>
+        ${closing ? '' : nextStepHtml()}
       </section>
-
-      <div class="btn-row grow">
-        <button class="btn ${closing ? '' : 'primary'}" data-act="checkin" title="Check in the Revolut balance (C)">Check in balance <kbd>C</kbd></button>
-      </div>
-      ${pendingLine}
-      <p class="muted small" style="margin-top:8px" data-testid="balance-line">${esc(balanceLine)}${extras.length ? ` · includes ${esc(extras.join(' + '))}` : ''}</p>
-
-      <section class="card">
-        <h2>Budget vs. actual</h2>
-        <div class="stats">
-          ${stat('Daily budget', formatCentsWhole(p.dailyBudget))}
-          ${stat('Actual per day', hasData ? formatCentsWhole(p.actualDaily) : '—')}
-          ${stat('Can spend per day', p.daysLeft > 0 ? formatCentsWhole(p.perDayLeft) : '—')}
-          ${stat('Weekly budget', formatCentsWhole(p.weeklyBudget))}
-          ${stat('Actual per week', hasData ? formatCentsWhole(p.actualWeekly) : '—')}
-          ${stat('Days left', String(p.daysLeft))}
-        </div>
-      </section>
-
-      ${entriesCard(checkins, topups, startBalance, monthSettlements)}
+      ${details}
     </div>`;
 
   main.querySelector('[data-act="checkin"]').addEventListener('click', () => checkIn(ctx));
@@ -153,14 +163,24 @@ export function render(main, ctx) {
   closedown.bindReminder(main, ctx);
   bindLockLinks(main);
   closedown.bindCard(main, ctx);
+  bindNextButton(main);
   bindEntries(main);
+  bindFolds(main);
 }
 
 function stat(k, v) {
   return `<div class="stat"><div class="k">${esc(k)}</div><div class="v num">${esc(v)}</div></div>`;
 }
 
-function entriesCard(checkins, topups, startBalance, settlements = []) {
+/** The fold's one line: how many check-ins and other entries. */
+function entriesLine(checkins, topups, settlements) {
+  const n = checkins.length + topups.length + settlements.length;
+  if (!n) return 'none yet';
+  const last = checkins.filter((c) => c.balance != null).at(-1);
+  return last ? `last check-in ${shortDateLabel(last.date)}` : `${n} entr${n === 1 ? 'y' : 'ies'}`;
+}
+
+function entriesList(checkins, topups, startBalance, settlements = []) {
   const entries = [
     ...checkins.map((c) => ({ ...c, kind: 'checkin' })),
     ...topups.map((t) => ({ ...t, kind: 'topup' })),
@@ -205,10 +225,7 @@ function entriesCard(checkins, topups, startBalance, settlements = []) {
       </button></li>`;
   }).join('');
 
-  return `<section class="card">
-    <h2>This month's entries</h2>
-    ${rows ? `<ul class="list">${rows}</ul>` : '<p class="empty">Nothing yet. Check in with the Revolut balance once a week.</p>'}
-  </section>`;
+  return rows ? `<ul class="list">${rows}</ul>` : '<p class="empty">Nothing yet. Check in with the Revolut balance once a week.</p>';
 }
 
 function bindEntries(main) {

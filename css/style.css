@@ -153,26 +153,12 @@ button, .tabs a, .row-btn, .seg label {
   font-weight: 600; font-size: 0.88rem; text-align: left;
 }
 .sync-alert[hidden] { display: none; }
-.chip-version { } /* full colour: 0.8 opacity failed contrast (axe) */
-.sync-chip {
-  position: relative; /* for the larger tap area below */
-  border: 1px solid var(--line); background: var(--surface);
-  border-radius: var(--r-control); padding: 6px 12px; font-size: 0.82rem; color: var(--ink-soft);
-  display: flex; align-items: center; gap: 6px; white-space: nowrap;
-}
-/* The chip looks small but is tapped through a 44 px high area (mobile.md: touch targets). */
-.sync-chip::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
-.sync-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-soft); }
-.sync-chip[data-kind="ok"]::before { background: var(--good); }
-.sync-chip[data-kind="syncing"]::before { background: var(--warn); animation: pulse 1s infinite; }
-.sync-chip[data-kind="error"]::before { background: var(--bad); }
-.sync-chip[data-kind="offline"]::before { background: var(--warn); }
 @keyframes pulse { 50% { opacity: 0.3; } }
 
 /* Tabs: bottom bar on phones, under the header on wide screens. */
 .tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
-  display: grid; grid-template-columns: repeat(5, 1fr);
+  display: grid; grid-auto-flow: column; grid-auto-columns: 1fr;
   background: var(--surface); border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom);
 }
@@ -260,10 +246,6 @@ kbd {
 /* ---------- wallet hero ---------- */
 
 .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-.page-top { display: flex; justify-content: flex-end; }
-.hero-top .sync-chip { font-size: 0.75rem; padding: 4px 9px; }
-.version-tag { font-size: 0.75rem; color: var(--ink-soft); background: var(--surface-2); border-radius: var(--r-tag); padding: 2px 8px; white-space: nowrap; }
-.hero .label { font-size: 0.85rem; color: var(--ink-soft); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
 .hero .big { font-size: clamp(2.2rem, 9vw, 3rem); font-weight: 750; letter-spacing: -0.03em; line-height: 1.1; margin: 4px 0 2px; }
 .hero .big.negative { color: var(--bad); }
 
@@ -275,21 +257,29 @@ kbd {
 .meter-mark { position: absolute; top: -4px; bottom: -4px; width: 2px; border-radius: 1px; background: var(--ink-soft); }
 .meter-legend { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--ink-soft); }
 
-.hero-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
-.hero-bottom .pace-pill { flex: 0 1 auto; min-width: 0; }
-.quiet-btn {
-  margin-left: auto; flex: none; white-space: nowrap; border: 0; background: none; padding: 6px 2px; min-height: 44px;
-  color: var(--ink-soft); font-size: 0.85rem; font-weight: 600;
+/* Home: one sentence with a colour, the big number, the meter and the one next step. */
+.home-status { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 1.1rem; font-weight: 700; }
+.home-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ink-soft); flex: none; }
+.home-status.good { color: var(--good); } .home-status.good .home-dot { background: var(--good); }
+.home-status.warn { color: var(--warn); } .home-status.warn .home-dot { background: var(--warn); }
+.home-status.bad { color: var(--bad); } .home-status.bad .home-dot { background: var(--bad); }
+.home .meter { margin-bottom: 4px; }
+.home-next { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.home-next-text { flex: 1; min-width: 0; font-weight: 600; }
+.home-next-btn { flex: none; }
+.home-done { margin: 16px 0 0; padding-top: 14px; border-top: 1px solid var(--line); color: var(--good); font-weight: 650; }
+@media (max-width: 380px) {
+  .home-next { flex-direction: column; align-items: stretch; }
+  .home-next-btn { width: 100%; }
 }
-.quiet-btn:hover { color: var(--ink); text-decoration: underline; }
-.pace-pill {
-  display: inline-flex; flex-direction: column; gap: 0;
-  padding: 6px 12px; border-radius: var(--r-control); font-weight: 650; margin-top: 12px;
-}
-.pace-pill .pace-sub { font-weight: 500; font-size: 0.85rem; opacity: 0.85; }
-.pace-pill.good { background: var(--good-soft); color: var(--good); }
-.pace-pill.warn { background: var(--warn-soft); color: var(--warn); }
-.pace-pill.bad { background: var(--bad-soft); color: var(--bad); }
+
+/* Settings: a gear in the header (not a tab). */
+.gear-btn { flex: none; text-decoration: none; color: var(--ink-soft); font-size: 1.25rem; }
+.gear-btn[aria-current="page"] { color: var(--accent); border-color: var(--accent); }
+.topbar-right { display: flex; align-items: center; gap: 8px; flex: none; }
+
+/* Only one message at a time: the others wait (main.js, oneMessage). */
+[data-waiting] { display: none !important; }
 
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
 @media (min-width: 560px) { .stats { grid-template-columns: repeat(3, 1fr); } }
@@ -466,6 +456,7 @@ input[readonly] { background: var(--surface-2); color: var(--ink-soft); border-s
 .fold-title { font-weight: 700; }
 .fold-line { margin-left: auto; text-align: right; }
 .fold-body { padding: 0 16px 16px; }
+.fold-sub { margin: 18px 0 6px; font-size: 0.9rem; }
 .fold-body > .stack > .card { box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .fold > summary::before { transition: none; } }
 
@@ -626,12 +617,6 @@ main.slide-from-left { animation: slide-from-left 0.18s ease-out; }
 .year-table .sum th, .year-table .sum td { font-weight: 700; }
 .year-table .result th, .year-table .result td { font-weight: 800; border-bottom: 2px solid var(--ink); }
 .year-table .share th, .year-table .share td { font-weight: 700; color: var(--accent); }
-
-/* Six tabs (Rentals shown) on a phone. */
-@media (max-width: 799px) {
-  .tabs.six { grid-template-columns: repeat(6, 1fr); }
-  .tabs.six a { font-size: 0.75rem; padding-left: 2px; padding-right: 2px; }
-}
 
 .find-apts { flex-wrap: wrap; margin: 8px 0; }
 .find-apts button {

@@ -29,15 +29,22 @@ import { renderNextBar, installNextBar, run as runNextStep } from './ui/nextbar.
 import { renderConflictBanner, installConflictBanner } from './ui/conflictbanner.js';
 import { installKeyboardMode } from './ui/keyboard.js';
 
-// Order = the monthly routine = tab order = swipe order = keys 1–6.
-const VIEWS = { month: monthView, wallet: walletView, buys: purchasesView, big: bigView, rentals: rentalsView, settings: settingsView, tax: taxView };
-// Pages without a tab (opened from another screen); the tab of their parent stays highlighted.
-const SUB_PAGES = { tax: 'buys' };
+// Tab order = swipe order = keys 1–4. "wallet" is Home (it kept the address #wallet).
+const VIEWS = { wallet: walletView, month: monthView, buys: purchasesView, rentals: rentalsView, big: bigView, settings: settingsView, tax: taxView };
+// Pages without a tab, and the tab that stays highlighted on them ('' = none):
+// Big costs opens from Month, Tax from Purchases, Settings from the gear in the header.
+const SUB_PAGES = { big: 'month', tax: 'buys', settings: '' };
+const PAGE_NAMES = { wallet: 'Home', big: 'Big costs', tax: 'Tax', settings: 'Settings' };
 
-/** The screens this device shows: Rentals only on Tõnis's devices. */
+/** The tabs this device shows: My money only on Tõnis's devices. */
 function visibleViews() {
   const rentals = rentalsView.isVisibleFor(state.getDevice().me);
-  return Object.keys(VIEWS).filter((v) => !SUB_PAGES[v] && (v !== 'rentals' || rentals));
+  return Object.keys(VIEWS).filter((v) => !(v in SUB_PAGES) && (v !== 'rentals' || rentals));
+}
+
+/** Number keys: the tabs, then Settings as the last number (it used to be the last tab). */
+function keyViews() {
+  return [...visibleViews(), 'settings'];
 }
 
 const main = document.getElementById('main');
@@ -45,12 +52,12 @@ let currentMonth = monthKeyOf(new Date());
 
 function currentView() {
   const name = location.hash.replace('#', '');
-  return visibleViews().includes(name) || SUB_PAGES[name] ? name : startView();
+  return visibleViews().includes(name) || name in SUB_PAGES ? name : startView();
 }
 
-/** Where to start when no screen is chosen: Month until this month is locked, then Wallet. */
+/** Where to start when no screen is chosen: always Home (its one button points to Month when planning is due). */
 function startView() {
-  return state.isLocked(monthKeyOf(new Date())) ? 'wallet' : 'month';
+  return 'wallet';
 }
 
 function ctx() {
@@ -86,13 +93,16 @@ function render() {
     // Tooltip with the tab's key; the label is the link's own text (without icon and badge).
     a.dataset.label ??= [...a.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim();
     a.title = `${a.dataset.label} (${i + 1})`;
-    if (a.dataset.view === (SUB_PAGES[view] || view)) a.setAttribute('aria-current', 'page');
+    if (a.dataset.view === (view in SUB_PAGES ? SUB_PAGES[view] : view)) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   });
-  document.querySelector('.tabs').classList.toggle('six', shown.length === 6);
+  const gear = document.getElementById('settings-btn');
+  gear.title = `Settings (${keyViews().length})`;
+  if (view === 'settings') gear.setAttribute('aria-current', 'page');
+  else gear.removeAttribute('aria-current');
   // The month chip means nothing on Settings, My money (it has its own year) and Tax.
   document.getElementById('month-chip').hidden = !monthMatters(view);
-  document.getElementById('page-name').textContent = view === 'tax' ? 'Tax' : document.querySelector(`.tabs a[data-view="${view}"]`).dataset.label;
+  document.getElementById('page-name').textContent = PAGE_NAMES[view] || document.querySelector(`.tabs a[data-view="${view}"]`).dataset.label;
   if (shown.includes('rentals')) {
     rentalsSync.startAutoSync(); // only does something once, and only syncs when set up
     const rentWaiting = rentalsStore.getUnsorted().length;
@@ -110,8 +120,37 @@ function render() {
   badge.textContent = waiting ? (waiting > 99 ? '99+' : String(waiting)) : '!';
 
   VIEWS[view].render(main, ctx());
-  renderNextBar(ctx());
+  // Home shows the next step inside the page, so the bar above the tabs stays hidden there.
+  renderNextBar(ctx(), { inPage: view === 'wallet' });
   renderSyncChip(sync.getStatus());
+  oneMessage();
+}
+
+// ---------- one message at a time ----------
+
+/**
+ * Banners and page notices can pile up (an error, "both changed it", a new version, a lock request,
+ * a reminder, "what's new"). Only the most important one shows; the others wait (data-waiting)
+ * and appear once it is dealt with. Order = importance.
+ */
+function oneMessage() {
+  const candidates = [
+    document.getElementById('error-banner'),
+    document.getElementById('conflict-banner'),
+    document.getElementById('sync-alert'),
+    document.getElementById('update-banner'),
+    // Messages built by tapNotice / reasonNotice. Plain notices describe the page itself
+    // (e.g. "October is closed down: …") and always show.
+    ...main.querySelectorAll('.notice-tap, .notice.reason'),
+    document.getElementById('whatsnew-banner'),
+  ];
+  let shown = false;
+  for (const el of candidates) {
+    el.removeAttribute('data-waiting');
+    if (el.hidden) continue;
+    if (shown) el.setAttribute('data-waiting', '');
+    shown = true;
+  }
 }
 
 main.addEventListener('focusout', () => {
@@ -153,39 +192,25 @@ function showWhatsNew() {
   el.querySelector('[data-act="whatsnew-ok"]').addEventListener('click', () => {
     saveSeenVersion(APP_VERSION);
     el.hidden = true;
+    oneMessage(); // a waiting message may show now
   });
+  oneMessage();
 }
 
 // ---------- sync status chip ----------
 
 /**
- * Sync status: shown as a chip (with the version) on the Wallet page.
- * On other screens it only appears, as an orange line under the header, when something is wrong.
+ * Sync status: only shown when something is wrong (an orange line under the header).
+ * When all is well there is nothing to look at; Ctrl+S still syncs, and Settings shows the details.
  */
 function renderSyncChip(status) {
   const pending = state.pendingCount();
-  let text;
-  switch (status.kind) {
-    case 'off': text = 'Not synced'; break;
-    case 'syncing': text = 'Syncing…'; break;
-    case 'offline': text = pending ? `Offline · ${pending} waiting` : 'Offline'; break;
-    case 'error': text = 'Sync failed'; break;
-    case 'ok': text = status.at ? `Synced ${new Date(status.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : 'Synced'; break;
-    default: text = sync.isConfigured() ? 'Sync' : 'Not synced';
-  }
-  const kind = sync.isConfigured() ? status.kind : 'off';
+  // The state as an attribute too (nothing shows it; tests wait on it, and it helps when debugging).
+  document.documentElement.dataset.sync = sync.isConfigured() ? status.kind : 'off';
   const title = status.kind === 'error' ? `Sync failed: ${status.message} (Ctrl+S to retry)` : 'Sync now (Ctrl+S)';
-
-  const chip = document.getElementById('sync-chip');
-  if (chip) {
-    chip.querySelector('.sync-text').textContent = text;
-    chip.dataset.kind = kind;
-    chip.title = title;
-  }
-
   const alert = document.getElementById('sync-alert');
   const problem = sync.isConfigured() && (status.kind === 'error' || (status.kind === 'offline' && pending > 0));
-  alert.hidden = !problem || Boolean(chip);
+  alert.hidden = !problem;
   alert.textContent = status.kind === 'error' ? 'Sync failed. Tap to retry' : `Offline · ${pending} change${pending === 1 ? '' : 's'} waiting to sync`;
   alert.title = title;
 }
@@ -264,10 +289,10 @@ const actions = {
   redo: doRedo,
   sync: doSync,
 };
-// Digit keys: the n-th visible tab.
+// Digit keys: the n-th visible tab; the number after the last tab is Settings.
 for (let n = 1; n <= 6; n++) {
   actions[`tab:${n}`] = () => {
-    const name = visibleViews()[n - 1];
+    const name = keyViews()[n - 1];
     if (name) location.hash = name;
   };
 }
@@ -279,7 +304,10 @@ async function checkForUpdate() {
     const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) return;
     const { version } = await res.json();
-    if (isNewerVersion(version, APP_VERSION)) document.getElementById('update-banner').hidden = false;
+    if (isNewerVersion(version, APP_VERSION)) {
+      document.getElementById('update-banner').hidden = false;
+      oneMessage();
+    }
   } catch {
     // Offline: try again later.
   }
@@ -320,10 +348,6 @@ async function reloadFresh() {
 
 document.getElementById('month-chip').addEventListener('click', chooseMonth);
 document.getElementById('sync-alert').addEventListener('click', doSync);
-// The chip is redrawn with the Wallet page, so listen on the page instead of the chip itself.
-main.addEventListener('click', (e) => {
-  if (e.target.closest('#sync-chip')) doSync();
-});
 document.getElementById('reload-btn').addEventListener('click', reloadFresh);
 
 // Which way the next screen slides in ('left', 'right' or null).
@@ -394,11 +418,14 @@ document.getElementById('form-dialog').addEventListener('close', () => {
 });
 
 // Opened without a screen in the address (e.g. from the home screen icon): pick the right one.
-if (!visibleViews().includes(location.hash.replace('#', '')) && !SUB_PAGES[location.hash.replace('#', '')]) {
+if (!visibleViews().includes(location.hash.replace('#', '')) && !(location.hash.replace('#', '') in SUB_PAGES)) {
   history.replaceState(null, '', `#${startView()}`);
 }
 
-sync.onStatus(renderSyncChip);
+sync.onStatus((status) => {
+  renderSyncChip(status);
+  oneMessage();
+});
 installShortcuts(actions);
 installHaptics();
 installNextBar();

@@ -4,7 +4,7 @@
 import * as state from '../state.js';
 import { formatCents, parseCents, centsToInput } from '../lib/money.js';
 import { monthLabel } from '../lib/months.js';
-import { esc, payerBadge, payerOptions, toast, REVOLUT_APP, isAndroid } from './dom.js';
+import { esc, payerBadge, payerOptions, toast, REVOLUT_APP, isAndroid, foldHtml, bindFolds } from './dom.js';
 import { openForm } from './form.js';
 import * as closedown from './closedown.js';
 import { lockNoticeHtml, bindLockLinks } from './lockrequest.js';
@@ -44,16 +44,17 @@ export function render(main, ctx) {
           ${carryField(carry, locked)}
         </div>
       </section>`;
-  const bigCard = shares.length ? `
+  // Big costs has no tab of its own: this card is the way in ("All big costs", or B).
+  const bigCard = `
       <section class="card">
-        <div class="card-head"><h2>Big costs this month</h2>${locked ? '<span class="muted small">frozen with the lock</span>' : '<a class="small" href="#big">Manage</a>'}</div>
-        <ul class="list">${shares.map((sh) => `
+        <div class="card-head"><h2>Big costs this month</h2><a class="small" href="#big" data-testid="big-link" title="All big costs (B)">All big costs ›</a></div>
+        ${shares.length ? `<ul class="list">${shares.map((sh) => `
           <li class="row">${payerBadge(sh.payer)}
             <span class="grow"><span class="title">${esc(sh.name)}</span><span class="sub">${esc(sh.note)}</span></span>
             <span class="amount">${formatCents(sh.amount)}</span></li>`).join('')}
-        </ul>
-      </section>` : '';
-  const addsUp = section('adds-up', 'How it adds up', `${formatCents(plan.leftover)} leftover`, `
+        </ul>${locked ? '<p class="muted small" style="margin:8px 0 0">Frozen with the lock.</p>' : ''}` : '<p class="empty">No big costs this month. Spread a big purchase or a yearly bill over months under All big costs.</p>'}
+      </section>`;
+  const addsUp = foldHtml('adds-up', 'How it adds up', `${formatCents(plan.leftover)} leftover`, `
         <table class="sumtable">
           <tr><td>Salaries together</td><td>${formatCents(plan.incomeTotal)}</td></tr>
           <tr><td>− Fixed costs</td><td>${formatCents(plan.fixedTotal)}</td></tr>
@@ -79,7 +80,7 @@ export function render(main, ctx) {
       ${resultCard(s, plan, transfers, { month, locked, startBalance })}
       ${fixedCard}
       ${lockCard(month, m, s)}
-      ${section('plan', 'Planned numbers', 'salaries · budget', `<div class="stack">${moneyCard}${bigCard}</div>`)}
+      ${foldHtml('plan', 'Planned numbers', 'salaries · budget', `<div class="stack">${moneyCard}${bigCard}</div>`)}
       ${addsUp}
     </div>` : `
     <div class="stack">${request}${reminder}
@@ -90,7 +91,7 @@ export function render(main, ctx) {
       ${lockCard(month, m, s)}
       ${addsUp}
     </div>`;
-  bindSections(main);
+  bindFolds(main);
 
   main.querySelectorAll('[data-vote]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -239,27 +240,6 @@ function carryField(carry, locked = false) {
     It adds to the balance, not to the budget.</p>`;
 }
 
-/** Which foldable sections are open (kept while the page redraws after each change). */
-const openSections = new Map();
-
-/**
- * A section that folds: closed by default, its title and one short line (a total) always visible.
- * Uses <details>, so it opens with a tap, Enter or Space and needs no script of its own.
- */
-function section(id, title, line, body, { open = false } = {}) {
-  const isOpen = openSections.has(id) ? openSections.get(id) : open;
-  return `<details class="card fold" data-fold="${id}" data-testid="fold-${id}" ${isOpen ? 'open' : ''}>
-    <summary><span class="fold-title">${esc(title)}</span><span class="fold-line muted small">${line}</span></summary>
-    <div class="fold-body">${body}</div>
-  </details>`;
-}
-
-function bindSections(main) {
-  main.querySelectorAll('details[data-fold]').forEach((d) => {
-    d.addEventListener('toggle', () => openSections.set(d.dataset.fold, d.open));
-  });
-}
-
 /** Fixed costs: open while planning (to fill in), folded with "3/8 paid" once locked (only ticking left). */
 function fixedCostsCard(fixed, paidCount, locked) {
   const list = fixed.length
@@ -267,7 +247,7 @@ function fixedCostsCard(fixed, paidCount, locked) {
     : '<p class="empty">No fixed costs yet. Add rent, phone, electricity…</p>';
   if (locked) {
     const total = fixed.reduce((a, f) => a + f.amount, 0);
-    return section('fixed', 'Fixed costs', `${paidCount}/${fixed.length} paid · ${formatCents(total)}`, list);
+    return foldHtml('fixed', 'Fixed costs', `${paidCount}/${fixed.length} paid · ${formatCents(total)}`, list);
   }
   return `<section class="card">
         <div class="card-head">

@@ -49,7 +49,7 @@ def run(p):
         page.fill("#sync-key", app.KEY)
         page.get_by_role("button", name="Test and save").click()
         page.locator('.tabs [data-view="wallet"]').click()
-        expect(page.locator("#sync-chip")).to_contain_text("Synced", timeout=5000)
+        expect(page.locator("html")).to_have_attribute("data-sync", "ok", timeout=5000)
 
     connect(tonis, "Tõnis")
     connect(kris, "Kristiina")
@@ -181,6 +181,7 @@ def run(p):
     check("C (check in) is refused on a closed month", "is closed down" in toast(tonis) and not tonis.locator("#form-dialog").is_visible())
     tonis.keyboard.press("a")
     check("A (add money) is refused too", "is closed down" in toast(tonis) and not tonis.locator("#form-dialog").is_visible())
+    app.open_fold(tonis, "entries")
     tonis.locator("[data-edit]").first.click()
     check("tapping an entry doesn't open it for editing", not tonis.locator("#form-dialog").is_visible())
     records_before = tonis.evaluate("localStorage.getItem('hb.records')")

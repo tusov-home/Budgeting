@@ -105,3 +105,28 @@ export function tapNotice({ text, action, href = null, act = null, data = {}, te
 export function reasonNotice({ text, testid = '', kind = 'warn' }) {
   return `<div class="notice reason ${esc(kind)}" data-reason${testid ? ` data-testid="${esc(testid)}"` : ''}>${esc(text)}</div>`;
 }
+
+// ---------- foldable sections ----------
+
+/** Which folds are open, by id (kept while a page redraws after each change). */
+const openFolds = new Map();
+
+/**
+ * A card that folds: closed by default, its title and one short line (a total) always visible.
+ * Uses <details>, so it opens with a tap, Enter or Space and needs no script of its own.
+ * line: trusted HTML (formatted amounts); title is escaped.
+ */
+export function foldHtml(id, title, line, body, { open = false } = {}) {
+  const isOpen = openFolds.has(id) ? openFolds.get(id) : open;
+  return `<details class="card fold" data-fold="${esc(id)}" data-testid="fold-${esc(id)}" ${isOpen ? 'open' : ''}>
+    <summary><span class="fold-title">${esc(title)}</span><span class="fold-line muted small">${line}</span></summary>
+    <div class="fold-body">${body}</div>
+  </details>`;
+}
+
+/** Remember when a fold is opened or closed (call after drawing a page with folds). */
+export function bindFolds(root) {
+  root.querySelectorAll('details[data-fold]').forEach((d) => {
+    d.addEventListener('toggle', () => openFolds.set(d.dataset.fold, d.open));
+  });
+}

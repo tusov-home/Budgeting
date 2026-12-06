@@ -5,8 +5,8 @@
 // sorted. When both agree, the month is closed: the final result is kept and the
 // wallet of that month can't change any more, unless both agree to reopen it.
 //
-// Used by the Wallet screen (the close-down card and the closed result) and by
-// the Wallet and Month screens of the new month (the reminder).
+// Used by Home (the close-down card and the closed result) and by
+// the Home and Month screens of the new month (the reminder).
 
 import * as state from '../state.js';
 import { toSort } from '../purchases.js';
@@ -22,7 +22,7 @@ const lastDayOf = (key) => `${key}-${String(daysInMonth(key)).padStart(2, '0')}`
 
 /** The message shown when something would change a closed month. */
 export function closedMessage(key) {
-  return `${monthLabel(key)} is closed down. Both of you can reopen it on its Wallet screen.`;
+  return `${monthLabel(key)} is closed down. Both of you can reopen it on its Home screen.`;
 }
 
 /** "12,30 € under plan" / "4,10 € over plan" */
@@ -33,7 +33,7 @@ function planText(budget, spent) {
 
 // ---------- reminder in the new month ----------
 
-/** Reminder on the current month's Wallet and Month screens while last month isn't closed. */
+/** Reminder on the current month's Home and Month screens while last month isn't closed. */
 export function reminderHtml(ctx) {
   if (ctx.month !== ctx.todayKey.slice(0, 7)) return '';
   const key = state.monthToClose(ctx.todayKey);
@@ -102,7 +102,7 @@ export function closeCardHtml(key) {
 
 // ---------- closed: the final result ----------
 
-export function closedCardHtml(key, versionTag) {
+export function closedCardHtml(key) {
   const me = state.getDevice().me;
   const other = me === 't' ? 'k' : 't';
   const names = state.getSettings().names;
@@ -116,7 +116,7 @@ export function closedCardHtml(key, versionTag) {
   const theyAsked = status[other] === 'reopen';
   const next = monthLabel(state.addMonths(key, 1)).split(' ')[0];
   return `<section class="card hero closed-card" data-testid="closed-card" aria-label="Final result">
-    <div class="hero-top"><span class="label">✓ ${esc(monthName(key))} closed</span>${versionTag}</div>
+    <div class="hero-top"><span class="label">✓ ${esc(monthName(key))} closed</span></div>
     <div class="big num ${left < 0 ? 'negative' : ''}" data-testid="final-left">${formatCents(left)}</div>
     <div class="muted">${left >= 0 ? 'left of the budget' : 'over the budget'}: spent <span class="num" data-testid="final-spent">${formatCents(r.spent)}</span>
       of the agreed <span class="num">${formatCents(r.budget)}</span></div>
