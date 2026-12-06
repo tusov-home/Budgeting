@@ -6,7 +6,8 @@ import * as purchases from '../purchases.js';
 import { formatCents } from '../lib/money.js';
 import { dateKeyOf, shortDateLabel, monthLabel, daysInMonth } from '../lib/months.js';
 import { esc, toast, REVOLUT_APP, isAndroid } from './dom.js';
-import { openForm } from './form.js';
+import { openForm, isFormOpen } from './form.js';
+import { revolutButtonHtml, copyAndAsk } from './revolut.js';
 import { taxFields, readTax } from './taxfields.js';
 import { taxKind, taxSummary } from '../lib/tax.js';
 
@@ -71,7 +72,10 @@ export function render(main, ctx) {
         <div class="muted">${mine.length ? `${mine.length} common purchase${mine.length > 1 ? 's' : ''} paid with your own money` : 'Nothing to withdraw right now'}</div>
         ${mine.length ? `
           <ul class="list" style="margin-top:10px">${mine.map((e) => expenseRow(e)).join('')}</ul>
-          <button class="btn primary" style="margin-top:12px;width:100%" data-act="settle">✓ I've withdrawn ${formatCents(myTotal)}</button>` : ''}
+          <div class="btn-row grow" style="margin-top:12px">
+            ${revolutButtonHtml(myTotal, 'data-act="withdraw-revolut" data-testid="withdraw-revolut"')}
+            <button class="btn" data-act="settle">✓ I've withdrawn it</button>
+          </div>` : ''}
         ${theirs.length ? `<p class="muted small" style="margin:12px 0 0" data-testid="other-pending">${esc(s.names[other])}: ${theirs.length} purchase${theirs.length > 1 ? 's' : ''}, ${formatCents(sum(theirs))} not withdrawn yet.</p>` : ''}
       </section>`;
 
@@ -112,8 +116,10 @@ ${withdrawCard}
   main.querySelector('[data-act="accept"]')?.addEventListener('click', () => {
     const n = purchases.acceptSuggestions(month);
     toast(`${n} sorted from earlier choices`);
+    afterSorting();
   });
   main.querySelector('[data-act="settle"]')?.addEventListener('click', () => settle(me));
+  main.querySelector('[data-act="withdraw-revolut"]')?.addEventListener('click', () => askWithdrawn(me));
   main.querySelector('[data-act="settle-before"]')?.addEventListener('click', () => settleBefore(queue));
   main.querySelector('[data-act="manual"]').addEventListener('click', addManual);
   main.querySelectorAll('[data-goto-month]').forEach((btn) => {
@@ -127,6 +133,7 @@ ${withdrawCard}
         return;
       }
       toast(`${tx ? tx.description : 'Purchase'}: ${btn.dataset.choice}`);
+      afterSorting();
     });
   });
   main.querySelectorAll('[data-back]').forEach((btn) => {
@@ -308,6 +315,70 @@ function monthGap(a, b) {
   const [ya, ma] = a.split('-').map(Number);
   const [yb, mb] = b.split('-').map(Number);
   return (ya - yb) * 12 + (ma - mb);
+}
+
+/**
+ * Right after the last purchase is sorted (on any month): a quick review of what you'll withdraw,
+ * with one button that copies the total and opens Revolut. The user asked for this popup;
+ * it opens only at that moment, never on its own otherwise.
+ */
+function afterSorting() {
+  if (purchases.toSort().length > 0) return;
+  const me = state.getDevice().me;
+  if (state.pendingExpenses(me).length === 0) {
+    toast('All sorted. Nothing to withdraw this time.');
+    return;
+  }
+  // Let the sort toast and the redraw finish first. Not when the user opened a form or left Purchases meanwhile:
+  // then the next-step bar still shows the withdrawal.
+  setTimeout(() => { if (!isFormOpen() && location.hash === '#buys') openReview(me); }, 150);
+}
+
+export async function openReview(me = state.getDevice().me) {
+  const mine = state.pendingExpenses(me);
+  const total = sum(mine);
+  if (!total) return;
+  const rows = mine.map((e) => {
+    const canPutBack = Boolean(purchases.inboxEntryFor(e)) && !state.isClosed(e.month);
+    return `<li class="row review-row">
+      <span class="grow"><span class="title">${esc(e.description || 'Purchase')}</span>
+        <span class="sub">${esc(shortDateLabel(e.date))}</span></span>
+      <span class="amount">${formatCents(e.amount)}</span>
+      ${canPutBack ? `<button type="button" class="btn small-btn" data-finish="back:${esc(e.id)}" aria-label="${esc(e.description)}: put back to sorting">Put back</button>` : ''}
+    </li>`;
+  }).join('');
+  const result = await openForm({
+    title: 'All sorted. Quick review',
+    fields: [],
+    introHtml: `<p class="muted" style="margin-top:0">Common purchases you paid with your own money. Wrong one? <b>Put back</b> sorts it again.</p>
+      <ul class="list" data-testid="review-list">${rows}</ul>
+      <div class="review-total"><span>To withdraw from the pocket</span><b class="num" data-testid="review-total">${formatCents(total)}</b></div>`,
+    cancelLabel: 'Later',
+    primaryHtml: revolutButtonHtml(total, 'data-finish="revolut" data-testid="review-revolut"'),
+  });
+  if (!result) return;
+  if (result.__action === 'revolut') {
+    askWithdrawn(me, total);
+    return;
+  }
+  if (result.__action?.startsWith('back:')) {
+    const e = state.allRecords()[result.__action.slice(5)];
+    purchases.choose(e.id.slice(3), 'new', { remember: false });
+    toast(`${e.description}: back in "To sort"`, { label: 'Undo', run: state.undo });
+  }
+}
+
+/** Copy the total, open Revolut, and on the way back ask to record the withdrawal. Also used by the next-step bar. */
+export function askWithdrawn(me = state.getDevice().me, total = sum(state.pendingExpenses(me))) {
+  copyAndAsk(total, {
+    question: `Withdrawn ${formatCents(total)} from the pocket?`,
+    yes: 'Yes, record it',
+    isDone: () => state.pendingExpenses(me).length === 0,
+    markDone: () => {
+      state.settleExpenses(me);
+      toast(`Withdrawal of ${formatCents(total)} recorded`, { label: 'Undo', run: state.undo });
+    },
+  });
 }
 
 async function settle(me) {

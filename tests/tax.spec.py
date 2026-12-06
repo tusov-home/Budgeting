@@ -59,6 +59,9 @@ def run(p):
     t.locator(".sort-row", has_text="Glanz").locator('[data-choice="common"]').click()
     t.locator(".sort-row", has_text="Klempner").locator('[data-choice="common"]').click()
     t.locator(".sort-row", has_text="Lidl").locator('[data-choice="personal"]').click()
+    dlg = t.locator("#form-dialog")
+    expect(dlg).to_contain_text("All sorted", timeout=2000)  # the review after the last sort
+    dlg.get_by_role("button", name="Later").click()
 
     t.locator("[data-expense]", has_text="Glanz").click()
     dlg = t.locator("#form-dialog")
@@ -163,7 +166,8 @@ def run(p):
     t.keyboard.press("Escape")
     expect(t.locator(".sort-row", has_text="Glanz")).to_be_visible(timeout=3000)
     t.locator(".sort-row", has_text="Glanz").locator('[data-choice="common"]').click()
-    t.wait_for_timeout(100)
+    expect(dlg).to_contain_text("All sorted", timeout=2000)  # the review after the last sort
+    dlg.get_by_role("button", name="Later").click()
     nov = t.locator("[data-expense]", has_text="Glanz").filter(has_text="Mon 2")
     check(f"next month the same shop is marked automatically ({text(nov)[:60]})", "Tax: Household services" in text(nov))
     t.get_by_test_id("tax-open").click()

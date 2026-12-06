@@ -5,6 +5,7 @@ import { isFormOpen } from './form.js';
 
 export const SHORTCUTS = [
   { keys: ['1', '…', '6'], label: 'Screens in tab order: Month, Wallet, Purchases, Big costs, (My money,) Settings', action: null },
+  { keys: ['G'], label: 'Do the next step (the bar above the tabs)', action: 'next' },
   { keys: ['I'], label: 'Import statement (Revolut; Swedbank on My money)', action: 'import' },
   { keys: ['←', '→'], label: 'Previous / next month', action: null },
   { keys: ['T'], label: 'Jump to this month', action: 'today' },
@@ -26,7 +27,7 @@ const PLAIN = {
   // Digits follow the visible tabs (Rentals only shows on Tõnis's devices).
   '1': 'tab:1', '2': 'tab:2', '3': 'tab:3', '4': 'tab:4', '5': 'tab:5', '6': 'tab:6', '/': 'search', i: 'import',
   ArrowLeft: 'prevMonth', ArrowRight: 'nextMonth',
-  t: 'today', c: 'checkin', a: 'topup', n: 'new', f: 'fixed', '?': 'help',
+  t: 'today', g: 'next', c: 'checkin', a: 'topup', n: 'new', f: 'fixed', '?': 'help',
 };
 
 function isTyping(target) {

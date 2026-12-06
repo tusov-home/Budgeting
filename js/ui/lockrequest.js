@@ -42,17 +42,18 @@ export function lockNoticeHtml(month, { onMonth = false } = {}) {
 
 /** Any [data-act="goto-lock"] on the page opens Month and brings the lock card into view. */
 export function bindLockLinks(main) {
-  main.querySelectorAll('[data-act="goto-lock"]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      if (location.hash === '#month') {
-        showLockCard();
-        return;
-      }
-      // main.js scrolls a new page to the top on hashchange; this listener runs after it.
-      window.addEventListener('hashchange', () => requestAnimationFrame(showLockCard), { once: true });
-      location.hash = 'month';
-    });
-  });
+  main.querySelectorAll('[data-act="goto-lock"]').forEach((btn) => btn.addEventListener('click', goToLockCard));
+}
+
+/** Open Month (if needed), scroll to the lock card and highlight it. Also used by the next-step bar. */
+export function goToLockCard() {
+  if (location.hash === '#month') {
+    showLockCard();
+    return;
+  }
+  // main.js scrolls a new page to the top on hashchange; this listener runs after it.
+  window.addEventListener('hashchange', () => requestAnimationFrame(showLockCard), { once: true });
+  location.hash = 'month';
 }
 
 function showLockCard() {

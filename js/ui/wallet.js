@@ -269,10 +269,11 @@ function refuseClosed(month) {
   return true;
 }
 
-export async function checkIn(ctx, existing = null) {
+// sorted: the caller knows everything is sorted (the next-step bar offers the check-in only then), so don't ask.
+export async function checkIn(ctx, existing = null, { sorted = false } = {}) {
   const month = existing ? existing.month : ctx.month;
   if (refuseClosed(month)) return;
-  if (!existing && !(await askSorted())) return;
+  if (!existing && !sorted && !(await askSorted())) return;
   const start = state.planFor(month).startBalance;
   const values = await openForm({
     title: existing ? 'Edit check-in' : 'Check in balance',

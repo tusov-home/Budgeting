@@ -116,6 +116,13 @@ def feedback(page):
     return page.evaluate("document.querySelector('main').dataset.swipeFeedback || ''")
 
 
+def review_later(page):
+    """After the last purchase is sorted, the review pop-up opens: close it with Later."""
+    dlg = page.locator("#form-dialog")
+    expect(dlg).to_contain_text("All sorted", timeout=2000)
+    dlg.get_by_role("button", name="Later").click()
+
+
 def fill_form(page, values):
     dlg = page.locator("#form-dialog")
     for name, val in values.items():
@@ -292,7 +299,7 @@ def run(p):
 
     # Wallet
     page.locator('.tabs [data-view="wallet"]').click()
-    page.get_by_role("button", name=re.compile("Check in")).click()
+    page.locator("main").get_by_role("button", name=re.compile("Check in")).click()
     dlg = page.locator("#form-dialog")
     sort_btn = dlg.get_by_role("button", name="Sort transactions")
     check("check-in: 'Sort transactions' is the green main button", "primary" in sort_btn.get_attribute("class")
@@ -308,7 +315,7 @@ def run(p):
     page.locator('.tabs [data-view="wallet"]').click()
     expect(page.get_by_test_id("balance-line")).to_contain_text("Check in with the Revolut balance", timeout=2000)
     check("…and no check-in was made", True)
-    page.get_by_role("button", name=re.compile("Check in")).click()
+    page.locator("main").get_by_role("button", name=re.compile("Check in")).click()
     page.get_by_role("button", name="Yes, enter balance").click()
     page.locator('#form-dialog [name="balance"]').fill("59,61")
     page.locator("#form-dialog").get_by_role("button", name="Save").click()
@@ -316,7 +323,7 @@ def run(p):
     check("pace shows 93,6 % like the sheet", "93,6" in pace and "under plan" in pace)
     check("remaining 59,61 €", "59,61" in page.get_by_test_id("remaining").inner_text())
     # A second check-in replaces the balance; it must not stack on the first
-    page.get_by_role("button", name=re.compile("Check in")).click()
+    page.locator("main").get_by_role("button", name=re.compile("Check in")).click()
     page.get_by_role("button", name="Yes, enter balance").click()
     page.locator('#form-dialog [name="balance"]').fill("50")
     page.locator('#form-dialog [name="balance"]').press("Enter")
@@ -336,7 +343,7 @@ def run(p):
 
     # Keyboard open = only ~420 px visible: the form sits at the top and fits (scrolls inside)
     page.set_viewport_size({"width": 412, "height": 420})
-    page.get_by_role("button", name=re.compile("Check in")).click()
+    page.locator("main").get_by_role("button", name=re.compile("Check in")).click()
     page.get_by_role("button", name="Yes, enter balance").click()
     box = page.locator("#form-dialog").bounding_box()
     field = page.locator('#form-dialog [name="balance"]').bounding_box()
@@ -358,7 +365,7 @@ def run(p):
     dlg.locator('[name="amount"]').fill("100")
     dlg.get_by_text("Kristiina", exact=True).click()
     dlg.get_by_role("button", name="Save").click()
-    page.get_by_role("button", name=re.compile("Check in")).click()
+    page.locator("main").get_by_role("button", name=re.compile("Check in")).click()
     page.get_by_role("button", name="Yes, enter balance").click()
     page.locator('#form-dialog [name="balance"]').fill("120")
     page.locator('#form-dialog [name="balance"]').press("Enter")
@@ -452,7 +459,7 @@ def run(p):
     check("too-short swipe glides back without switching", page.url.endswith("#month") and feedback(page) == "cancel")
     check("page is back in place after the feedback", page.evaluate("getComputedStyle(document.querySelector('main')).transform") in ("none", "matrix(1, 0, 0, 1, 0, 0)"))
     page.goto(BASE + "#wallet")
-    page.get_by_role("button", name=re.compile("Check in")).click()
+    page.locator("main").get_by_role("button", name=re.compile("Check in")).click()
     page.get_by_role("button", name="Yes, enter balance").click()
     swipe(page, -150)
     check("no swipe while a form is open", page.url.endswith("#wallet"))
@@ -485,7 +492,7 @@ def run(p):
     check("carry-over taken from October's last check-in", "120,00" in page.get_by_test_id("carry-hint").inner_text())
     check("November wallet starts with 930 + 120 = 1.050 €", "1.050,00" in page.get_by_test_id("wallet-start").inner_text())
     page.locator('.tabs [data-view="wallet"]').click()
-    page.get_by_role("button", name=re.compile("Check in")).click()
+    page.locator("main").get_by_role("button", name=re.compile("Check in")).click()
     page.get_by_role("button", name="Yes, enter balance").click()
     page.locator('#form-dialog [name="balance"]').fill("1000")
     page.locator('#form-dialog [name="balance"]').press("Enter")
@@ -654,7 +661,7 @@ def run(p):
     # Offline edits wait and go out later
     ctx_k.set_offline(True)
     kris.evaluate("window.dispatchEvent(new Event('offline'))")
-    kris.get_by_role("button", name=re.compile("Check in")).click()
+    kris.locator("main").get_by_role("button", name=re.compile("Check in")).click()
     kris.get_by_role("button", name="Yes, enter balance").click()
     kris.locator('#form-dialog [name="balance"]').fill("700")
     kris.locator("#form-dialog").get_by_role("button", name="Save").click()
@@ -691,6 +698,31 @@ def run(p):
     tonis.get_by_role("button", name="Lidl 4521 Berlin: common").click()
     tonis.get_by_role("button", name="Bäckerei Schmidt, Mitte: personal").click()
     tonis.get_by_role("button", name="Bio Hofladen Erde: common").click()
+    # The last one sorted: a quick review pops up with the list, the total and one Revolut button
+    dlg = tonis.locator("#form-dialog")
+    expect(dlg).to_contain_text("All sorted", timeout=2000)
+    check("review lists the 2 common purchases", tonis.get_by_test_id("review-list").locator("li").count() == 2
+          and "Lidl" in dlg.inner_text() and "Bio Hofladen" in dlg.inner_text())
+    check("review total 33,80 €", "33,80" in tonis.get_by_test_id("review-total").inner_text())
+    rev = tonis.get_by_test_id("review-revolut")
+    check("one button copies the amount and opens Revolut (a link to the app on Android)",
+          (rev.get_attribute("href") or "") == "https://www.revolut.com/app/" and "Copy 33,80" in rev.inner_text() and "open Revolut" in rev.inner_text())
+    tonis.screenshot(path=str(SHOTS / "review-popup.png"))
+    dlg.get_by_role("button", name="Bio Hofladen Erde: put back to sorting").click()
+    check("Put back sends it back to sorting", tonis.get_by_test_id("sort-count").inner_text() == "1" and not dlg.is_visible())
+    tonis.get_by_role("button", name="Bio Hofladen Erde: common").click()
+    expect(dlg).to_contain_text("All sorted", timeout=2000)
+    check("sorting the last one again opens the review again", "33,80" in tonis.get_by_test_id("review-total").inner_text())
+    # Tap the Revolut button: the amount is copied (Revolut would open; the test stays on the page)
+    tonis.evaluate("navigator.clipboard.writeText = (t) => { sessionStorage.setItem('copied', t); return Promise.resolve(); }")
+    tonis.route("https://www.revolut.com/**", lambda r: r.fulfill(body="Revolut"))
+    with tonis.expect_navigation():
+        rev.click()
+    tonis.go_back()
+    check("the amount was copied as Revolut accepts it (33.80)", tonis.evaluate("sessionStorage.getItem('copied')") == "33.80")
+    tonis.wait_for_timeout(400)
+    tonis.goto(BASE + "#buys")
+    tonis.wait_for_timeout(300)
     # 23,45 + 10,35 (incl. fee) = 33,80
     check("withdraw total = common purchases (33,80 €)", "33,80" in tonis.get_by_test_id("withdraw-total").inner_text())
     check("nothing left to sort, badge hidden", tonis.get_by_test_id("sort-count").inner_text() == "0" and tonis.locator("#buys-badge").is_hidden())
@@ -706,6 +738,7 @@ def run(p):
     tonis.get_by_role("button", name=re.compile("Accept 1 suggestion")).click()
     check("accepting suggestions sorts the Lidl purchase", tonis.get_by_test_id("sort-count").inner_text() == "1")
     tonis.get_by_role("button", name="Kino International: personal").click()
+    review_later(tonis)
     check("withdraw total now 49,40 €", "49,40" in tonis.get_by_test_id("withdraw-total").inner_text())
 
     # The app's "Custom statement" format: long introduction, EUR and SEK sections
@@ -722,6 +755,7 @@ def run(p):
     check("garbled umlauts are repaired in shop names", tonis.locator(".sort-row", has_text="Bäckerei Musterbrot").count() == 1)
     for name in ["REWE.de", "Zenvital", "Bäckerei Musterbrot"]:
         tonis.get_by_role("button", name=f"{name}: personal").click()
+    review_later(tonis)
 
     # A statement across the month change: only the chosen month is imported
     check("month stays visible on Purchases", tonis.locator(".month-nav").is_visible())
@@ -763,13 +797,13 @@ def run(p):
 
     # Withdraw
     tonis.goto(BASE + "#buys")
-    tonis.get_by_role("button", name=re.compile("I've withdrawn 49,40")).click()
+    tonis.get_by_role("button", name=re.compile("I've withdrawn it")).click()
     tonis.locator("#form-dialog").get_by_role("button", name=re.compile("Yes, 49,40")).click()
     check("after withdrawing, nothing is left to withdraw", "0,00" in tonis.get_by_test_id("withdraw-total").inner_text())
     check("withdrawal listed under recent withdrawals", "49,40" in tonis.locator("main").inner_text() and "Tõnis withdrew" in tonis.locator("main").inner_text())
     tonis.locator('.tabs [data-view="wallet"]').click()
     check("wallet spent unchanged right after withdrawing (149,40)", "149,40" in tonis.get_by_test_id("spent").inner_text())
-    tonis.get_by_role("button", name=re.compile("Check in")).click()
+    tonis.locator("main").get_by_role("button", name=re.compile("Check in")).click()
     tonis.get_by_role("button", name="Yes, enter balance").click()
     tonis.locator('#form-dialog [name="balance"]').fill("650,60")
     tonis.locator('#form-dialog [name="balance"]').press("Enter")
@@ -822,6 +856,7 @@ def run(p):
 
     # Wrong choice? Put personal / settled purchases back into "To sort"
     solo.get_by_role("button", name="Bio Hofladen Erde: personal").click()
+    review_later(solo)
     solo.get_by_test_id("sorted-away").locator("summary").click()
     check("personal and settled purchases are listed", "Bäckerei Schmidt" in solo.get_by_test_id("sorted-away").inner_text() and "personal" in solo.get_by_test_id("sorted-away").inner_text())
     solo.get_by_role("button", name="Bio Hofladen Erde: back to sorting").click()

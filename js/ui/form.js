@@ -39,7 +39,10 @@ export async function ask({ title, text, yes, no = 'Cancel', danger = false }) {
 // introHtml goes above the fields, extraHtml below them.
 // validate(values): optional check before closing; return a message to keep the form open and show it.
 // cancelLabel / submitClass: for questions, buttons that say what happens ("Keep data" / "Forget this phone").
-export function openForm({ title, fields, submitLabel = 'Save', cancelLabel = 'Cancel', submitClass = null, deleteLabel = null, extraHtml = '', introHtml = '', submitPrimary = true, validate = null }) {
+// primaryHtml: own main button(s) instead of the submit button, e.g. a link that opens Revolut.
+// Any element with data-finish="name" (in primaryHtml or extraHtml) closes the form with { __action: 'name' };
+// a link keeps doing what links do (opening the app), the form just closes too.
+export function openForm({ title, fields, submitLabel = 'Save', cancelLabel = 'Cancel', submitClass = null, primaryHtml = null, deleteLabel = null, extraHtml = '', introHtml = '', submitPrimary = true, validate = null }) {
   const dlg = dialog();
   dlg.innerHTML = `
     <form method="dialog" novalidate>
@@ -51,7 +54,7 @@ export function openForm({ title, fields, submitLabel = 'Save', cancelLabel = 'C
       <div class="dialog-actions">
         ${deleteLabel ? `<button type="button" class="btn danger" data-act="delete">${esc(deleteLabel)}</button><span class="spacer"></span>` : ''}
         <button type="button" class="btn" data-act="cancel">${esc(cancelLabel)} <kbd>Esc</kbd></button>
-        <button type="submit" class="btn ${submitClass || (submitPrimary ? 'primary' : '')}">${esc(submitLabel)}</button>
+        ${primaryHtml ?? `<button type="submit" class="btn ${submitClass || (submitPrimary ? 'primary' : '')}">${esc(submitLabel)}</button>`}
       </div>
     </form>`;
 
@@ -87,6 +90,9 @@ export function openForm({ title, fields, submitLabel = 'Save', cancelLabel = 'C
       finish(values);
     });
     dlg.querySelector('[data-act="cancel"]').addEventListener('click', () => finish(null));
+    dlg.querySelectorAll('[data-finish]').forEach((el) => {
+      el.addEventListener('click', () => finish({ __action: el.dataset.finish }));
+    });
     const del = dlg.querySelector('[data-act="delete"]');
     if (del) del.addEventListener('click', () => finish({ __delete: true }));
     // The "close" event arrives a moment after closing. When one form opens right after
