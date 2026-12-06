@@ -32,16 +32,9 @@ export function render(main, ctx) {
   // The lock message comes first: the other person's request, or that the budget still needs approving.
   const request = lockNoticeHtml(month, { onMonth: true });
 
-  main.innerHTML = `
-    <div class="stack">${request}${reminder}
-      <section class="card">
-        <div class="card-head">
-          <h2>Fixed costs <span class="muted small">${paidCount}/${fixed.length} paid</span></h2>
-          ${locked ? '' : '<button class="btn small-btn" data-act="add-fixed" title="Add fixed cost (F)">+ Add <kbd>F</kbd></button>'}
-        </div>
-        ${fixed.length ? `<ul class="list">${fixed.map((f) => fixedRow(f, locked)).join('')}</ul>` : '<p class="empty">No fixed costs yet. Add rent, phone, electricity…</p>'}
-      </section>
-
+  const transfers = state.getTransfersDone(month);
+  const fixedCard = fixedCostsCard(fixed, paidCount, locked);
+  const moneyCard = `
       <section class="card">
         <h2>This month's money</h2>
         <div class="stack">
@@ -50,9 +43,8 @@ export function render(main, ctx) {
           ${moneyField('wallet-budget', 'Wallet budget for everyday spending', m.walletBudget, locked)}
           ${carryField(carry, locked)}
         </div>
-      </section>
-
-      ${shares.length ? `
+      </section>`;
+  const bigCard = shares.length ? `
       <section class="card">
         <div class="card-head"><h2>Big costs this month</h2>${locked ? '<span class="muted small">frozen with the lock</span>' : '<a class="small" href="#big">Manage</a>'}</div>
         <ul class="list">${shares.map((sh) => `
@@ -60,14 +52,8 @@ export function render(main, ctx) {
             <span class="grow"><span class="title">${esc(sh.name)}</span><span class="sub">${esc(sh.note)}</span></span>
             <span class="amount">${formatCents(sh.amount)}</span></li>`).join('')}
         </ul>
-      </section>` : ''}
-
-      ${lockCard(month, m, s)}
-
-      ${resultCard(s, plan, state.getTransfersDone(month))}
-
-      <section class="card">
-        <h2>Summary</h2>
+      </section>` : '';
+  const addsUp = section('adds-up', 'How it adds up', `${formatCents(plan.leftover)} leftover`, `
         <table class="sumtable">
           <tr><td>Salaries together</td><td>${formatCents(plan.incomeTotal)}</td></tr>
           <tr><td>− Fixed costs</td><td>${formatCents(plan.fixedTotal)}</td></tr>
@@ -83,9 +69,28 @@ export function render(main, ctx) {
           <tr><td>− Private money</td><td>${formatCents(plan.privateMoney.t)} / ${formatCents(plan.privateMoney.k)}</td></tr>
           <tr class="total"><td>Into the wallet</td><td>${formatCents(plan.deposit.t)} / ${formatCents(plan.deposit.k)}</td></tr>
         </table>
-        <p class="muted small" style="margin:10px 0 0" data-testid="wallet-start">The wallet starts the month with ${formatCents(startBalance)}${startBalance !== plan.walletBudget ? ' (deposits + carry-over − costs paid from the wallet)' : ''}. Check-ins compare the balance with this.</p>
-      </section>
+        <p class="muted small" style="margin:10px 0 0" data-testid="wallet-start">The wallet starts the month with ${formatCents(startBalance)}${startBalance !== plan.walletBudget ? ' (deposits + carry-over − costs paid from the wallet)' : ''}. Check-ins compare the balance with this.</p>`);
+
+  // Plan (until locked): everything to fill in and agree on is open.
+  // Track (locked): the summary and the transfers; the plan folds into one line (the lock card)
+  // with the numbers one tap away, so the page holds only what changes during the month.
+  main.innerHTML = locked ? `
+    <div class="stack">${request}${reminder}
+      ${resultCard(s, plan, transfers, { month, locked, startBalance })}
+      ${fixedCard}
+      ${lockCard(month, m, s)}
+      ${section('plan', 'Planned numbers', 'salaries · budget', `<div class="stack">${moneyCard}${bigCard}</div>`)}
+      ${addsUp}
+    </div>` : `
+    <div class="stack">${request}${reminder}
+      ${resultCard(s, plan, transfers, { month, locked, startBalance })}
+      ${fixedCard}
+      ${moneyCard}
+      ${bigCard}
+      ${lockCard(month, m, s)}
+      ${addsUp}
     </div>`;
+  bindSections(main);
 
   main.querySelectorAll('[data-vote]').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -234,29 +239,88 @@ function carryField(carry, locked = false) {
     It adds to the balance, not to the budget.</p>`;
 }
 
-function resultCard(s, plan, done) {
+/** Which foldable sections are open (kept while the page redraws after each change). */
+const openSections = new Map();
+
+/**
+ * A section that folds: closed by default, its title and one short line (a total) always visible.
+ * Uses <details>, so it opens with a tap, Enter or Space and needs no script of its own.
+ */
+function section(id, title, line, body, { open = false } = {}) {
+  const isOpen = openSections.has(id) ? openSections.get(id) : open;
+  return `<details class="card fold" data-fold="${id}" data-testid="fold-${id}" ${isOpen ? 'open' : ''}>
+    <summary><span class="fold-title">${esc(title)}</span><span class="fold-line muted small">${line}</span></summary>
+    <div class="fold-body">${body}</div>
+  </details>`;
+}
+
+function bindSections(main) {
+  main.querySelectorAll('details[data-fold]').forEach((d) => {
+    d.addEventListener('toggle', () => openSections.set(d.dataset.fold, d.open));
+  });
+}
+
+/** Fixed costs: open while planning (to fill in), folded with "3/8 paid" once locked (only ticking left). */
+function fixedCostsCard(fixed, paidCount, locked) {
+  const list = fixed.length
+    ? `<ul class="list">${fixed.map((f) => fixedRow(f, locked)).join('')}</ul>`
+    : '<p class="empty">No fixed costs yet. Add rent, phone, electricity…</p>';
+  if (locked) {
+    const total = fixed.reduce((a, f) => a + f.amount, 0);
+    return section('fixed', 'Fixed costs', `${paidCount}/${fixed.length} paid · ${formatCents(total)}`, list);
+  }
+  return `<section class="card">
+        <div class="card-head">
+          <h2>Fixed costs <span class="muted small">${paidCount}/${fixed.length} paid</span></h2>
+          <button class="btn small-btn" data-act="add-fixed" title="Add fixed cost (F)">+ Add <kbd>F</kbd></button>
+        </div>
+        ${list}
+      </section>`;
+}
+
+/** Where the month is in its routine: Plan → Track → Close down (a quiet step strip). */
+function stepStrip(month, locked) {
+  const closed = state.isClosed(month);
+  const at = closed ? 3 : locked ? 2 : 1;
+  const steps = ['Plan', 'Track', 'Close down'];
+  return `<ol class="steps" aria-label="Month routine" data-testid="month-steps">${steps.map((name, i) => {
+    const n = i + 1;
+    const cls = n < at ? 'done' : n === at ? 'current' : '';
+    return `<li class="${cls}" ${n === at ? 'aria-current="step"' : ''}>${n < at ? '✓ ' : ''}${name}</li>`;
+  }).join('')}</ol>`;
+}
+
+/** The summary on top: where the month is, three numbers, and the two transfers. */
+function resultCard(s, plan, done, { month, locked, startBalance }) {
+  const tile = (label, value, testid = '', sub = '') => `<div class="tile">
+      <span class="tile-label">${label}</span>
+      <span class="tile-value num" ${testid ? `data-testid="${testid}"` : ''}>${value}</span>
+      ${sub ? `<span class="tile-sub muted">${sub}</span>` : ''}
+    </div>`;
+  const head = `<div class="card-head"><h2>At a glance</h2>${stepStrip(month, locked)}</div>`;
   if (!plan.hasIncomes) {
-    return `<section class="card" aria-label="Result">
-      <h2>Private money and deposits</h2>
+    return `<section class="card glance" aria-label="Result">
+      ${head}
       <p class="muted" style="margin:0">Enter both salaries below to see what stays with each of you and what goes into the wallet.</p>
     </section>`;
   }
   const warn = plan.leftover < 0
     ? `<p class="form-error" style="margin:10px 0 0">Costs and wallet are ${formatCents(-plan.leftover)} more than both salaries together.</p>` : '';
-  return `<section class="card" aria-label="Result">
-    <h2>Transfers to the wallet</h2>
+  return `<section class="card glance" aria-label="Result">
+    ${head}
+    <div class="tiles">
+      ${tile('Wallet budget', formatCents(plan.walletBudget))}
+      ${tile('Private money each', formatCents(plan.privateMoney.t), 'private')}
+      ${tile('Wallet starts with', formatCents(startBalance), 'start-balance')}
+    </div>
+    <h3 class="glance-sub">Transfers to the wallet</h3>
     <div class="deposits">
       ${depositBox('t', s, plan, done.t)}
       ${depositBox('k', s, plan, done.k)}
     </div>
     ${revolutButton(s, plan, done)}
-    <p class="muted small" style="margin:10px 0 0">Tap a box when the transfer is done in Revolut.
-      Deposit = salary − own-account costs − private half.</p>
+    <p class="muted small" style="margin:10px 0 0">Tap a box when the transfer is done in Revolut.</p>
     ${warn}
-    <div class="private-line">
-      <span>Private money each</span>
-      <span class="num" data-testid="private">${formatCents(plan.privateMoney.t)}</span>
-    </div>
   </section>`;
 }
 

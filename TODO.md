@@ -4,6 +4,7 @@
 - Please check on your phone: set the Split starting point with your real November numbers and see if the three pots look right.
 
 ## To check
+- Please check on your phone (1.1.0): the month chip and its list feel right; does anything on Month now feel too hidden (e.g. ticking fixed costs one tap deeper)?
 - Please check on both phones: after updating, the "New in 1.0.0" line shows once and OK hides it.
 - Please check together: both change the same fixed cost with one phone in flight mode, then sync; the phone whose change was replaced shows the message, "Use mine" brings it back on both.
 - Please check on your phone: Settings → Hide amounts shows ••• everywhere (also My money) and the salary fields show dots until you tap them.
@@ -16,6 +17,7 @@
 - Salary timing: a month's common share counts from the 1st, so Personal can dip below zero until that month's salary is on a statement.
 
 ## Ideas
+- Wallet: same treatment as Month (the Budget vs. actual tiles and the entries list could fold).
 - Both changed it: a small history in Settings of the last messages (now they disappear after OK).
 - Cleanup: `tests/mobile.spec.py` overlaps with the shared phone checks (see below).
 - Cleanup: `tests/mobile.spec.py` now overlaps with the shared phone checks (targets, text, widths, CSP, error banner, offline); keep only Budgeting's own parts (Forget dialog, drafts, bars while typing details).
@@ -24,6 +26,7 @@
 - Split: show Kristiina's half of the apartment money (Setup → your share).
 
 ## Done
+- 1.1.0: month chip + month list (M) instead of title with arrows; Month starts with At a glance; Plan/Track: planning folds away once locked.
 - 1.0.1: cleanup: "both changed it" in its own modules (js/conflicts.js, js/ui/conflictbanner.js); What's new tied to its version.
 - 1.0.0: one message per screen (notice = reason, bar = action), "both changed it" messages with Use mine, What's new line, Hide amounts (H), glossary in STYLE.md, MAJOR.MINOR.PATCH versions.
 - 2026-12-06 h: speed checks (start 0,3 s; pages and taps under 200 ms with two years of data); record cache per type in both stores.

@@ -69,6 +69,15 @@ errors = []
 checks = []
 
 
+
+def step_month(page, n):
+    """Go n months back/ahead through the month chip and its list (the header has no arrows)."""
+    import datetime
+    d = datetime.datetime.strptime(page.locator("#month-title").inner_text(), "%B %Y")
+    m = d.year * 12 + d.month - 1 + n
+    page.locator("#month-chip").click()
+    page.locator(f'#form-dialog .mp-month[data-finish="month:{m // 12}-{m % 12 + 1:02d}"]').click()
+
 def check(name, cond):
     checks.append((name, bool(cond)))
     print(("  ok   " if cond else "  FAIL ") + name)
@@ -198,8 +207,13 @@ def run(p):
     check("tapping again sets it back to 'To transfer'", page.get_by_test_id("status-t").inner_text() == "To transfer")
     page.get_by_test_id("deposit-t").click()
     box = page.locator(".card[aria-label=Result]")
-    check("private money is at the bottom of the panel",
-          box.locator(".private-line").bounding_box()["y"] > box.locator(".deposits").bounding_box()["y"])
+    check("the summary is the first card on Month, private money among its three numbers, above the transfers",
+          page.locator("main .stack > .card").first.get_attribute("aria-label") == "Result"
+          and box.locator(".tile").count() == 3
+          and box.get_by_test_id("private").bounding_box()["y"] < box.locator(".deposits").bounding_box()["y"])
+    check("while planning, the step strip shows Plan", box.locator('[aria-current="step"]').inner_text() == "Plan")
+    check("'How it adds up' starts folded", page.get_by_test_id("fold-adds-up").get_attribute("open") is None
+          and not page.get_by_test_id("wallet-start").is_visible())
     page.locator('[data-paid]').first.check()
     page.wait_for_timeout(50)
     check("ticking paid strikes the row through", page.locator(".row.is-paid").count() == 1)
@@ -207,7 +221,7 @@ def run(p):
 
     # Order and lock
     tops = page.evaluate("[...document.querySelectorAll('main .card')].map(c => (c.querySelector('h2')||{}).textContent || c.dataset.testid || '')")
-    check("Month screen starts with the fixed costs", tops[0].startswith("Fixed costs"))
+    check("Month screen starts with the summary, then the fixed costs", tops[0] == "At a glance" and tops[1].startswith("Fixed costs"))
     first = page.locator("main .stack > *").first
     check("Month (the landing page while unlocked) starts with the 'not locked yet' reason",
           first.get_attribute("data-testid") == "lock-notice" and "isn't locked yet" in first.inner_text() and "until you both approve it" in first.inner_text())
@@ -267,9 +281,16 @@ def run(p):
     check("locked: shows 'Budget locked' once both approved", "Budget locked" in page.get_by_test_id("lock-card").inner_text())
     check("locked: salary and budget fields are read-only", page.locator("#income-t").get_attribute("readonly") is not None and page.locator("#wallet-budget").get_attribute("readonly") is not None)
     check("locked: no + Add for fixed costs", page.get_by_role("button", name=re.compile(r"\+ Add")).count() == 0)
+    check("locked: the step strip shows Track", page.locator('[data-testid="month-steps"] [aria-current="step"]').inner_text() == "Track")
+    check("locked: fixed costs fold into one line with paid count and total",
+          page.get_by_test_id("fold-fixed").get_attribute("open") is None
+          and "/3 paid" in page.get_by_test_id("fold-fixed").locator("summary").inner_text())
+    check("locked: salaries fold away under 'Planned numbers'", not page.locator("#income-t").is_visible())
+    page.get_by_test_id("fold-fixed").locator("summary").click()
     page.locator("[data-paid]").nth(1).check()
     page.wait_for_timeout(50)
     check("locked: ticking a cost as paid still works", page.locator(".row.is-paid").count() == 2)
+    check("an opened fold stays open when the page redraws", page.get_by_test_id("fold-fixed").get_attribute("open") is not None)
     page.locator("[data-paid]").nth(1).uncheck()
     page.wait_for_timeout(50)
     page.keyboard.press("f")
@@ -429,10 +450,10 @@ def run(p):
     page.evaluate("window.scrollTo(0, 300)")
     swipe(page, -150, dy=-20)
     title = page.locator("#month-title").inner_text()
-    page.locator("#prev-month").click()
+    step_month(page, -1)
     check("month arrow works right after a swipe", page.locator("#month-title").inner_text() != title)
     check("the new screen starts at the top", page.evaluate("window.scrollY") == 0)
-    page.locator("#next-month").click()
+    step_month(page, 1)
     swipe(page, 150)
     swipe(page, -150)
     check("swipe left: Wallet → Purchases", page.url.endswith("#buys"))
@@ -475,7 +496,7 @@ def run(p):
     # Next month: copy from October
     page.set_viewport_size({"width": 412, "height": 915})
     page.goto(BASE + "#month")
-    page.locator("#next-month").click()
+    step_month(page, 1)
     page.get_by_role("button", name="Copy from October 2026").click()
     check("November copied 3 fixed costs, all unpaid", page.locator("[data-paid]").count() == 3 and page.locator(".row.is-paid").count() == 0)
     check("a copied month starts unlocked and unapproved", page.get_by_role("button", name=re.compile("I approve the November 2026 budget")).count() == 1)
@@ -497,7 +518,7 @@ def run(p):
     check("big cost share lowers private money and counts as Tõnis's payment", "1.127,01" in page.get_by_test_id("deposit-t").inner_text() and "1.697,01" in page.get_by_test_id("private").inner_text())
     # Carry-over: October's last check-in (120 €) carries into November automatically
     check("carry-over taken from October's last check-in", "120,00" in page.get_by_test_id("carry-hint").inner_text())
-    check("November wallet starts with 930 + 120 = 1.050 €", "1.050,00" in page.get_by_test_id("wallet-start").inner_text())
+    check("November wallet starts with 930 + 120 = 1.050 €", "1.050,00" in page.get_by_test_id("start-balance").inner_text())
     page.locator('.tabs [data-view="wallet"]').click()
     page.locator("main").get_by_role("button", name=re.compile("Check in")).click()
     page.get_by_role("button", name="Yes, enter balance").click()
@@ -511,11 +532,11 @@ def run(p):
     page.fill("#carry-over", "150")
     page.keyboard.press("Enter")
     page.wait_for_timeout(100)
-    check("typed carry-over overrides the automatic one", "1.080,00" in page.get_by_test_id("wallet-start").inner_text())
+    check("typed carry-over overrides the automatic one", "1.080,00" in page.get_by_test_id("start-balance").inner_text())
     page.fill("#carry-over", "")
     page.keyboard.press("Enter")
     page.wait_for_timeout(100)
-    check("emptying the field goes back to automatic", "1.050,00" in page.get_by_test_id("wallet-start").inner_text())
+    check("emptying the field goes back to automatic", "1.050,00" in page.get_by_test_id("start-balance").inner_text())
     ctx.close()
 
     # ===== 2. Laptop with keyboard =====
@@ -570,6 +591,20 @@ def run(p):
     check("← goes to previous month", page.locator("#month-title").inner_text() == "September 2026")
     page.keyboard.press("t")
     check("T returns to this month", page.locator("#month-title").inner_text() == "October 2026")
+    check("the header names the page (h1) and has no month arrows",
+          page.locator("h1#page-name").inner_text() == "Wallet" and page.locator("#prev-month, #next-month").count() == 0)
+    page.keyboard.press("m")
+    check("M opens the month list with this month marked", page.locator("#form-dialog[open] h2").inner_text() == "Choose month"
+          and page.locator('.mp-month[aria-current="true"]').get_attribute("data-finish") == "month:2026-10")
+    page.locator('#form-dialog .mp-month[data-finish="month:2026-08"]').click()
+    check("choosing a month in the list shows it", page.locator("#month-title").inner_text() == "August 2026")
+    page.locator("#month-chip").click()
+    page.keyboard.press("Escape")
+    check("Esc closes the month list without changing the month", page.locator("#form-dialog[open]").count() == 0
+          and page.locator("#month-title").inner_text() == "August 2026")
+    page.locator("#month-chip").click()
+    page.get_by_role("button", name="This month", exact=True).click()
+    check("'This month' in the list goes back to October", page.locator("#month-title").inner_text() == "October 2026")
     page.keyboard.press("Shift+?")
     check("? shows shortcut list", page.locator("#form-dialog[open] h2").inner_text() == "Keyboard shortcuts")
     page.screenshot(path=str(SHOTS / "laptop-1366-help.png"))
@@ -765,7 +800,7 @@ def run(p):
     review_later(tonis)
 
     # A statement across the month change: only the chosen month is imported
-    check("month stays visible on Purchases", tonis.locator(".month-nav").is_visible())
+    check("month stays visible on Purchases", tonis.locator("#month-chip").is_visible())
     tonis.set_input_files("#csv-file", str(FIX / "revolut-month-end.csv"))
     expect(tonis.locator("#toast")).to_contain_text("1 new purchase in October 2026", timeout=3000)
     check("other month's purchases are left out and named", "2 from September 2026 left out" in tonis.locator("#toast").inner_text())
@@ -883,14 +918,14 @@ def run(p):
     # Tiny vibration on taps (switchable per phone)
     solo.evaluate("() => { window.__buzz = []; navigator.vibrate = (ms) => { window.__buzz.push(ms); return true; }; }")
     solo.locator('.tabs [data-view="wallet"]').click()
-    solo.locator("#next-month").click()
+    step_month(solo, 1)
     buzz = solo.evaluate("window.__buzz")
-    check(f"tapping buttons gives a tiny vibration (8 ms each): {buzz}", buzz == [8, 8])
+    check(f"tapping buttons gives a tiny vibration (8 ms each; tab, month chip, month): {buzz}", buzz == [8, 8, 8])
     solo.locator('.tabs [data-view="settings"]').click()
     solo.locator("#vibrate").uncheck()
     solo.evaluate("window.__buzz = []")
     solo.locator('.tabs [data-view="wallet"]').click()
-    solo.locator("#prev-month").click()
+    step_month(solo, -1)
     check("vibration can be switched off in Settings", solo.evaluate("window.__buzz") == [])
     ctx_s.close()
 

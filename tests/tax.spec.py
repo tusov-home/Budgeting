@@ -161,7 +161,7 @@ def run(p):
 
     print("The shop is remembered")
     t.locator('a[href="#buys"]').first.click()
-    t.locator("#next-month").click()
+    app.step_month(t, 1)
     t.set_input_files("#csv-file", str(FIX / "revolut-tax-2.csv"))
     t.keyboard.press("Escape")
     expect(t.locator(".sort-row", has_text="Glanz")).to_be_visible(timeout=3000)

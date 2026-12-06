@@ -73,9 +73,13 @@ The pots below show which part of that account's balance is whose:
 
 In the order of the monthly routine. The app opens on Month until the month is locked, then on Wallet.
 
+The header names the page on the left and shows the month as a small chip on the right: tap it (or `M`) for a list
+of months by year, each marked closed down ✓, locked 🔒 or set up •, with **This month**. There are no arrows in the
+header on purpose: a sideways swipe changes the page, not the month.
+
 | Screen | What it does |
 | --- | --- |
-| Month | Fixed costs (tick when paid), salaries, wallet budget, carry-over, big costs, **lock the budget** (both approve), transfers to the wallet (tap when done; on the phone **Open Revolut** copies your amount and asks afterwards whether it's done), private money, summary; "copy last month" |
+| Month | **At a glance** on top: where the month is (Plan → Track → Close down), three numbers (wallet budget, private money each, what the wallet starts with) and the transfers to the wallet (tap when done; on the phone **Open Revolut** copies your amount and asks afterwards whether it's done). **Plan** (until locked): fixed costs, salaries, wallet budget, carry-over, big costs, **lock the budget** (both approve). **Track** (locked): fixed costs fold into one line ("3/8 paid · total", tap to tick), the lock card stays, salaries and big costs fold under *Planned numbers*. *How it adds up* (the full sums) is folded in both. "Copy last month" |
 | Wallet | Budget left, pace vs. plan, daily/weekly figures, check-ins, added money and withdrawals; app version. For a past month: **close down** (both), then the final result |
 | Purchases | Helper for the check-in, in steps: 1. import and sort, 2. withdraw; reminds after 7 days without sorting. Import the Revolut CSV, sort purchases into common/personal (with suggestions per shop), withdraw the common total; "Already settled before…" clears old purchases without affecting suggestions; recent withdrawals |
 | Big costs | Spread purchases and recurring bills |
@@ -123,6 +127,7 @@ is tappable and carries the action (`barHasAction` in `js/lib/nextstep.js`, `bar
 | `G` | Do the next step (the bar above the tabs) |
 | `I` | Import Revolut statement (on Rentals: Swedbank statement) |
 | `←` `→` | Previous / next month |
+| `M` | Choose month (the month chip) |
 | `T` | Jump to this month |
 | `C` | Check in the Revolut balance |
 | `A` | Add money to the wallet |
@@ -156,12 +161,14 @@ js/ui/conflictbanner.js the "both changed it" banner: Use mine / OK, keep it / R
 js/version.js          APP_VERSION (MAJOR.MINOR.PATCH, also in version.json) and WHATS_NEW (`{ version, text }`: the one line shown after an update)
 js/lib/money.js        cents, parsing "12,30", formatting
 js/lib/months.js       month keys like "2026-10"
+js/lib/monthlist.js    which months the month list shows, and each one's state (pure)
 js/lib/budget.js       deposits, big-cost shares, pace (pure functions)
 js/lib/merge.js        merging records from two phones; finding "both changed it" (findConflicts)
 js/lib/conflicts.js    the words of a "both changed it" message (pure)
 js/lib/nextstep.js     the one next action of the routines (pure)
 js/lib/versions.js     comparing app versions (date + letter and MAJOR.MINOR.PATCH)
 js/ui/*.js             one file per screen + form dialog, shortcuts, helpers
+js/ui/monthpicker.js   the month chip's list (in the form dialog)
 js/ui/closedown.js     closing down last month's wallet (card, result, reminder)
 js/ui/nextbar.js       the next-step bar above the tabs: draws it, runs the step
 js/ui/nextfacts.js     the facts the bar decides from; barOffers() tells a notice to give only the reason
