@@ -12,7 +12,7 @@ import { sortStatus, daysAgoLabel, toSort } from '../purchases.js';
 import { esc, toast, payerOptions, tapNotice } from './dom.js';
 import { openForm } from './form.js';
 import * as closedown from './closedown.js';
-import { lockRequestHtml, bindLockLinks } from './lockrequest.js';
+import { lockNoticeHtml, bindLockLinks } from './lockrequest.js';
 import { openImport } from './purchases.js';
 
 export function render(main, ctx) {
@@ -93,14 +93,8 @@ export function render(main, ctx) {
     ? `Revolut balance ${formatCents(lastCheckin.balance)} on ${shortDateLabel(lastCheckin.date)}`
     : 'Check in with the Revolut balance to see how you are doing';
 
-  // A request from the other person (approve / unlock) comes first and replaces the plain "not locked" notice.
-  const request = closing ? '' : lockRequestHtml(month);
-  const lockNotice = m.locked || closing || request ? '' : tapNotice({
-    text: `The budget for ${monthLabel(month)} is not locked yet.`,
-    action: 'Approve it together on Month',
-    act: 'goto-lock',
-    testid: 'lock-notice',
-  });
+  // The same lock message as on Month: the other person's request, or that the budget still needs approving.
+  const lockNotice = closing ? '' : lockNoticeHtml(month);
 
   const sorting = sortStatus();
   const sortNotice = sorting.overdue && !closing ? tapNotice({
@@ -111,7 +105,7 @@ export function render(main, ctx) {
   }) : '';
 
   main.innerHTML = `
-    <div class="stack">${request}${reminder}${lockNotice}${sortNotice}
+    <div class="stack">${lockNotice}${reminder}${sortNotice}
       ${closing ? closedown.closeCardHtml(month) : ''}
       <section class="card hero" aria-label="Wallet status">
         <div class="hero-top"><span class="label">Budget left</span>${versionTag}</div>

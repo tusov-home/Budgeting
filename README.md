@@ -125,7 +125,7 @@ js/lib/merge.js        merging records from two phones
 js/lib/versions.js     comparing app versions (date + letter and MAJOR.MINOR.PATCH)
 js/ui/*.js             one file per screen + form dialog, shortcuts, helpers
 js/ui/closedown.js     closing down last month's wallet (card, result, reminder)
-js/ui/lockrequest.js   "approved / asks to unlock" request at the top of Month and Wallet; goes to the lock card
+js/ui/lockrequest.js   lock message at the top of Month and Wallet (request, not locked yet, waiting for); goes to the lock card
 js/lib/tax.js          tax kinds, labour part, warnings, totals and credit estimate (pure)
 js/ui/taxfields.js     the "For the tax return" form fields (purchases, big costs, tax items)
 js/ui/tax.js           the Tax page (#tax)

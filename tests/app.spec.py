@@ -201,6 +201,9 @@ def run(p):
     # Order and lock
     tops = page.evaluate("[...document.querySelectorAll('main .card')].map(c => (c.querySelector('h2')||{}).textContent || c.dataset.testid || '')")
     check("Month screen starts with the fixed costs", tops[0].startswith("Fixed costs"))
+    first = page.locator("main .stack > *").first
+    check("Month (the landing page while unlocked) starts with the 'not locked yet' message",
+          first.get_attribute("data-testid") == "lock-notice" and "not locked yet" in first.inner_text() and "approve it together" in first.inner_text())
     page.locator('.tabs [data-view="wallet"]').click()
     expect(page.get_by_test_id("lock-notice")).to_have_count(1)
     check("wallet reminds that the budget isn't locked", True)
@@ -218,6 +221,8 @@ def run(p):
     page.keyboard.press("Enter")
     page.wait_for_timeout(100)
     check("back to the approved numbers: approval counts again", "✓ approved" in page.get_by_test_id("vote-t").inner_text())
+    check("after approving, the top message says who we wait for",
+          "You approved the October 2026 budget. Waiting for Kristiina" in page.get_by_test_id("lock-notice").inner_text())
     be(page, "Kristiina")
     # Tõnis approved, Kristiina not yet: his request sits at the very top of her landing page
     page.goto(BASE)
@@ -243,7 +248,8 @@ def run(p):
           page.url.endswith("#month") and "flash" in page.get_by_test_id("lock-card").get_attribute("class")
           and page.evaluate("scrollY") > 0)
     page.get_by_role("button", name=re.compile("I approve the October 2026 budget")).click()
-    check("the request is gone once she approves", page.get_by_test_id("lock-request").count() == 0)
+    check("the request is gone once she approves (locked: no lock message at all)",
+          page.get_by_test_id("lock-request").count() == 0 and page.get_by_test_id("lock-notice").count() == 0)
     check("locked: shows 'Budget locked' once both approved", "Budget locked" in page.get_by_test_id("lock-card").inner_text())
     check("locked: salary and budget fields are read-only", page.locator("#income-t").get_attribute("readonly") is not None and page.locator("#wallet-budget").get_attribute("readonly") is not None)
     check("locked: no + Add for fixed costs", page.get_by_role("button", name=re.compile(r"\+ Add")).count() == 0)
