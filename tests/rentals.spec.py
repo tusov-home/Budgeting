@@ -208,6 +208,34 @@ def run(p):
     check("your 50 % share", "260,75" in year and "259,91" in year and "520,66" in year)
     check("German words help find the line", "Mieteinnahmen" in year and "Erhaltungsaufwand" in year)
     t.screenshot(path=str(SHOTS / "rentals-phone-year.png"), full_page=True)
+
+    print("Section tabs and swiping")
+    for w in (340, 412):
+        t.set_viewport_size({"width": w, "height": 800})
+        t.wait_for_timeout(150)
+        fits = t.evaluate("""(() => { const bar = document.querySelector('.rent-tabs'); const r = bar.getBoundingClientRect();
+          return bar.scrollWidth <= bar.clientWidth + 1 && [...bar.querySelectorAll('button')].every(b => {
+            const q = b.getBoundingClientRect(); return q.left >= r.left - 1 && q.right <= r.right + 1 && b.scrollWidth <= b.clientWidth + 1; }); })()""")
+        check(f"{w} px: all 7 sections visible at once, nothing to scroll sideways (Setup in reach)", fits)
+        t.locator(".rent-tabs").screenshot(path=str(SHOTS / f"rentals-tabs-{w}.png"))
+    t.set_viewport_size({"width": 340, "height": 800})
+    t.wait_for_timeout(150)
+    # A sideways swipe that starts on the wide Year table scrolls the table, not the page.
+    wide = t.evaluate("(() => { const w = document.querySelector('.table-wrap'); return w && w.scrollWidth > w.clientWidth; })()")
+    t.evaluate("""async () => {
+      const el = document.querySelector('.table-wrap td') || document.querySelector('.table-wrap');
+      const r = el.getBoundingClientRect(); const x0 = r.left + 150, y0 = r.top + 5;
+      const touch = (x, y) => new Touch({ identifier: 1, target: el, clientX: x, clientY: y });
+      const fire = (type, x, active) => el.dispatchEvent(new TouchEvent(type, { bubbles: true, cancelable: true,
+        touches: active ? [touch(x, y0)] : [], changedTouches: [touch(x, y0)] }));
+      fire('touchstart', x0, true);
+      for (let i = 1; i <= 5; i++) { await new Promise(r => setTimeout(r, 30)); fire('touchmove', x0 - 30 * i, true); }
+      fire('touchend', x0 - 150, false);
+    }""")
+    t.wait_for_timeout(500)
+    check(f"swiping on the wide Year table keeps My money open (table wider than screen: {wide})", t.url.endswith("#rentals"))
+    t.set_viewport_size({"width": 412, "height": 915})
+    t.wait_for_timeout(150)
     print("Find: from the Year table to the lines behind a number")
     t.get_by_role("button", name="Show Management fee Flat A").click()
     expect(t.get_by_test_id("rent-find")).to_be_visible(timeout=3000)
