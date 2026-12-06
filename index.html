@@ -5,7 +5,7 @@
   <!-- interactive-widget=resizes-content: when the on-screen keyboard opens, the app area ends where
        the keyboard starts (instead of the keyboard covering it), so forms can fit above it. -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
-  <!-- Content security policy (mobile.md §9): the page may only load its own files and talk to
+  <!-- Content security policy (mobile.md §12): the page may only load its own files and talk to
        Google Apps Script (the Sheet sync). Even a bug can't send data anywhere else.
        style-src 'unsafe-inline' is for style="" attributes in the screens; no inline scripts. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
