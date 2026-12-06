@@ -7,7 +7,7 @@ import { monthLabel } from '../lib/months.js';
 import { esc, payerBadge, payerOptions, toast, REVOLUT_APP, isAndroid } from './dom.js';
 import { openForm } from './form.js';
 import * as closedown from './closedown.js';
-import { lockRequestHtml, bindLockLinks } from './lockrequest.js';
+import { lockNoticeHtml, bindLockLinks } from './lockrequest.js';
 
 export function render(main, ctx) {
   const { month } = ctx;
@@ -28,8 +28,8 @@ export function render(main, ctx) {
 
   const locked = Boolean(m.locked);
 
-  // A request from the other person comes first: it is what they are waiting for.
-  const request = lockRequestHtml(month);
+  // The lock message comes first: the other person's request, or that the budget still needs approving.
+  const request = lockNoticeHtml(month, { onMonth: true });
 
   main.innerHTML = `
     <div class="stack">${request}${reminder}

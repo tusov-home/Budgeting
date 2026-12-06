@@ -21,6 +21,25 @@ export function lockRequestHtml(month) {
     : tapNotice({ text: `${other} asks to unlock the ${label} budget.`, action: 'Agree, or keep it locked', act: 'goto-lock', testid: 'lock-request', kind: 'request' });
 }
 
+/**
+ * The lock message for the top of a page: the other person's request if there is one, otherwise
+ * (month not locked yet) where the approval stands. '' when locked with nothing to answer.
+ * onMonth: the lock card is on this page, so the action doesn't say "on Month".
+ */
+export function lockNoticeHtml(month, { onMonth = false } = {}) {
+  const request = lockRequestHtml(month);
+  if (request) return request;
+  const { locked, status } = state.lockInfo(month);
+  if (locked) return '';
+  const me = state.getDevice().me;
+  const other = me ? state.getSettings().names[me === 't' ? 'k' : 't'] : '';
+  const label = monthLabel(month);
+  const iApproved = me && status[me] === 'approved';
+  return tapNotice(iApproved
+    ? { text: `You approved the ${label} budget. Waiting for ${other}.`, action: 'See where it stands', act: 'goto-lock', testid: 'lock-notice' }
+    : { text: `The budget for ${label} is not locked yet.`, action: onMonth ? 'Check it and approve it together' : 'Approve it together on Month', act: 'goto-lock', testid: 'lock-notice' });
+}
+
 /** Any [data-act="goto-lock"] on the page opens Month and brings the lock card into view. */
 export function bindLockLinks(main) {
   main.querySelectorAll('[data-act="goto-lock"]').forEach((btn) => {

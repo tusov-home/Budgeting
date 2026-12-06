@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-06 c
+- **The budget approval message is now also at the top of Month** (the landing page until the month is locked), not only on Wallet: "The budget for December 2026 is not locked yet · Check it and approve it together".
+- After you approve, it says who you are waiting for: "You approved the December 2026 budget. Waiting for Kristiina." Same on Wallet.
+- Tapping it scrolls to the lock card and highlights it. It disappears once the budget is locked.
+
 ## 2026-12-06 b
 - **Lock requests on top of the landing page:** when the other person has approved the month's budget and you haven't, "Kristiina approved the December 2026 budget · Check it and approve too" is the first thing on Month. When the budget is locked and they ask to unlock, the request is the first thing on Wallet. On Wallet the request replaces the plain "not locked yet" notice.
 - Tapping a lock notice opens Month, scrolls to the lock card and briefly highlights it.

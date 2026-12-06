@@ -15,6 +15,7 @@
 - Split: show Kristiina's half of the apartment money (Setup → your share).
 
 ## Done
+- 2026-12-06 c: budget approval message on top of Month too, with "waiting for" after approving.
 - 2026-12-06 b: lock requests on top of the landing page; tappable notices with border, action line and ›.
 - 2026-12-06 a: phone standard: 44 px targets, 12 px text, no confirm() (Undo / in-app dialog), APP_FILES precache, version compare ready for 1.0.0, tests/mobile.spec.py.
 - 2026-12-05 b: To Revolut card (one monthly transfer: deposit + your fixed costs + big-cost shares). Fixed costs go out from Revolut.
