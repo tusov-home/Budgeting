@@ -136,10 +136,17 @@ ${withdrawCard}
     });
   });
   main.querySelector('[data-act="back-all"]')?.addEventListener('click', () => {
+    // Happens at once, with Undo (no question first).
     const keys = purchases.sortedAway(month).map((tx) => tx.key);
-    if (!confirm(`Put all ${keys.length} back into "To sort"?`)) return;
+    const before = purchases.sortingSnapshot(keys);
     purchases.backToSort(keys);
-    toast(`${keys.length} purchases back in "To sort"`);
+    toast(`${keys.length} purchases back in "To sort"`, {
+      label: 'Undo',
+      run: () => {
+        purchases.restoreSorting(before);
+        toast('Sorting restored');
+      },
+    });
   });
   main.querySelectorAll('[data-expense]').forEach((btn) => {
     btn.addEventListener('click', () => editExpense(state.allRecords()[btn.dataset.expense]));

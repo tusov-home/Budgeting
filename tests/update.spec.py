@@ -27,7 +27,8 @@ def set_version(v):
 def shown_version(page):
     page.evaluate("location.hash = 'settings'")
     page.wait_for_timeout(100)
-    return re.search(r"version (\S+ \S)", page.locator("main").inner_text()).group(1)
+    # Date versions ('2026-10-31 d') or MAJOR.MINOR.PATCH ('1.0.0').
+    return re.search(r"version (\d{4}-\d\d-\d\d \w|\d+\.\d+\.\d+)", page.locator("main").inner_text()).group(1)
 
 ok = True
 with sync_playwright() as p:
@@ -52,6 +53,20 @@ with sync_playwright() as p:
     page.wait_for_load_state()
     v = shown_version(page)
     print("after banner Reload:", v); ok &= v.endswith('f')
+    # The switch to MAJOR.MINOR.PATCH must count as newer, so the banner still appears.
+    set_version('1.0.0')
+    page.evaluate("window.dispatchEvent(new Event('focus')); document.dispatchEvent(new Event('visibilitychange'))")
+    page.wait_for_timeout(300)
+    banner = page.evaluate("""async () => {
+      const { isNewerVersion } = await import('/js/lib/versions.js');
+      const { APP_VERSION } = await import('/js/version.js');
+      return isNewerVersion('1.0.0', APP_VERSION);
+    }""")
+    print("1.0.0 counts as newer than", shown_version(page), ":", banner); ok &= banner
+    page.reload(); page.wait_for_timeout(300)
+    v = shown_version(page)
+    print("after reload:", v); ok &= v == '1.0.0'
+
     b.close()
 srv.shutdown()
 print("PASS" if ok else "FAIL")

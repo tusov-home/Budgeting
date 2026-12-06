@@ -2,9 +2,74 @@
 // Strategy "network first": always try the latest files, fall back to
 // the saved copy when offline. Requests to Google (sync) are not touched.
 
-const CACHE = 'household-budget-v2';
+const CACHE = 'household-budget-v3';
 
-self.addEventListener('install', () => self.skipWaiting());
+// Every file the app needs, saved when the service worker installs, so even a
+// screen never opened before works offline. A new file in js/ must be added
+// here too (tests/lib.test.mjs checks this).
+const APP_FILES = [
+  './',
+  'index.html',
+  'css/style.css',
+  'manifest.webmanifest',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'js/lib/budget.js',
+  'js/lib/merge.js',
+  'js/lib/money.js',
+  'js/lib/months.js',
+  'js/lib/pots.js',
+  'js/lib/rentals.js',
+  'js/lib/revolut.js',
+  'js/lib/swedbank.js',
+  'js/lib/tax.js',
+  'js/lib/versions.js',
+  'js/main.js',
+  'js/purchases.js',
+  'js/rentals/store.js',
+  'js/rentals/sync.js',
+  'js/state.js',
+  'js/storage.js',
+  'js/sync.js',
+  'js/ui/bigcosts.js',
+  'js/ui/closedown.js',
+  'js/ui/dom.js',
+  'js/ui/form.js',
+  'js/ui/haptics.js',
+  'js/ui/month.js',
+  'js/ui/purchases.js',
+  'js/ui/rentals/bills.js',
+  'js/ui/rentals/common.js',
+  'js/ui/rentals/find.js',
+  'js/ui/rentals/index.js',
+  'js/ui/rentals/overview.js',
+  'js/ui/rentals/setup.js',
+  'js/ui/rentals/sort.js',
+  'js/ui/rentals/split.js',
+  'js/ui/rentals/year.js',
+  'js/ui/settings.js',
+  'js/ui/shortcuts.js',
+  'js/ui/swipe.js',
+  'js/ui/tax.js',
+  'js/ui/taxfields.js',
+  'js/ui/wallet.js',
+  'js/version.js',
+];
+
+self.addEventListener('install', (e) => e.waitUntil((async () => {
+  const cache = await caches.open(CACHE);
+  // One by one with no-cache, so a missing file doesn't stop the others
+  // and GitHub's 10-minute browser cache doesn't hand us old copies.
+  await Promise.all(APP_FILES.map(async (file) => {
+    try {
+      const res = await fetch(new Request(file, { cache: 'no-cache', credentials: 'same-origin' }));
+      if (res.ok) await cache.put(new URL(file, self.location.href).href, res);
+    } catch {
+      // Offline during install: these files get saved when next fetched.
+    }
+  }));
+  await self.skipWaiting();
+})()));
 
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   // Remove caches from older versions of this file.

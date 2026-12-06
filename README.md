@@ -122,6 +122,7 @@ js/lib/money.js        cents, parsing "12,30", formatting
 js/lib/months.js       month keys like "2026-10"
 js/lib/budget.js       deposits, big-cost shares, pace (pure functions)
 js/lib/merge.js        merging records from two phones
+js/lib/versions.js     comparing app versions (date + letter and MAJOR.MINOR.PATCH)
 js/ui/*.js             one file per screen + form dialog, shortcuts, helpers
 js/ui/closedown.js     closing down last month's wallet (card, result, reminder)
 js/lib/tax.js          tax kinds, labour part, warnings, totals and credit estimate (pure)
@@ -134,7 +135,7 @@ js/rentals/store.js    Rentals data (own records "hr.*", never in the household 
 js/rentals/sync.js     sync with Tõnis's private Sheet
 js/ui/rentals/         the My money screen: index (sections), split, overview, sort, find, bills, year, setup
 apps-script/Code.gs    the backend you paste into the Google Sheet
-sw.js, manifest.webmanifest, icons/   offline start and "Add to Home screen"
+sw.js, manifest.webmanifest, icons/   offline start (APP_FILES: every file, saved at install) and "Add to Home screen"
 tests/                 unit tests + Playwright end-to-end tests (made-up data)
 ```
 
@@ -163,6 +164,7 @@ python3 tests/close.spec.py        # closing down last month on two phones, reop
 python3 tests/tax.spec.py          # Tax page: marking purchases and big costs, utility statement, warnings, shared
 python3 tests/rentals.spec.py      # Rentals: only for Tõnis, Swedbank import, sorting, bills, year, private Sheet
 python3 tests/split.spec.py        # My money → Split: the three pots, Common/Personal sorting, phones 340–412 px, laptop
+python3 tests/mobile.spec.py       # phone standard: 44 px targets, 12 px text, Forget dialog, offline, 340/360/412 px light + dark
 ```
 
 Test data in `tests/fixtures/` is made up.

@@ -4,6 +4,7 @@ import * as state from './state.js';
 import * as sync from './sync.js';
 import { requestPersistence } from './storage.js';
 import { APP_VERSION } from './version.js';
+import { isNewerVersion } from './lib/versions.js';
 import { monthKeyOf, dateKeyOf, addMonths, monthLabel } from './lib/months.js';
 import { toast, esc } from './ui/dom.js';
 import { openForm, isFormOpen } from './ui/form.js';
@@ -223,7 +224,7 @@ async function checkForUpdate() {
     const res = await fetch(`version.json?t=${Date.now()}`, { cache: 'no-store' });
     if (!res.ok) return;
     const { version } = await res.json();
-    if (version && version > APP_VERSION) document.getElementById('update-banner').hidden = false;
+    if (isNewerVersion(version, APP_VERSION)) document.getElementById('update-banner').hidden = false;
   } catch {
     // Offline: try again later.
   }
