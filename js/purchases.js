@@ -180,6 +180,23 @@ export function sortedAway(month = null) {
     .sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
 }
 
+/** How the given purchases are sorted now, to undo backToSort. */
+export function sortingSnapshot(keys) {
+  return keys.filter((key) => inbox[key]).map((key) => ({ key, personal: !!inbox[key].personal, settled: inbox[key].settled }));
+}
+
+/** Put purchases back the way sortingSnapshot saw them. */
+export function restoreSorting(snapshot) {
+  for (const { key, personal, settled } of snapshot) {
+    const tx = inbox[key];
+    if (!tx) continue;
+    tx.personal = personal;
+    if (settled === undefined) delete tx.settled;
+    else tx.settled = settled;
+  }
+  save();
+}
+
 /** Put purchases (personal or already settled) back into "To sort". The shop memory is left as it is. */
 export function backToSort(keys) {
   for (const key of keys) {

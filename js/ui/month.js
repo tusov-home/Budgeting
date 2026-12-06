@@ -318,7 +318,7 @@ function fixedRow(f, locked) {
       <span class="grow"><span class="title">${esc(f.name)}</span></span>
       <span class="amount">${formatCents(f.amount)}</span>`;
   return `<li class="row ${f.paid ? 'is-paid' : ''}">
-    <input type="checkbox" class="check" data-paid="${esc(f.id)}" ${f.paid ? 'checked' : ''} aria-label="${esc(f.name)} paid">
+    <label class="check-hit"><input type="checkbox" class="check" data-paid="${esc(f.id)}" ${f.paid ? 'checked' : ''} aria-label="${esc(f.name)} paid"></label>
     ${locked
       ? `<span class="row-btn is-static">${inner}</span>`
       : `<button class="row-btn" data-edit="${esc(f.id)}" aria-label="Edit ${esc(f.name)}">${inner}</button>`}

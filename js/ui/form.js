@@ -19,22 +19,39 @@ export function isFormOpen() {
   return dialog().open;
 }
 
+/**
+ * In-app question, only where Undo cannot bring things back (never the browser's confirm()).
+ * Resolves true when the user chose `yes`.
+ */
+export async function ask({ title, text, yes, no = 'Cancel', danger = false }) {
+  const result = await openForm({
+    title,
+    fields: [],
+    introHtml: `<p>${esc(text)}</p>`,
+    submitLabel: yes,
+    cancelLabel: no,
+    submitClass: danger ? 'danger' : 'primary',
+  });
+  return result !== null;
+}
+
 // submitPrimary: false when another button in extraHtml is the main (green) one.
 // introHtml goes above the fields, extraHtml below them.
 // validate(values): optional check before closing; return a message to keep the form open and show it.
-export function openForm({ title, fields, submitLabel = 'Save', deleteLabel = null, extraHtml = '', introHtml = '', submitPrimary = true, validate = null }) {
+// cancelLabel / submitClass: for questions, buttons that say what happens ("Keep data" / "Forget this phone").
+export function openForm({ title, fields, submitLabel = 'Save', cancelLabel = 'Cancel', submitClass = null, deleteLabel = null, extraHtml = '', introHtml = '', submitPrimary = true, validate = null }) {
   const dlg = dialog();
   dlg.innerHTML = `
     <form method="dialog" novalidate>
-      <h2 id="form-dialog-title">${esc(title)}</h2>
+      <h2 id="form-dialog-title" tabindex="-1">${esc(title)}</h2>
       ${introHtml}
       ${fields.map(fieldHtml).join('')}
       ${extraHtml}
       <p class="form-error" aria-live="polite"></p>
       <div class="dialog-actions">
         ${deleteLabel ? `<button type="button" class="btn danger" data-act="delete">${esc(deleteLabel)}</button><span class="spacer"></span>` : ''}
-        <button type="button" class="btn" data-act="cancel">Cancel <kbd>Esc</kbd></button>
-        <button type="submit" class="btn ${submitPrimary ? 'primary' : ''}">${esc(submitLabel)}</button>
+        <button type="button" class="btn" data-act="cancel">${esc(cancelLabel)} <kbd>Esc</kbd></button>
+        <button type="submit" class="btn ${submitClass || (submitPrimary ? 'primary' : '')}">${esc(submitLabel)}</button>
       </div>
     </form>`;
 
@@ -102,6 +119,10 @@ export function openForm({ title, fields, submitLabel = 'Save', deleteLabel = nu
     if (first) {
       first.focus();
       if (first.select && first.type !== 'date') first.select();
+    } else {
+      // A question with no fields: focus the heading, so a screen reader reads it
+      // and Enter doesn't press a button by accident.
+      dlg.querySelector('#form-dialog-title').focus();
     }
   });
 }

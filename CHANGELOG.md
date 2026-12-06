@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-06 a
+Brought up to the shared phone standard (`mobile.md`). No change to data or the Sheet.
+- **Bigger tap targets:** everything tappable is at least 44 px (icon buttons, small buttons, Common/Personal chips, My money section tabs, form choices, month title, list rows, "How to export" and "Sorted away" openers, toast buttons, the sync chip). The Month check boxes keep their look with a 44 px tap area around them.
+- **No text under 12 px** (tags, badges and the six-tab labels were 11 px; on a 340 px phone two tab labels now wrap onto two lines).
+- **No more browser question boxes:** Purchases → **Put all back** happens at once with **Undo**; Settings → **Forget this phone** asks in the app's own dialog with *Keep data* / *Forget this phone*.
+- **Offline from the first visit:** the service worker saves every app file when it installs (`APP_FILES` in `sw.js`), so even My money works offline before it was ever opened. A unit test fails if a new JS file is missing from the list.
+- **Ready for version numbers like 1.0.0:** the update banner now understands both schemes and counts 1.0.0 as newer than any date version. The switch itself comes with the next release, once both phones run this one.
+- Fix: the Tax card's **Open** button on Purchases looked like a blue link.
+- New test `tests/mobile.spec.py`: tap targets and text size on every page and in a form, the Forget dialog, offline start, no sideways scrolling at 340/360/412 px in light and dark.
+
 ## 2026-12-05 b
 - My money → Split starts with **To Revolut**: this month's one transfer from Swedbank to Revolut. The fixed costs go out from Revolut, so it is your wallet deposit + the fixed costs you pay + your big-cost shares, listed line by line.
   - Shows what was already sent this month (Swedbank lines sorted as **Common**) and what is still to send; **Copy** puts the amount on the clipboard for the Swedbank app.

@@ -29,8 +29,9 @@ export function render(main, ctx) {
   // Something to compare with the plan: a check-in, or common purchases sorted this month.
   const hasData = Boolean(lastCheckin) || expenses.some((e) => e.month === month);
   // Sync status + app version in one chip (main.js fills in the status). Tap = sync now.
+  // Old date versions ('2026-12-05 b') are shortened to 'v05.12 b'; MAJOR.MINOR.PATCH shows as is ('v1.0.0').
   const [vDate, vLetter] = APP_VERSION.split(' ');
-  const shortVersion = `v${vDate.slice(8, 10)}.${vDate.slice(5, 7)} ${vLetter}`;
+  const shortVersion = vLetter ? `v${vDate.slice(8, 10)}.${vDate.slice(5, 7)} ${vLetter}` : `v${APP_VERSION}`;
   const versionTag = `<button class="sync-chip" id="sync-chip" data-testid="version" title="Sync now (Ctrl+S) · version ${esc(APP_VERSION)}">
     <span class="sync-text">Sync</span><span class="chip-version"> · ${esc(shortVersion)}</span></button>`;
 

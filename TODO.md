@@ -1,16 +1,19 @@
 # TODO
 
 ## Next
+- Switch APP_VERSION to `1.0.0` (js/version.js + version.json) with the next release, once both phones show v06.12 a. The compare (js/lib/versions.js), the version chip and update.spec.py already handle it; after the switch the old date-format branch in versions.js can stay (it costs nothing).
+- README: add *States and next actions* per screen (skill §3b): empty / editing / locked / closed, the primary action and hint for each.
 - Please check on your phone: set the Split starting point with your real November numbers and see if the three pots look right.
 
 ## To check
+- Please check on your phone: Back closes the Forget-this-phone dialog (Chrome does this for native dialogs; tests can only press Esc).
 - Salary timing: a month's common share counts from the 1st, so Personal can dip below zero until that month's salary is on a statement.
 
 ## Ideas
 - Split: a small "move between pots" entry (e.g. lend apartment money to personal) without a bank line.
 - Split: show Kristiina's half of the apartment money (Setup → your share).
-- Move APP_VERSION to MAJOR.MINOR.PATCH: needs a version compare that treats old date versions as older, shipped one release before the switch (old phones compare strings).
 
 ## Done
+- 2026-12-06 a: phone standard: 44 px targets, 12 px text, no confirm() (Undo / in-app dialog), APP_FILES precache, version compare ready for 1.0.0, tests/mobile.spec.py.
 - 2026-12-05 b: To Revolut card (one monthly transfer: deposit + your fixed costs + big-cost shares). Fixed costs go out from Revolut.
 - 2026-12-05 a: My money → Split (salary account in three pots), Common/Personal when sorting.

@@ -106,13 +106,13 @@ button, .tabs a, .row-btn, .seg label {
 .month-nav { display: flex; align-items: center; gap: 4px; min-width: 0; }
 
 .month-title {
-  border: 0; background: none; padding: 6px 8px; border-radius: var(--r-control);
+  border: 0; background: none; padding: 6px 8px; min-height: 44px; border-radius: var(--r-control);
   font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;
 }
 .month-title:hover { background: var(--surface-2); }
 
 .icon-btn {
-  width: 40px; height: 40px; border-radius: var(--r-control);
+  width: 44px; height: 44px; border-radius: var(--r-control);
   border: 1px solid var(--line); background: var(--surface);
   font-size: 1.4rem; line-height: 1; display: grid; place-items: center;
 }
@@ -131,10 +131,13 @@ button, .tabs a, .row-btn, .seg label {
 .sync-alert[hidden] { display: none; }
 .chip-version { opacity: 0.8; }
 .sync-chip {
+  position: relative; /* for the larger tap area below */
   border: 1px solid var(--line); background: var(--surface);
   border-radius: var(--r-control); padding: 6px 12px; font-size: 0.82rem; color: var(--ink-soft);
   display: flex; align-items: center; gap: 6px; white-space: nowrap;
 }
+/* The chip looks small but is tapped through a 44 px high area (mobile.md: touch targets). */
+.sync-chip::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }
 .sync-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-soft); }
 .sync-chip[data-kind="ok"]::before { background: var(--good); }
 .sync-chip[data-kind="syncing"]::before { background: var(--warn); animation: pulse 1s infinite; }
@@ -157,7 +160,7 @@ button, .tabs a, .row-btn, .seg label {
 .tabs a { position: relative; }
 .tab-badge {
   position: absolute; top: 4px; left: calc(50% + 8px); min-width: 18px; height: 18px; padding: 0 5px;
-  border-radius: var(--r-tag); background: var(--warn); color: var(--surface); font-size: 0.7rem; font-weight: 800;
+  border-radius: var(--r-tag); background: var(--warn); color: var(--surface); font-size: 0.75rem; font-weight: 800;
   display: grid; place-items: center; line-height: 1;
 }
 .tab-badge[hidden], .tabs a[hidden] { display: none; }
@@ -211,11 +214,12 @@ body { min-height: 100dvh; }
   min-height: 44px;
 }
 .btn:hover { background: var(--surface-2); }
+a.btn { color: var(--ink); text-decoration: none; } /* links that look like buttons */
 .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn.primary:hover { filter: brightness(1.07); }
 .btn.danger { color: var(--bad); }
-.btn.small-btn { min-height: 36px; padding: 6px 12px; font-size: 0.88rem; }
-.btn kbd { font-size: 0.72rem; opacity: 0.75; color: inherit; background: transparent; border-color: currentColor; }
+.btn.small-btn { min-height: 44px; padding: 6px 12px; font-size: 0.88rem; }
+.btn kbd { font-size: 0.75rem; opacity: 0.75; color: inherit; background: transparent; border-color: currentColor; }
 @media (hover: none) { .btn kbd { display: none; } } /* no keyboard hints on touch phones */
 
 .btn-row { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -234,7 +238,7 @@ kbd {
 .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .page-top { display: flex; justify-content: flex-end; }
 .hero-top .sync-chip { font-size: 0.75rem; padding: 4px 9px; }
-.version-tag { font-size: 0.72rem; color: var(--ink-soft); background: var(--surface-2); border-radius: var(--r-tag); padding: 2px 8px; white-space: nowrap; }
+.version-tag { font-size: 0.75rem; color: var(--ink-soft); background: var(--surface-2); border-radius: var(--r-tag); padding: 2px 8px; white-space: nowrap; }
 .hero .label { font-size: 0.85rem; color: var(--ink-soft); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; }
 .hero .big { font-size: clamp(2.2rem, 9vw, 3rem); font-weight: 750; letter-spacing: -0.03em; line-height: 1.1; margin: 4px 0 2px; }
 .hero .big.negative { color: var(--bad); }
@@ -250,7 +254,7 @@ kbd {
 .hero-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; flex-wrap: nowrap; }
 .hero-bottom .pace-pill { flex: 0 1 auto; min-width: 0; }
 .quiet-btn {
-  margin-left: auto; flex: none; white-space: nowrap; border: 0; background: none; padding: 6px 2px; min-height: 36px;
+  margin-left: auto; flex: none; white-space: nowrap; border: 0; background: none; padding: 6px 2px; min-height: 44px;
   color: var(--ink-soft); font-size: 0.85rem; font-weight: 600;
 }
 .quiet-btn:hover { color: var(--ink); text-decoration: underline; }
@@ -278,7 +282,7 @@ kbd {
   display: flex; align-items: center; gap: 10px; padding: 10px 2px; min-height: 52px;
 }
 .row-btn {
-  flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px;
+  flex: 1; min-width: 0; min-height: 44px; display: flex; align-items: center; gap: 10px;
   border: 0; background: none; text-align: left; padding: 4px 2px; border-radius: var(--r-tag);
 }
 .row-btn:hover { background: var(--surface-2); }
@@ -293,11 +297,13 @@ kbd {
 .check {
   width: 26px; height: 26px; flex: none; accent-color: var(--accent); cursor: pointer;
 }
+/* A 44 px tap area around a check box that stands alone in a row (the box itself stays 26 px). */
+.check-hit { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin: -9px -6px -9px -9px; cursor: pointer; }
 
 .badge {
   display: inline-grid; place-items: center; flex: none;
   min-width: 30px; height: 24px; padding: 0 6px; border-radius: var(--r-tag);
-  font-size: 0.72rem; font-weight: 800; letter-spacing: 0.04em;
+  font-size: 0.75rem; font-weight: 800; letter-spacing: 0.04em;
   background: var(--surface-2); color: var(--ink-soft);
 }
 .badge.t { background: color-mix(in srgb, var(--t-color) 18%, transparent); color: var(--t-color); }
@@ -332,7 +338,7 @@ kbd {
 .sort-row { flex-wrap: wrap; }
 .sort-row .choice { display: flex; gap: 6px; width: 100%; }
 .chip-btn {
-  flex: 1; min-height: 40px; border-radius: var(--r-control); border: 1px solid var(--line);
+  flex: 1; min-height: 44px; border-radius: var(--r-control); border: 1px solid var(--line);
   background: var(--surface); font-weight: 650; font-size: 0.9rem;
 }
 .chip-btn.common { border-color: var(--accent); color: var(--accent); }
@@ -343,6 +349,10 @@ kbd {
 .sorted-away summary { cursor: pointer; list-style-position: inside; }
 .sorted-away[open] summary { margin-bottom: 6px; }
 .howto summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.sorted-away summary, .howto summary { min-height: 44px; display: flex; align-items: center; gap: 6px; }
+.sorted-away summary::before, .howto summary::before { content: "▸"; transition: transform 0.15s; }
+.sorted-away[open] summary::before, .howto[open] summary::before { transform: rotate(90deg); }
+.sorted-away summary::-webkit-details-marker, .howto summary::-webkit-details-marker { display: none; }
 .howto ol { padding-left: 20px; margin: 8px 0; }
 .import-revolut { display: flex; width: 100%; text-decoration: none; margin-top: 4px; }
 #form-dialog:has(.import-revolut) .dialog-actions .btn.primary { background: var(--surface); border-color: var(--line); color: var(--ink); }
@@ -421,7 +431,8 @@ dialog.is-scrolling .dialog-actions { border-top-color: var(--line); }
 .seg { display: flex; border: 1px solid var(--line); border-radius: var(--r-control); padding: 3px; gap: 3px; flex-wrap: wrap; }
 .seg input { position: absolute; opacity: 0; pointer-events: none; }
 .seg label {
-  flex: 1; text-align: center; padding: 8px 10px; border-radius: calc(var(--r-control) - 3px); cursor: pointer;
+  flex: 1; display: flex; align-items: center; justify-content: center; min-height: 44px;
+  text-align: center; padding: 6px 10px; border-radius: calc(var(--r-control) - 3px); cursor: pointer;
   font-weight: 600; font-size: 0.9rem; color: var(--ink-soft); min-width: 0;
 }
 .seg input:checked + label { background: var(--accent); color: var(--accent-ink); }
@@ -429,7 +440,7 @@ dialog.is-scrolling .dialog-actions { border-top-color: var(--line); }
 /* Five or more choices (e.g. "Belongs to" on My money): wrap whole choices onto a second row instead of squeezing them. */
 .seg:has(> input:nth-of-type(5)) label { flex: 1 0 auto; white-space: nowrap; }
 
-.check-field { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.check-field { display: flex; align-items: center; gap: 10px; font-weight: 600; min-height: 44px; }
 
 /* ---------- misc ---------- */
 
@@ -443,8 +454,8 @@ dialog.is-scrolling .dialog-actions { border-top-color: var(--line); }
   font-size: 0.92rem; line-height: 1.35; overflow-wrap: anywhere;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); pointer-events: auto; }
-.toast-buttons { flex: none; display: flex; gap: 14px; }
-.toast button { flex: none; border: 0; background: none; color: var(--accent); font-weight: 700; text-decoration: underline; padding: 4px 0; }
+.toast-buttons { flex: none; display: flex; gap: 8px; margin: -10px 0; }
+.toast button { flex: none; border: 0; background: none; color: var(--accent); font-weight: 700; text-decoration: underline; padding: 4px 6px; min-width: 44px; min-height: 44px; }
 @media (min-width: 800px) { .toast { bottom: 24px; } }
 
 .shortcut-list { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; align-items: center; margin: 0; }
@@ -469,13 +480,13 @@ main.slide-from-left { animation: slide-from-left 0.18s ease-out; }
 .rent-head { display: flex; flex-direction: column; gap: 8px; }
 .rent-tabs { flex-wrap: nowrap; overflow-x: auto; }
 .rent-tabs button {
-  flex: 1 0 auto; min-height: 38px; padding: 6px 10px; border: 0; border-radius: calc(var(--r-control) - 3px);
+  flex: 1 0 auto; min-height: 44px; padding: 6px 10px; border: 0; border-radius: calc(var(--r-control) - 3px);
   background: none; font-weight: 650; font-size: 0.88rem; color: var(--ink-soft); white-space: nowrap;
 }
 .rent-tabs button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
 .tab-count {
   display: inline-block; min-width: 18px; padding: 0 5px; border-radius: var(--r-tag);
-  background: var(--warn); color: var(--surface); font-size: 0.72rem; line-height: 18px;
+  background: var(--warn); color: var(--surface); font-size: 0.75rem; line-height: 18px;
 }
 .year-nav { display: flex; align-items: center; justify-content: center; gap: 10px; }
 
@@ -496,7 +507,7 @@ main.slide-from-left { animation: slide-from-left 0.18s ease-out; }
 .tag.due-soon { background: var(--warn-soft); color: var(--warn); }
 .tag.paid { background: var(--good-soft); color: var(--good); }
 .bank-tag {
-  display: inline-block; padding: 0 5px; border-radius: var(--r-tag); font-size: 0.7rem; font-weight: 800;
+  display: inline-block; padding: 0 5px; border-radius: var(--r-tag); font-size: 0.75rem; font-weight: 800;
   background: var(--surface-2); color: var(--ink-soft); vertical-align: 1px;
 }
 .bank-tag.ee { background: color-mix(in srgb, var(--t-color) 18%, var(--surface)); color: var(--t-color); }
@@ -520,7 +531,7 @@ main.slide-from-left { animation: slide-from-left 0.18s ease-out; }
   .year-table th, .year-table td { padding: 6px 3px; }
 }
 .year-table tbody th .small { display: block; }
-.year-table .group th { padding-top: 12px; font-weight: 750; color: var(--ink-soft); text-transform: uppercase; font-size: 0.74rem; letter-spacing: 0.05em; }
+.year-table .group th { padding-top: 12px; font-weight: 750; color: var(--ink-soft); text-transform: uppercase; font-size: 0.75rem; letter-spacing: 0.05em; }
 .year-table .sum th, .year-table .sum td { font-weight: 700; }
 .year-table .result th, .year-table .result td { font-weight: 800; border-bottom: 2px solid var(--ink); }
 .year-table .share th, .year-table .share td { font-weight: 700; color: var(--accent); }
@@ -528,12 +539,12 @@ main.slide-from-left { animation: slide-from-left 0.18s ease-out; }
 /* Six tabs (Rentals shown) on a phone. */
 @media (max-width: 799px) {
   .tabs.six { grid-template-columns: repeat(6, 1fr); }
-  .tabs.six a { font-size: 0.7rem; padding-left: 2px; padding-right: 2px; }
+  .tabs.six a { font-size: 0.75rem; padding-left: 2px; padding-right: 2px; }
 }
 
 .find-apts { flex-wrap: wrap; margin: 8px 0; }
 .find-apts button {
-  flex: 1 0 auto; min-height: 36px; padding: 4px 10px; border: 0; border-radius: calc(var(--r-control) - 3px);
+  flex: 1 0 auto; min-height: 44px; padding: 4px 10px; border: 0; border-radius: calc(var(--r-control) - 3px);
   background: none; font-weight: 650; font-size: 0.86rem; color: var(--ink-soft);
 }
 .find-apts button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
@@ -547,7 +558,7 @@ main.slide-from-left { animation: slide-from-left 0.18s ease-out; }
 input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 
 /* Tax page */
-.tax-tag { padding: 0 6px; font-size: 0.72rem; vertical-align: 1px; background: var(--accent-soft); color: var(--accent); }
+.tax-tag { padding: 0 6px; font-size: 0.75rem; vertical-align: 1px; background: var(--accent-soft); color: var(--accent); }
 .tax-page .row .tag { margin-top: 4px; }
 
 /* ---------- My money → Split (salary account pots) ---------- */
@@ -557,7 +568,7 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 @media (max-width: 380px) {
   .stat.pot { padding: 8px 6px; }
   .stat.pot .v { font-size: 1rem; }
-  .stat.pot .k { font-size: 0.72rem; white-space: nowrap; }
+  .stat.pot .k { font-size: 0.75rem; white-space: nowrap; }
   .pot-dot { width: 7px; height: 7px; margin-right: 3px; }
 }
 .pot-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 5px; vertical-align: 0; }

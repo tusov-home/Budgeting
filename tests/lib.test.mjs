@@ -685,3 +685,32 @@ test('monthTransfer: one transfer to Revolut covers deposit, your fixed costs an
   assert.equal(r.left, 18250);
   assert.equal(monthTransfer({ plan: monthPlan({ fixed: [], spreadShares: [], walletBudget: 0, incomes: { t: 0, k: 0 } }) }, [], '2026-12'), null);
 });
+
+import { isNewerVersion } from '../js/lib/versions.js';
+
+test('isNewerVersion: date versions, MAJOR.MINOR.PATCH, and the switch between them', () => {
+  assert.equal(isNewerVersion('2026-12-06 a', '2026-12-05 b'), true);
+  assert.equal(isNewerVersion('2026-12-05 b', '2026-12-05 b'), false);
+  assert.equal(isNewerVersion('2026-12-05 a', '2026-12-05 b'), false);
+  assert.equal(isNewerVersion('1.0.0', '2026-12-06 a'), true); // the switch counts as an update
+  assert.equal(isNewerVersion('2026-12-31 z', '1.0.0'), false);
+  assert.equal(isNewerVersion('1.0.10', '1.0.9'), true); // numbers, not text
+  assert.equal(isNewerVersion('1.2.0', '1.10.0'), false);
+  assert.equal(isNewerVersion('2.0.0', '1.99.99'), true);
+  assert.equal(isNewerVersion('', '1.0.0'), false);
+  assert.equal(isNewerVersion(undefined, '1.0.0'), false);
+});
+
+import { readdirSync, statSync } from 'node:fs';
+
+test('sw.js APP_FILES lists every JS file, so every screen works offline', () => {
+  const sw = readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
+  const listed = new Set([...sw.matchAll(/^\s*'([^']+)',$/gm)].map((m) => m[1]));
+  const walk = (dir) => readdirSync(new URL(`../${dir}`, import.meta.url)).flatMap((name) => {
+    const path = `${dir}/${name}`;
+    return statSync(new URL(`../${path}`, import.meta.url)).isDirectory() ? walk(path) : [path];
+  });
+  const missing = walk('js').filter((f) => f.endsWith('.js') && !listed.has(f));
+  assert.deepEqual(missing, []);
+  for (const f of ['index.html', 'css/style.css', 'manifest.webmanifest']) assert.ok(listed.has(f), f);
+});

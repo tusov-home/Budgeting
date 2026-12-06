@@ -8,6 +8,7 @@ import { APP_VERSION } from '../version.js';
 import { esc, toast } from './dom.js';
 import { SHORTCUTS } from './shortcuts.js';
 import { canVibrate } from './haptics.js';
+import { ask } from './form.js';
 
 export function render(main) {
   const s = state.getSettings();
@@ -150,11 +151,13 @@ export function render(main) {
     e.target.value = '';
   });
 
-  main.querySelector('[data-act="reset"]').addEventListener('click', () => {
-    const msg = state.pendingCount() > 0
-      ? `${state.pendingCount()} change(s) have not reached the Sheet yet and will be lost. Forget this phone anyway?`
-      : 'Remove all budget data and the sync key from this phone? The Google Sheet is not touched.';
-    if (confirm(msg)) {
+  main.querySelector('[data-act="reset"]').addEventListener('click', async () => {
+    // Undo can't bring this back (the sync key goes too), so this is one of the few questions.
+    const pending = state.pendingCount();
+    const text = pending > 0
+      ? `${pending} change(s) have not reached the Sheet yet and will be lost. All budget data and the sync key are removed from this phone.`
+      : 'All budget data and the sync key are removed from this phone. The Google Sheet is not touched.';
+    if (await ask({ title: 'Forget this phone?', text, yes: 'Forget this phone', no: 'Keep data', danger: true })) {
       state.resetDevice();
       reloadLocal();
       toast('This phone is now empty');
