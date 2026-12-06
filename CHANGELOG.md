@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+- **Cleanup:** the "both changed it" logic moved out of `js/state.js` (604 → 554 lines) into `js/conflicts.js`, and its banner out of `js/main.js` (492 → 446 lines) into `js/ui/conflictbanner.js`. `state.js` is back to only holding and changing the data; `sync.js` asks `conflicts.js` to look before and after each merge. No change in behaviour.
+- Fix: the "What's new" line now remembers which version it is about, so a later release without news doesn't hide it from a phone that hasn't seen it yet, and doesn't show it twice.
+
 ## 1.0.0
 - **Version numbers now look like 1.0.0** (MAJOR.MINOR.PATCH). The update banner already counted 1.0.0 as newer than any date version.
 - **One message per screen:** when the next-step bar already offers the action, the notice at the top only says why. E.g. Month: "The December 2026 budget isn't locked yet: deposits and the wallet budget can still change until you both approve it." with **Approve the December 2026 budget · Review** in the bar. Same for "Kristiina approved …", the close-down reminder and the sort reminders. When the bar shows something else, the notice stays tappable with its action.

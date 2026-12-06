@@ -24,8 +24,9 @@ Three layers, nothing copied:
 1. **No build step:** plain HTML/CSS and native ES modules. UI modules go through `js/state.js` (or
    `js/rentals/store.js`); pure logic in `js/lib/` with unit tests.
 2. **Bump the version** in `js/version.js` **and** `version.json` (same value, MAJOR.MINOR.PATCH since 1.0.0: PATCH a
-   fix, MINOR something new, MAJOR a relearn or data change) and add a CHANGELOG entry. Set `WHATS_NEW` in
-   `js/version.js` to one short line for the people (or '' when there is nothing worth telling).
+   fix, MINOR something new, MAJOR a relearn or data change) and add a CHANGELOG entry. When there is something
+   worth telling, set `WHATS_NEW` in `js/version.js` to `{ version: <this version>, text: <one short line> }`;
+   otherwise leave it alone (phones that already saw it see nothing new).
 3. **Run the tests** listed in the README's *Tests* section before pushing (`node --test tests/lib.test.mjs` and the
    Playwright `tests/*.spec.py` that touch the change; `app.spec.py` and `update.spec.py` always). For anything
    visible, also the **shared phone checks**: clone `tusov-home/app-standards` next to this repo once, then
