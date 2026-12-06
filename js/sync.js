@@ -7,6 +7,7 @@
 
 import * as state from './state.js';
 import * as storage from './storage.js';
+import * as conflicts from './conflicts.js';
 
 const AUTO_INTERVAL_MS = 60_000;  // check for the other phone's changes every minute
 const DEBOUNCE_MS = 2_000;        // send own changes 2 s after the last edit
@@ -72,7 +73,10 @@ export function syncNow() {
     try {
       const sent = state.getDirtyRecords();
       const data = await call({ action: 'sync', since: storage.loadCursor(), records: sent });
-      state.applyRemote(data.records || [], sent);
+      const incoming = data.records || [];
+      const check = conflicts.beforeMerge(incoming); // "both changed it": look before merging
+      state.applyRemote(incoming, sent);
+      conflicts.afterMerge(check);
       storage.saveCursor(data.serverTime);
       status.at = new Date().toISOString();
       storage.saveLastSync(status.at);

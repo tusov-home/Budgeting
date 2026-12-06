@@ -112,7 +112,7 @@ close-down reminder, sort reminder (Wallet, Purchases). **One message per screen
 action (approve, close down, sort/withdraw/import), the notice only gives the reason, flat and without ›; otherwise it
 is tappable and carries the action (`barHasAction` in `js/lib/nextstep.js`, `barOffers` in `js/ui/nextfacts.js`).
 
-**What's new:** once after an update, a line under the header shows `WHATS_NEW` from `js/version.js` (OK hides it;
+**What's new:** once after an update, a line under the header shows `WHATS_NEW` from `js/version.js` (`{ version, text }`: shown once to a phone that hasn't seen that version yet; OK hides it;
 `hb.seenVersion` remembers it). A phone without data just remembers the version. Empty lists say what to do (e.g. "Import CSV").
 
 ## Keyboard shortcuts
@@ -151,7 +151,9 @@ js/state.js            data model; the only place that changes data (incl. undo/
 js/storage.js          storage on this device, backup file format
 js/purchases.js        imported transactions (this phone only), sorting, shop memory
 js/sync.js             sync with the Google Sheet
-js/version.js          APP_VERSION (MAJOR.MINOR.PATCH, also in version.json) and WHATS_NEW (the one line shown after an update)
+js/conflicts.js        "both changed it": looks before and after each merge, keeps the messages (this phone only)
+js/ui/conflictbanner.js the "both changed it" banner: Use mine / OK, keep it / Review the budget
+js/version.js          APP_VERSION (MAJOR.MINOR.PATCH, also in version.json) and WHATS_NEW (`{ version, text }`: the one line shown after an update)
 js/lib/money.js        cents, parsing "12,30", formatting
 js/lib/months.js       month keys like "2026-10"
 js/lib/budget.js       deposits, big-cost shares, pace (pure functions)

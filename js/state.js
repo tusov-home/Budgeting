@@ -5,7 +5,7 @@
 // put() / remove(); they never touch storage directly.
 
 import * as storage from './storage.js';
-import { mergeRecords, findConflicts } from './lib/merge.js';
+import { mergeRecords } from './lib/merge.js';
 import { addMonths, dateKeyOf, daysInMonth } from './lib/months.js';
 import { taxItems } from './lib/tax.js';
 import { merchantKey } from './lib/revolut.js';
@@ -141,18 +141,8 @@ export function redo() {
 
 export const getDirtyRecords = () => [...dirty].map((id) => records[id]).filter(Boolean);
 
-/** Records arrived from the Sheet. `sent` are the records we just pushed. */
+/** Records arrived from the Sheet. `sent` are the records we just pushed. Returns how many changed here. */
 export function applyRemote(incoming, sent) {
-  // Before merging: which changes of mine the other person overwrote without seeing them,
-  // and which of my approvals still count.
-  const me = device.me;
-  const clashes = findConflicts(records, incoming, me, dirty);
-  // Months where I have an approval or close-down waiting (a big cost or last month's balance can
-  // change a month without a record of that month, so look at all of them; there are only a few).
-  const fromOther = incoming.some((r) => r && r.by && r.by !== me);
-  const myVotes = fromOther ? Object.values(records).filter((r) => !r.deleted && r.person === me
-    && ((r.type === 'lockvote' && r.want === 'lock') || (r.type === 'closevote' && r.want === 'close'))) : [];
-  const approvedBefore = [...new Set(myVotes.map((r) => r.month))].map((key) => ({ key, ...myApprovals(key) }));
   const result = mergeRecords(records, incoming);
   records = result.records;
   // A sent record is no longer dirty unless it was changed again meanwhile.
@@ -162,60 +152,20 @@ export function applyRemote(incoming, sent) {
   byType.clear();
   storage.saveRecords(records);
   storage.saveDirty(dirty);
-  const lost = clashes.map((c) => ({ kind: 'value', id: c.id, type: c.type, mine: c.mine, theirs: c.theirs, fields: c.fields }));
-  for (const before of approvedBefore) {
-    const after = myApprovals(before.key);
-    // Only when their change made mine stale (not when the month simply got locked or closed).
-    if (before.lock === 'approved' && after.lock === 'stale') lost.push({ kind: 'approval', month: before.key, close: false });
-    if (before.close === 'approved' && after.close === 'stale') lost.push({ kind: 'approval', month: before.key, close: true });
-  }
-  if (lost.length) addConflicts(lost);
-  if (result.changedIds.length || lost.length) notify();
+  if (result.changedIds.length) notify();
   return result.changedIds.length;
 }
 
-/** Where my approval (lock) and my close-down of this month stand: 'approved' | 'stale' | … ('' once locked/closed). */
-function myApprovals(key) {
-  const me = device.me;
-  return {
-    lock: isLocked(key) ? '' : lockInfo(key).status[me],
-    close: isClosed(key) ? '' : closeInfo(key).status[me],
-  };
-}
+/** Ids changed on this phone and not synced yet (js/conflicts.js reads them before a merge). */
+export const waitingIds = () => new Set(dirty);
 
-// ---------- "both changed it" messages (this phone only) ----------
-
-/** Changes of mine that lost against the other person's, oldest first (shown one at a time). */
-export const getConflicts = () => storage.loadConflicts();
-
-function addConflicts(list) {
-  const queue = storage.loadConflicts();
-  for (const c of list) {
-    // One message per record or approval: a newer clash replaces the older one.
-    const key = c.kind === 'approval' ? `${c.close ? 'close' : 'lock'}:${c.month}` : c.id;
-    const i = queue.findIndex((q) => (q.kind === 'approval' ? `${q.close ? 'close' : 'lock'}:${q.month}` : q.id) === key);
-    if (i >= 0) queue.splice(i, 1);
-    queue.push({ ...c, at: new Date().toISOString() });
-  }
-  storage.saveConflicts(queue.slice(-20));
-}
-
-/** The person has read the first message. */
-export function dismissConflict() {
-  storage.saveConflicts(storage.loadConflicts().slice(1));
-  notify();
-}
-
-/** "Use mine": put my version back as a new change (one undo step); it then syncs to the other phone. */
-export function keepMine(conflict) {
-  const mine = { ...conflict.mine };
-  delete mine.updatedAt;
-  delete mine.by;
-  delete mine.base;
-  storage.saveConflicts(storage.loadConflicts().filter((q) => q !== conflict && q.id !== conflict.id));
-  const done = commit([mine]);
-  if (!done.length) notify();
-  return done.length > 0;
+/** Put an exact earlier version of a record back as a new change (one undo step). Used by "Use mine". */
+export function restoreVersion(rec) {
+  const copy = { ...rec };
+  delete copy.updatedAt;
+  delete copy.by;
+  delete copy.base;
+  return commit([copy]).length > 0;
 }
 
 export const pendingCount = () => dirty.size;

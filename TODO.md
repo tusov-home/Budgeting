@@ -24,6 +24,7 @@
 - Split: show Kristiina's half of the apartment money (Setup → your share).
 
 ## Done
+- 1.0.1: cleanup: "both changed it" in its own modules (js/conflicts.js, js/ui/conflictbanner.js); What's new tied to its version.
 - 1.0.0: one message per screen (notice = reason, bar = action), "both changed it" messages with Use mine, What's new line, Hide amounts (H), glossary in STYLE.md, MAJOR.MINOR.PATCH versions.
 - 2026-12-06 h: speed checks (start 0,3 s; pages and taps under 200 ms with two years of data); record cache per type in both stores.
 - 2026-12-06 g: shared phone checks (54/54) and the contrast / label fixes they found.
