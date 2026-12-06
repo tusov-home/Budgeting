@@ -59,6 +59,8 @@ def run(p):
     connect(tonis, "Tõnis")
     connect(kris, "Kristiina")
     print("What's new")
+    # The version the current WHATS_NEW line is about (js/version.js), so a new release needs no test change.
+    wn_version = re.search(r"WHATS_NEW = \{\s*version: '([^']+)'", (app.ROOT / "js" / "version.js").read_text()).group(1)
     check("a phone without data doesn't show What's new", not tonis.locator("#whatsnew-banner").is_visible())
 
     tonis.goto(BASE + "#month")
@@ -178,17 +180,19 @@ def run(p):
 
     # ----- What's new after an update -----
     print("What's new")
+    # The version the current WHATS_NEW line is about (js/version.js), so a new release needs no test change.
+    wn_version = re.search(r"WHATS_NEW = \{\s*version: '([^']+)'", (app.ROOT / "js" / "version.js").read_text()).group(1)
     tonis.evaluate("localStorage.setItem('hb.seenVersion', JSON.stringify('2026-12-06 h'))")
     tonis.reload()
     tonis.wait_for_timeout(300)
     wn = tonis.locator("#whatsnew-banner")
-    check("after an update, one line says what's new", wn.is_visible() and "New in 1.0.0" in wn.inner_text())
+    check("after an update, one line says what's new", wn.is_visible() and f"New in {wn_version}" in wn.inner_text())
     tonis.screenshot(path=str(SHOTS / "whatsnew-412.png"))
     wn.get_by_role("button", name="OK").click()
     tonis.reload()
     tonis.wait_for_timeout(300)
     check("OK: not shown again", not tonis.locator("#whatsnew-banner").is_visible())
-    tonis.evaluate("localStorage.setItem('hb.seenVersion', JSON.stringify('1.0.0'))")
+    tonis.evaluate("localStorage.setItem('hb.seenVersion', JSON.stringify('" + wn_version + "'))")
     tonis.reload()
     tonis.wait_for_timeout(300)
     check("a later release that leaves the line alone shows nothing to a phone that saw it", not tonis.locator("#whatsnew-banner").is_visible())

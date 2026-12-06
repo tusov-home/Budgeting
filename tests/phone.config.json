@@ -78,6 +78,15 @@
           "key": "?"
         }
       ]
+    },
+    {
+      "name": "choose-month",
+      "page": "month",
+      "open": [
+        {
+          "click": "#month-chip"
+        }
+      ]
     }
   ],
   "typing": [

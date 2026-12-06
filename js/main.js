@@ -12,6 +12,7 @@ import { monthKeyOf, dateKeyOf, addMonths, monthLabel } from './lib/months.js';
 import { toast, esc } from './ui/dom.js';
 import { openForm, isFormOpen, pendingDraft, discardDraft } from './ui/form.js';
 import { installShortcuts, SHORTCUTS } from './ui/shortcuts.js';
+import { pickMonth } from './ui/monthpicker.js';
 import * as walletView from './ui/wallet.js';
 import * as monthView from './ui/month.js';
 import * as bigView from './ui/bigcosts.js';
@@ -89,8 +90,9 @@ function render() {
     else a.removeAttribute('aria-current');
   });
   document.querySelector('.tabs').classList.toggle('six', shown.length === 6);
-  // Month navigation means nothing on Settings and Rentals (Rentals has its own year).
-  document.querySelector('.month-nav').style.visibility = view === 'settings' || view === 'rentals' || view === 'tax' ? 'hidden' : 'visible';
+  // The month chip means nothing on Settings, My money (it has its own year) and Tax.
+  document.getElementById('month-chip').hidden = !monthMatters(view);
+  document.getElementById('page-name').textContent = view === 'tax' ? 'Tax' : document.querySelector(`.tabs a[data-view="${view}"]`).dataset.label;
   if (shown.includes('rentals')) {
     rentalsSync.startAutoSync(); // only does something once, and only syncs when set up
     const rentWaiting = rentalsStore.getUnsorted().length;
@@ -115,6 +117,17 @@ function render() {
 main.addEventListener('focusout', () => {
   if (pendingRender) setTimeout(render, 0);
 });
+
+/** Pages that show one month (the others hide the month chip and ignore ← → M T). */
+function monthMatters(view = currentView()) {
+  return !['settings', 'rentals', 'tax'].includes(view);
+}
+
+async function chooseMonth() {
+  if (!monthMatters() || isFormOpen()) return;
+  const key = await pickMonth(currentMonth);
+  if (key) setMonth(key);
+}
 
 function setMonth(key) {
   currentMonth = key;
@@ -227,6 +240,7 @@ const actions = {
   prevMonth: () => setMonth(addMonths(currentMonth, -1)),
   nextMonth: () => setMonth(addMonths(currentMonth, 1)),
   today: () => setMonth(monthKeyOf(new Date())),
+  pickMonth: chooseMonth,
   checkin: () => walletView.checkIn(ctx()),
   topup: () => walletView.addTopup(ctx()),
   search: () => {
@@ -304,9 +318,7 @@ async function reloadFresh() {
 
 // ---------- start ----------
 
-document.getElementById('prev-month').addEventListener('click', actions.prevMonth);
-document.getElementById('next-month').addEventListener('click', actions.nextMonth);
-document.getElementById('month-title').addEventListener('click', actions.today);
+document.getElementById('month-chip').addEventListener('click', chooseMonth);
 document.getElementById('sync-alert').addEventListener('click', doSync);
 // The chip is redrawn with the Wallet page, so listen on the page instead of the chip itself.
 main.addEventListener('click', (e) => {

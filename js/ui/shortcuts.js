@@ -8,6 +8,7 @@ export const SHORTCUTS = [
   { keys: ['G'], label: 'Do the next step (the bar above the tabs)', action: 'next' },
   { keys: ['I'], label: 'Import statement (Revolut; Swedbank on My money)', action: 'import' },
   { keys: ['←', '→'], label: 'Previous / next month', action: null },
+  { keys: ['M'], label: 'Choose month (the month chip at the top)', action: 'pickMonth' },
   { keys: ['T'], label: 'Jump to this month', action: 'today' },
   { keys: ['C'], label: 'Check in the Revolut balance', action: 'checkin' },
   { keys: ['A'], label: 'Add money to the wallet', action: 'topup' },
@@ -28,7 +29,7 @@ const PLAIN = {
   // Digits follow the visible tabs (Rentals only shows on Tõnis's devices).
   '1': 'tab:1', '2': 'tab:2', '3': 'tab:3', '4': 'tab:4', '5': 'tab:5', '6': 'tab:6', '/': 'search', i: 'import',
   ArrowLeft: 'prevMonth', ArrowRight: 'nextMonth',
-  t: 'today', g: 'next', c: 'checkin', a: 'topup', n: 'new', f: 'fixed', h: 'hide', '?': 'help',
+  t: 'today', m: 'pickMonth', g: 'next', c: 'checkin', a: 'topup', n: 'new', f: 'fixed', h: 'hide', '?': 'help',
 };
 
 function isTyping(target) {

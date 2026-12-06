@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+- **Month chip instead of the big month title with arrows:** the header shows the page's name on the left and the month as a small chip on the right. Tapping it (or `M`) opens a list of months by year, each marked ✓ closed down, 🔒 locked or • set up, with **This month**. The arrows made the header look swipeable, but a swipe changes the page; now nothing invites that. `←` `→` and `T` still work on the laptop.
+- **Month starts with "At a glance":** where the month is (Plan → Track → Close down), three numbers (wallet budget, private money each, what the wallet starts with) and the two transfers.
+- **Plan, then Track:** while the budget isn't locked, everything to fill in is open as before. Once it is locked, fixed costs fold into one line ("3/8 paid · 716,00 €", tap to open and tick), and salaries, wallet budget and big costs fold under *Planned numbers*. The full sums are under *How it adds up* (folded). An opened section stays open while you work.
+- Each page now has one heading (`h1`) with its name, for screen readers.
+
 ## 1.0.1
 - **Cleanup:** the "both changed it" logic moved out of `js/state.js` (604 → 554 lines) into `js/conflicts.js`, and its banner out of `js/main.js` (492 → 446 lines) into `js/ui/conflictbanner.js`. `state.js` is back to only holding and changing the data; `sync.js` asks `conflicts.js` to look before and after each merge. No change in behaviour.
 - Fix: the "What's new" line now remembers which version it is about, so a later release without news doesn't hide it from a phone that hasn't seen it yet, and doesn't show it twice.

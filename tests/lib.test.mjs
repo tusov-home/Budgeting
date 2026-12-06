@@ -839,3 +839,32 @@ test('Hide amounts: money shows as dots, parsing and inputs keep the numbers', (
   }
   assert.equal(formatCents(123456).replace(' ', ' '), '1.234,56 €');
 });
+
+// ---------- month picker (js/lib/monthlist.js) ----------
+import { monthsToShow, monthStatus } from '../js/lib/monthlist.js';
+
+test('month picker lists whole years from the first data, ending two months ahead', () => {
+  const years = monthsToShow({ setUp: ['2026-10', '2026-11'], currentKey: '2026-12', todayKey: '2026-12' });
+  assert.deepEqual(years.map((y) => y.year), [2026, 2027]);
+  assert.equal(years[0].months.length, 12);
+  assert.equal(years[0].months[0], '2026-01');
+  assert.deepEqual(years[1].months, ['2027-01', '2027-02']);
+});
+
+test('month picker reaches older data and a chosen month far ahead', () => {
+  const years = monthsToShow({ setUp: ['2024-05'], currentKey: '2027-06', todayKey: '2026-03' });
+  assert.deepEqual(years.map((y) => y.year), [2024, 2025, 2026, 2027]);
+  assert.equal(years[3].months.at(-1), '2027-06');
+});
+
+test('month status: closed beats locked beats set up', () => {
+  const fake = {
+    isClosed: (k) => k === 'a',
+    isLocked: (k) => k === 'a' || k === 'b',
+    monthIsSetUp: (k) => k !== 'd',
+  };
+  assert.equal(monthStatus('a', fake), 'closed');
+  assert.equal(monthStatus('b', fake), 'locked');
+  assert.equal(monthStatus('c', fake), 'setup');
+  assert.equal(monthStatus('d', fake), 'empty');
+});

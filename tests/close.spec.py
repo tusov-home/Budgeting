@@ -21,6 +21,7 @@ BASE = f"http://localhost:{app.PORT}/"
 FIX = HERE / "fixtures"
 SHOTS = app.SHOTS
 check = app.check
+step_month = app.step_month
 NOV_1 = "2026-11-01T09:00:00+01:00"
 
 
@@ -130,7 +131,7 @@ def run(p):
     sync(tonis, kris)
 
     # Kristiina still has unsorted October purchases → must sort first
-    kris.locator("#prev-month").click()
+    step_month(kris, -1)
     expect(kris.get_by_test_id("close-vote-t")).to_contain_text("closed down", timeout=5000)
     check("Kristiina sees that Tõnis closed down", True)
     kris.get_by_test_id("close-card").get_by_role("button", name="Close down October").click()
@@ -208,7 +209,7 @@ def run(p):
     check("the withdrawal doesn't change October's result", tonis.get_by_test_id("final-spent").inner_text().startswith("545"))
 
     # ----- November starts with October's final balance -----
-    tonis.locator("#next-month").click()
+    step_month(tonis, 1)
     check("no reminder once October is closed", tonis.get_by_test_id("close-reminder").count() == 0)
     tonis.locator('.tabs [data-view="month"]').click()
     tonis.get_by_role("button", name="Copy from October 2026").click()
@@ -235,7 +236,7 @@ def run(p):
     # ----- reopen needs both -----
     print("Reopen")
     tonis.locator('.tabs [data-view="wallet"]').click()
-    tonis.locator("#prev-month").click()
+    step_month(tonis, -1)
     tonis.get_by_role("button", name="Ask to reopen").click()
     check("one request doesn't reopen", tonis.get_by_test_id("closed-card").count() == 1
           and "asked to reopen" in tonis.get_by_test_id("close-vote-t").inner_text())

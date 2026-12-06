@@ -24,11 +24,12 @@
 
   <header class="topbar">
     <div class="topbar-inner">
-      <div class="month-nav" aria-label="Month">
-        <button class="icon-btn" id="prev-month" title="Previous month (←)" aria-label="Previous month">‹</button>
-        <button class="month-title" id="month-title" title="Go to this month (T)"></button>
-        <button class="icon-btn" id="next-month" title="Next month (→)" aria-label="Next month">›</button>
-      </div>
+      <!-- The page's name (one h1 per page) and the month as a small chip that opens a list of months.
+           No arrows: arrows made the header look swipeable, while a swipe changes the page (js/ui/monthpicker.js). -->
+      <h1 class="page-name" id="page-name">Month</h1>
+      <button class="month-chip" id="month-chip" aria-haspopup="dialog" title="Choose month (M) · ← → step">
+        <span id="month-title"></span><span class="chip-caret" aria-hidden="true">▾</span>
+      </button>
     </div>
   </header>
   <!-- The one next step of the routines, above the tabs (js/ui/nextbar.js). -->
