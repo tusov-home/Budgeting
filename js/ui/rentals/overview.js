@@ -1,11 +1,13 @@
 // Rentals → Overview: account balances, upcoming payments, month by month.
 
 import * as store from '../../rentals/store.js';
-import { monthGrid, upcomingPayments, toEur } from '../../lib/rentals.js';
+import { monthGrid, monthGridLines, upcomingPayments, toEur } from '../../lib/rentals.js';
 import { formatMoney, formatCentsWhole } from '../../lib/money.js';
 import { esc, toast } from '../dom.js';
 import { openForm } from '../form.js';
+import { monthLabel } from '../../lib/months.js';
 import { aptLabel, amountHtml, masked, dayLabel } from './common.js';
+import { showLines, cellButton } from './lines.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const dayNum = (d) => Math.round(Date.parse(`${d}T00:00:00Z`) / 86400000);
@@ -74,8 +76,11 @@ function monthsCard(todayKey, year, yearNav) {
   const names = store.getSettings().apartments;
   const thisMonth = todayKey.slice(0, 7);
   const dataFrom = store.firstDate().slice(0, 7); // before the first statement we simply don't know
-  const rentCell = (cents, month) => {
-    if (cents > 0) return `<td class="num ok-cell">✓ ${esc(formatCentsWhole(cents))}</td>`;
+  const monthName = (m) => MONTHS[Number(m.slice(5)) - 1];
+  const rentCell = (cents, month, col, name) => {
+    if (cents > 0) {
+      return `<td class="num ok-cell">${cellButton(`✓ ${esc(formatCentsWhole(cents))}`, `${month}|${col}`, `Rent ${name} ${monthName(month)}: show the lines`)}</td>`;
+    }
     const missing = month < thisMonth && dataFrom && month >= dataFrom;
     return `<td class="num ${missing ? 'warn-text' : 'muted'}">${missing ? 'missing' : '—'}</td>`;
   };
@@ -88,11 +93,13 @@ function monthsCard(todayKey, year, yearNav) {
       <thead><tr><th></th><th>Rent ${esc(names.a)}</th><th>Rent ${esc(names.b)}</th><th>Costs</th></tr></thead>
       <tbody>${rows.map((m) => `<tr>
         <th scope="row">${MONTHS[Number(m.month.slice(5)) - 1]}</th>
-        ${rentCell(m.a.rent, m.month)}${rentCell(m.b.rent, m.month)}
-        <td class="num">${m.a.costs + m.b.costs ? esc(formatCentsWhole(m.a.costs + m.b.costs)) : '<span class="muted">—</span>'}</td>
+        ${rentCell(m.a.rent, m.month, 'rent-a', names.a)}${rentCell(m.b.rent, m.month, 'rent-b', names.b)}
+        <td class="num">${m.a.costs + m.b.costs
+    ? cellButton(esc(formatCentsWhole(m.a.costs + m.b.costs)), `${m.month}|costs`, `Costs ${monthName(m.month)}: show the lines`)
+    : '<span class="muted">—</span>'}</td>
       </tr>`).join('')}</tbody>
     </table></div>` : '<p class="muted">Nothing yet for this year.</p>'}
-    <p class="muted small" style="margin:8px 0 0">From sorted transactions, in euros${Object.keys(rates).length ? ' (SEK converted with the yearly rate in Setup)' : ''}.</p>
+    <p class="muted small" style="margin:8px 0 0">Tap a number to see the lines behind it. From sorted transactions, in euros${Object.keys(rates).length ? ' (SEK converted with the yearly rate in Setup)' : ''}.</p>
   </section>`;
 }
 
@@ -114,7 +121,24 @@ async function editAccount(a) {
   toast('Saved', { label: 'Undo', run: store.undo });
 }
 
-export function bind(main) {
+/** Open the lines behind one Month by month cell ("2026-11|costs"). */
+function openCell(data, todayKey) {
+  const [month, column] = data.split('|');
+  const items = monthGridLines(store.getSorted(), month, column, store.getSettings().rates);
+  const names = store.getSettings().apartments;
+  const what = column === 'rent-a' ? `Rent ${names.a}` : column === 'rent-b' ? `Rent ${names.b}` : 'Costs';
+  showLines({
+    title: `${what} · ${monthLabel(month)}`,
+    items,
+    total: items.reduce((s, x) => s + x.eur, 0),
+    todayKey,
+    note: 'Rent paid early or late counts in the month it is for. Lines for both flats count half per flat.',
+  });
+}
+
+export function bind(main, todayKey) {
+  main.querySelectorAll('[data-testid="rent-months"] [data-cell]').forEach((b) =>
+    b.addEventListener('click', () => openCell(b.dataset.cell, todayKey)));
   main.querySelectorAll('[data-acct]').forEach((b) => b.addEventListener('click', () => editAccount(store.get(b.dataset.acct))));
   main.querySelectorAll('[data-paid]').forEach((b) => b.addEventListener('click', () => {
     const [id, due] = b.dataset.paid.split('|');

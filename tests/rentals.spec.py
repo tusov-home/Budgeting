@@ -167,6 +167,11 @@ def run(p):
     months = text(t.get_by_test_id("rent-months"))
     check("October: rent from both flats arrived", "✓ 650 €" in months and "✓ 720 €" in months)
     check("months before the first statement aren't called missing", "missing" not in months)
+    dlg = t.locator("#form-dialog")
+    t.get_by_test_id("rent-months").get_by_role("button", name=re.compile("^Rent .* Oct")).first.click()
+    check(f"tapping October's rent lists the payment behind it ({text(dlg.get_by_test_id('lines-summary'))})",
+          dlg.get_by_test_id("lines-row").count() >= 1 and "650,00" in text(dlg.get_by_test_id("lines-total")))
+    t.keyboard.press("Escape")
 
     print("Bills")
     t.get_by_test_id("rent-tab-bills").click()

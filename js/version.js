@@ -1,7 +1,7 @@
 // Bump with every delivered change (MAJOR.MINOR.PATCH, digits only, always increasing),
 // put the same value in version.json, and log it in CHANGELOG.md.
 //   PATCH: a fix; MINOR: something new; MAJOR: a change people must relearn or a data change.
-export const APP_VERSION = '2.0.0';
+export const APP_VERSION = '2.1.0';
 
 // One line shown once after an update ("What's new"), with the version it is about.
 // Change it only when there is something worth telling: a release that leaves it alone

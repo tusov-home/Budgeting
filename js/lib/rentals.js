@@ -127,6 +127,30 @@ export function yearSummary(txs, year, rates = {}) {
 export const monthOf = (t) => t.forMonth || t.date.slice(0, 7);
 
 /**
+ * What one line adds to the Month by month table, in euro cents:
+ * { a: { rent, costs }, b: { rent, costs } }, or null when it isn't counted
+ * (not rental, or SEK without a rate for the year it was paid).
+ */
+export function gridShare(t, rates = {}) {
+  if (!isRental(t)) return null;
+  const paidYear = t.date.slice(0, 4);
+  if (toEur(t.amount, t.currency, paidYear, rates) === null) return null;
+  const out = { a: { rent: 0, costs: 0 }, b: { rent: 0, costs: 0 } };
+  for (const part of partsOf(t)) {
+    const cat = categoryById(part.category) || categoryById(defaultCategory(part.amount));
+    const shares = split(toEur(part.amount, t.currency, paidYear, rates), t.apartment);
+    for (const key of ['a', 'b']) {
+      if (cat.id === 'rent') out[key].rent += shares[key];
+      else if (cat.kind === 'cost') out[key].costs += shares[key];
+    }
+  }
+  return out;
+}
+
+/** A cell's value from a gridShare: column 'rent-a' | 'rent-b' | 'costs'. */
+const cellOf = (g, column) => (column === 'rent-a' ? g.a.rent : column === 'rent-b' ? g.b.rent : g.a.costs + g.b.costs);
+
+/**
  * Month by month for one year: [{ month: 'YYYY-MM', a: { rent, costs }, b: { rent, costs } }] × 12,
  * in euro cents. rent = rent received; costs = all costs (negative). SEK without a rate is left out.
  * Lines count in the month they are for (monthOf); SEK uses the rate of the year it was paid.
@@ -139,20 +163,32 @@ export function monthGrid(txs, year, rates = {}) {
   }));
   for (const t of txs) {
     const forMonth = monthOf(t);
-    if (!isRental(t) || !forMonth.startsWith(String(year))) continue;
-    const paidYear = t.date.slice(0, 4);
-    if (toEur(t.amount, t.currency, paidYear, rates) === null) continue;
+    if (!forMonth.startsWith(String(year))) continue;
+    const g = gridShare(t, rates);
+    if (!g) continue;
     const m = months[Number(forMonth.slice(5, 7)) - 1];
-    for (const part of partsOf(t)) {
-      const cat = categoryById(part.category) || categoryById(defaultCategory(part.amount));
-      const shares = split(toEur(part.amount, t.currency, paidYear, rates), t.apartment);
-      for (const key of ['a', 'b']) {
-        if (cat.id === 'rent') m[key].rent += shares[key];
-        else if (cat.kind === 'cost') m[key].costs += shares[key];
-      }
+    for (const key of ['a', 'b']) {
+      m[key].rent += g[key].rent;
+      m[key].costs += g[key].costs;
     }
   }
   return months;
+}
+
+/**
+ * The lines behind one Month by month cell: [{ t, eur }] newest first, where eur is what the
+ * line adds to that cell (e.g. a flat's half of a "Both" line). The eur values add up to the cell.
+ * column: 'rent-a' | 'rent-b' | 'costs'.
+ */
+export function monthGridLines(txs, month, column, rates = {}) {
+  const out = [];
+  for (const t of txs) {
+    if (monthOf(t) !== month) continue;
+    const g = gridShare(t, rates);
+    const eur = g ? cellOf(g, column) : 0;
+    if (eur) out.push({ t, eur });
+  }
+  return out.sort((x, y) => (x.t.date < y.t.date ? 1 : x.t.date > y.t.date ? -1 : 0));
 }
 
 // ---------- recurring payments ("bills") ----------

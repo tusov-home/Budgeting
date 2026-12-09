@@ -11,6 +11,13 @@
 
 const RENTAL = new Set(['a', 'b', 'both']);
 
+/** Which Month by month column a line counts in: 'rental' | 'commonOut' | 'personalIn'. */
+export function potColumn(t) {
+  if (RENTAL.has(t.apartment)) return 'rental';
+  if (t.apartment === 'common') return 'commonOut';
+  return 'personalIn'; // salary, private payments, and lines not sorted yet
+}
+
 /**
  * @param {object} p
  *   balance       account balance in cents (from the latest statement)
@@ -35,12 +42,8 @@ export function potBalances({ balance, balanceDate, start, openApt = 0, openComm
   for (const t of lines) {
     if (t.date < from || t.date > balanceDate) continue;
     const r = row(t.date.slice(0, 7));
-    if (RENTAL.has(t.apartment)) r.rental += t.amount;
-    else if (t.apartment === 'common') r.commonOut += t.amount;
-    else {
-      r.personalIn += t.amount; // salary, private payments, and lines not sorted yet
-      if (!t.apartment) r.unsorted++;
-    }
+    r[potColumn(t)] += t.amount;
+    if (!t.apartment) r.unsorted++;
   }
   for (const [m, cents] of Object.entries(commonShares)) {
     if (m >= start && m <= lastMonth && cents) row(m).share += cents;
@@ -58,6 +61,18 @@ export function potBalances({ balance, balanceDate, start, openApt = 0, openComm
     unsorted: total('unsorted'),
     months: list,
   };
+}
+
+/**
+ * The lines behind one Month by month cell on Split: this account's lines in that month
+ * (from the starting point up to the balance date) that count in `column`
+ * ('rental' | 'commonOut' | 'personalIn'), newest first. Their amounts add up to the cell.
+ */
+export function potLines({ lines = [], start, balanceDate }, month, column) {
+  const from = `${start}-01`;
+  return lines
+    .filter((t) => t.date >= from && t.date <= balanceDate && t.date.startsWith(month) && potColumn(t) === column)
+    .sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : 0));
 }
 
 /**
