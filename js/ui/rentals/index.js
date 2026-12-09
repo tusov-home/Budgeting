@@ -92,9 +92,9 @@ export function render(main, ctx) {
       if (where === 'import') return importAction(main, ctx);
       section = where;
       render(main, ctx);
-    });
+    }, ctx.setMonth);
   }
-  else overview.bind(main);
+  else overview.bind(main, todayKey);
 }
 
 /** I on the Rentals screen: go to Sort and open the file picker. */

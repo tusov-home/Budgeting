@@ -54,6 +54,7 @@ const APP_FILES = [
   'js/ui/rentals/bills.js',
   'js/ui/rentals/common.js',
   'js/ui/rentals/find.js',
+  'js/ui/rentals/lines.js',
   'js/ui/rentals/index.js',
   'js/ui/rentals/overview.js',
   'js/ui/rentals/setup.js',

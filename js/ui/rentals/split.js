@@ -6,12 +6,13 @@
 
 import * as store from '../../rentals/store.js';
 import * as state from '../../state.js';
-import { potBalances, commonShareOf, nextMonth, monthTransfer } from '../../lib/pots.js';
+import { potBalances, potLines, commonShareOf, nextMonth, monthTransfer } from '../../lib/pots.js';
 import { formatMoney, formatCentsWhole, formatCents } from '../../lib/money.js';
 import { monthLabel } from '../../lib/months.js';
 import { esc, toast } from '../dom.js';
 import { openForm } from '../form.js';
 import { masked, dayLabel } from './common.js';
+import { showLines, cellButton } from './lines.js';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 /** '2026-11' → "Nov" this year, "Nov 25" in another year. */
@@ -191,7 +192,11 @@ function hints(r) {
 
 function monthsCard({ result: r }, todayKey) {
   const transfers = (m) => state.getTransfersDone(m).t;
-  const cell = (cents) => (cents ? esc(formatCentsWhole(cents)) : '<span class="muted">—</span>');
+  const label = { rental: 'Apartments', share: 'Common share', commonOut: 'Sent', personalIn: 'Personal in/out' };
+  // Every number opens what is behind it (lines, or for Common share its parts from the Month screen).
+  const cell = (cents, month, col) => (cents
+    ? cellButton(esc(formatCentsWhole(cents)), `${month}|${col}`, `${label[col]} ${shortMonth(month, todayKey)}: show what is behind it`)
+    : '<span class="muted">—</span>');
   return `<section class="card" data-testid="split-months">
     <h2>Month by month</h2>
     <div class="table-wrap"><table class="grid-table">
@@ -199,13 +204,13 @@ function monthsCard({ result: r }, todayKey) {
         <th title="Lines sorted as Common">Sent</th><th title="Salary and everything sorted as Personal">Personal in/out</th></tr></thead>
       <tbody>${r.months.map((m) => `<tr>
         <th scope="row">${esc(shortMonth(m.month, todayKey))}</th>
-        <td class="num">${cell(m.rental)}</td>
-        <td class="num">${m.share ? esc(formatCentsWhole(m.share)) : '<span class="muted" title="Your salary for this month is not on the Month screen yet">—</span>'}</td>
-        <td class="num">${cell(m.commonOut)}${transfers(m.month) ? ' <span class="ok-cell" title="Transfer ticked on the Month screen">✓</span>' : ''}</td>
-        <td class="num">${cell(m.personalIn)}${m.unsorted ? ` <span class="warn-text" title="Lines not sorted yet">(${m.unsorted})</span>` : ''}</td>
+        <td class="num">${cell(m.rental, m.month, 'rental')}</td>
+        <td class="num">${m.share ? cell(m.share, m.month, 'share') : '<span class="muted" title="Your salary for this month is not on the Month screen yet">—</span>'}</td>
+        <td class="num">${cell(m.commonOut, m.month, 'commonOut')}${transfers(m.month) ? ' <span class="ok-cell" title="Transfer ticked on the Month screen">✓</span>' : ''}</td>
+        <td class="num">${cell(m.personalIn, m.month, 'personalIn')}${m.unsorted ? ` <span class="warn-text" title="Lines not sorted yet">(${m.unsorted})</span>` : ''}</td>
       </tr>`).join('')}</tbody>
     </table></div>
-    <p class="muted small" style="margin:8px 0 0">Common share = your salary − your private half (Month screen): your Revolut
+    <p class="muted small" style="margin:8px 0 0">Tap a number to see what is behind it. Common share = your salary − your private half (Month screen): your Revolut
       deposit plus the costs you pay yourself. ✓ = transfer ticked on the Month screen.</p>
   </section>`;
 }
@@ -251,7 +256,56 @@ export async function editStart(todayKey) {
   toast('Starting point saved', { label: 'Undo', run: store.undo });
 }
 
-export function bind(main, todayKey, go) {
+/** Open what is behind one Month by month number ("2026-11|rental"). */
+async function openCell(data, todayKey, setMonth) {
+  const [month, column] = data.split('|');
+  const calc = calculate();
+  if (!calc) return;
+  const name = monthLabel(month);
+  if (column === 'share') {
+    const tr = monthTransfer(state.planFor(month), [], month);
+    if (!tr) return;
+    const part = (text, cents) => (cents ? `<li><span>${esc(text)}</span><span class="num">${esc(formatCents(cents))}</span></li>` : '');
+    const res = await openForm({
+      title: `Common share · ${name}`,
+      fields: [],
+      introHtml: `<p class="muted small" style="margin-top:0">From the Month screen: your salary − your private half.</p>
+        <ul class="transfer-parts" data-testid="share-parts">
+          ${part('Your deposit into the shared wallet', tr.deposit)}
+          ${part('Fixed costs you pay', tr.fixed)}
+          ${part('Your big-cost shares (set aside)', tr.bigCosts)}
+          <li><b>Total</b><b class="num">${esc(formatCents(tr.total))}</b></li>
+        </ul>`,
+      cancelLabel: 'Close',
+      primaryHtml: '<button type="button" class="btn" data-finish="month">Open Month</button>',
+    });
+    if (res?.__action === 'month') {
+      setMonth?.(month);
+      location.hash = 'month';
+    }
+    return;
+  }
+  const items = potLines({ lines: store.getTransactions().filter((t) => t.accountId === calc.acct.id),
+    start: calc.pots.start, balanceDate: calc.acct.balanceDate }, month, column).map((t) => ({ t }));
+  const notes = {
+    rental: 'Every line sorted to an apartment, by the date paid.',
+    commonOut: 'Lines sorted as Common: the transfer to Revolut and shared bills.',
+    personalIn: 'Salary, everything sorted as Personal, and lines not sorted yet.',
+  };
+  showLines({
+    title: `${colName(column)} · ${name}`,
+    items,
+    total: items.reduce((s, x) => s + x.t.amount, 0),
+    todayKey,
+    note: notes[column],
+  });
+}
+
+const colName = (col) => ({ rental: 'Apartments', commonOut: 'Sent', personalIn: 'Personal in/out' }[col]);
+
+export function bind(main, todayKey, go, setMonth = null) {
+  main.querySelectorAll('[data-testid="split-months"] [data-cell]').forEach((b) =>
+    b.addEventListener('click', () => openCell(b.dataset.cell, todayKey, setMonth)));
   main.querySelectorAll('[data-split="setup"]').forEach((b) => b.addEventListener('click', () => editStart(todayKey)));
   main.querySelector('[data-split="sort"]')?.addEventListener('click', () => go('sort'));
   main.querySelector('[data-split="import"]')?.addEventListener('click', () => go('import'));

@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0
+- **My money → Month by month: tap a number to see what is behind it.** On Split and on Overview every amount opens a list of the exact lines that make it up, with a total that matches the cell (a flat's half of a "Both" line, only the cost part of a split line, SEK converted). Unsorted lines show as *Not sorted yet*; tap any line to sort or change it. *Common share* opens its parts from the Month screen (deposit, fixed costs, big-cost shares) with **Open Month**.
+- The table and the list use the same counting code (`gridShare` in `js/lib/rentals.js`, `potColumn` in `js/lib/pots.js`), so they can't disagree; new unit tests check that the lines add up to each cell.
+
 ## 2.0.0
 Calmer app, after Kristiina's feedback ("too much going on"). A relearn, hence the new major version; no data changes.
 - **Home replaces Wallet** and is where the app always opens: one sentence with a colour (*On track*, *Spending a bit fast*, *Spending too fast*), what is left ("left for 9 days · about 45 € a day"), the meter, and your **one next step** as a button, or "Nothing to do right now ✓". Figures, pace in %, check-ins, added money and the **Check in** / **Add money** buttons are under **Details** (`C` and `A` still work anywhere).

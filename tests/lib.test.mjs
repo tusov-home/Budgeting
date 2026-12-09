@@ -880,3 +880,50 @@ test('Home says how the wallet is going in words', () => {
   assert.equal(homeStatus({ pace: 0, elapsed: 10, hasData: false }).text, 'No check-in yet');
   assert.equal(homeStatus({ pace: 0, elapsed: 0, hasData: false }).text, "Month hasn't started yet");
 });
+
+// ---------- the lines behind a Month by month number ----------
+import { monthGridLines } from '../js/lib/rentals.js';
+import { potLines } from '../js/lib/pots.js';
+
+test('monthGridLines: the lines behind a cell add up to the cell', () => {
+  const txs = [
+    { id: 'r1', date: '2026-11-03', amount: 45000, currency: 'EUR', apartment: 'a', category: 'rent' },
+    { id: 'r2', date: '2026-10-29', amount: 40000, currency: 'EUR', apartment: 'b', category: 'rent', forMonth: '2026-11' }, // paid early
+    { id: 'c1', date: '2026-11-10', amount: -12001, currency: 'EUR', apartment: 'both', category: 'association' }, // halves
+    { id: 'c2', date: '2026-11-12', amount: -50000, currency: 'EUR', apartment: 'a',
+      parts: [{ category: 'repairs', amount: -30000 }, { category: 'principal', amount: -20000 }] }, // only the cost part
+    { id: 's1', date: '2026-11-15', amount: -11000, currency: 'SEK', apartment: 'b', category: 'utilities' }, // 11 SEK/EUR
+    { id: 'x1', date: '2026-11-20', amount: -9000, currency: 'EUR', apartment: 'common' }, // not rental
+  ];
+  const rates = { 2026: 11 };
+  const grid = monthGrid(txs, 2026, rates)[10];
+  const sum = (list) => list.reduce((s, x) => s + x.eur, 0);
+  const costs = monthGridLines(txs, '2026-11', 'costs', rates);
+  assert.deepEqual(costs.map((x) => x.t.id), ['s1', 'c2', 'c1']); // newest first
+  assert.equal(sum(costs), grid.a.costs + grid.b.costs);
+  assert.equal(costs.find((x) => x.t.id === 'c2').eur, -30000);
+  assert.equal(costs.find((x) => x.t.id === 's1').eur, -1000);
+  assert.equal(sum(monthGridLines(txs, '2026-11', 'rent-a', rates)), grid.a.rent);
+  const rentB = monthGridLines(txs, '2026-11', 'rent-b', rates);
+  assert.deepEqual(rentB.map((x) => x.t.id), ['r2']);
+  assert.equal(sum(rentB), grid.b.rent);
+});
+
+test('potLines: the lines behind a Split cell add up to the cell', () => {
+  const lines = [
+    { id: 'o', date: '2026-10-30', amount: 1000, apartment: 'none' }, // before the start
+    { id: 'c', date: '2026-11-02', amount: -90000, apartment: 'common' },
+    { id: 'a', date: '2026-11-05', amount: 45000, apartment: 'a' },
+    { id: 'b', date: '2026-11-10', amount: -12000, apartment: 'both' },
+    { id: 's', date: '2026-11-28', amount: 350000, apartment: 'none' },
+    { id: 'u', date: '2026-11-29', amount: -2000, apartment: null },
+    { id: 'l', date: '2026-12-01', amount: -500, apartment: 'none' }, // after the balance date
+  ];
+  const p = { balance: 0, balanceDate: '2026-11-30', start: '2026-11', lines, commonShares: {} };
+  const m = potBalances(p).months[0];
+  for (const col of ['rental', 'commonOut', 'personalIn']) {
+    assert.equal(potLines(p, '2026-11', col).reduce((s, t) => s + t.amount, 0), m[col], col);
+  }
+  assert.deepEqual(potLines(p, '2026-11', 'personalIn').map((t) => t.id), ['u', 's']);
+  assert.deepEqual(potLines(p, '2026-11', 'rental').map((t) => t.id), ['b', 'a']);
+});

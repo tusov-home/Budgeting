@@ -4,6 +4,7 @@
 - Please check on your phone: set the Split starting point with your real November numbers and see if the three pots look right.
 
 ## To check
+- Please check on your phone (2.1.0): My money → Split → tap a number in Month by month; do the lines match what you expect from your statements?
 - 2.0.0 on both phones: does Kristiina find Home calm enough? Is anything she needs now too hidden (Check in under Details, Big costs inside Month)?
 - Please check on your phone (1.1.0): the month chip and its list feel right; does anything on Month now feel too hidden (e.g. ticking fixed costs one tap deeper)?
 - Please check on both phones: after updating, the "New in 1.0.0" line shows once and OK hides it.
@@ -26,6 +27,7 @@
 - Split: show Kristiina's half of the apartment money (Setup → your share).
 
 ## Done
+- 2.1.0: My money → Month by month (Split and Overview): tap a number to see the lines behind it.
 - 2.0.0: Home replaces Wallet (one sentence + one step, Details folded), always opens on Home, one message at a time, four tabs (Big costs in Month, Settings ⚙), sync status only on problems, version in Settings.
 - 1.1.0: month chip + month list (M) instead of title with arrows; Month starts with At a glance; Plan/Track: planning folds away once locked.
 - 1.0.1: cleanup: "both changed it" in its own modules (js/conflicts.js, js/ui/conflictbanner.js); What's new tied to its version.

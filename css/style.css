@@ -723,3 +723,8 @@ html.hide-amounts input.money:not(:focus) { -webkit-text-security: disc; }
 
 /* Read by screen readers, not shown */
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* My money → the lines behind a Month by month number */
+.lines-list { margin: 0; }
+.lines-amount { text-align: right; white-space: nowrap; }
+.grid-table .cell-link { min-height: 32px; }
