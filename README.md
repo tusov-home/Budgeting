@@ -155,7 +155,8 @@ On a phone, **swipe left / right** to move between the screens.
 
 ```
 CLAUDE.md              working rules for Claude sessions
-docs/STYLE.md          Budgeting's own look and rules (shared phone rules: mobile.md in the skill)
+docs/STYLE.md          Budgeting's own look and rules (shared phone rules: mobile.md in app-standards)
+docs/STATUS.md         where Budgeting stands against the phone standard
 index.html             page structure
 css/style.css          the look (light + dark mode)
 js/errors.js           safety net: catches errors (plain script, loads first), local error log, "Something went wrong" banner

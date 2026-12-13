@@ -1,5 +1,5 @@
 """
-Phone standard checks (mobile.md of the home-web-app-builder skill), made-up data only:
+Phone standard checks (mobile.md in tusov-home/app-standards), made-up data only:
 - tap targets at least 44 px, small text at least 12 px, on every page (Pixel 7)
 - no sideways scrolling at 340, 360 and 412 px, light and dark; screenshots to tests/screenshots/mobile-*
 - no browser confirm() boxes: "Forget this phone" asks in the app's own dialog, Esc closes it

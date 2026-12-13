@@ -1,7 +1,7 @@
 # Budgeting style
 
 Budgeting's own look and rules (layer 3). Shared phone behaviour (touch sizes, Back, undo, offline, type scale,
-contrast) is in `mobile.md` of the `home-web-app-builder` skill, master in `tusov-home/app-standards`.
+contrast) is in `mobile.md` in `tusov-home/app-standards`; where this app stands against it: `docs/STATUS.md`.
 The values live at the top of `css/style.css`; this file says what they are for and why.
 
 **Mood:** a clear, trustworthy ledger on warm paper. Calm and factual: numbers first, no decoration, nothing that
