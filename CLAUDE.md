@@ -5,19 +5,17 @@ works, screens, shortcuts, files, data model, tests, privacy).
 
 ## Standards (read first)
 
-Three layers, nothing copied:
-1. **Every app:** the `home-web-app-builder` skill.
-2. **Phone apps:** `mobile.md` in the same skill (master: `tusov-home/app-standards`). Its status table lists
-   Budgeting's open gaps; fix them when touching that area and update the table there.
-3. **Budgeting only:** `docs/STYLE.md` (look, mood, the app's own rules and the **glossary**: use its words).
+Three levels, nothing copied:
+1. **Every app:** the `how-i-build` skill (values and workflow: questions first, teaching note, keyboard, privacy).
+2. **Phone apps:** `mobile.md` in `tusov-home/app-standards` (the `phone-apps` skill points there).
+3. **Budgeting only:** this file, `docs/STYLE.md` (look, mood, the app's own rules and the **glossary**: use its words), and `docs/STATUS.md`
+   (Budgeting's status against `mobile.md`: fix a gap when touching that area and update its row there).
 
 ## The app and the people
 
 - Shared household budget for Tõnis and Kristiina, replacing a monthly Google Sheet. **My money** (salary split,
   rental flats) shows only on Tõnis's devices and syncs to his own private Sheet, never the household one.
 - Live at https://tusov-home.github.io/Budgeting/ (GitHub Pages from `main`, folder `/`). Installed on both phones.
-- Tõnis: Android phone (Chrome) and Windows laptop (keyboard shortcuts). Short answers, a "What changed, and why"
-  note after each change, 1–4 questions before bigger features.
 
 ## Rules for every change
 
