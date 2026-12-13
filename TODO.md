@@ -20,7 +20,6 @@
 
 ## Ideas
 - Both changed it: a small history in Settings of the last messages (now they disappear after OK).
-- Cleanup: `tests/mobile.spec.py` overlaps with the shared phone checks (see below).
 - Cleanup: `tests/mobile.spec.py` now overlaps with the shared phone checks (targets, text, widths, CSP, error banner, offline); keep only Budgeting's own parts (Forget dialog, drafts, bars while typing details).
 - Next-step bar: a small "why" line on long-press (which rule chose the step).
 - Split: a small "move between pots" entry (e.g. lend apartment money to personal) without a bank line.
