@@ -17,7 +17,7 @@ import { barOffers, currentStep } from './nextfacts.js';
 import { openForm } from './form.js';
 import * as closedown from './closedown.js';
 import { lockNoticeHtml, bindLockLinks } from './lockrequest.js';
-import { openImport } from './purchases.js';
+import { goImport } from './purchases.js';
 import { nextButtonHtml, bindNextButton } from './nextbar.js';
 
 /** The one next step, inside the page (Home hides the bar above the tabs and shows it here). */
@@ -276,10 +276,7 @@ async function askSorted() {
   });
   const answer = await asked;
   if (sortFirst) {
-    // Go to Purchases and open the same menu as its "Import CSV" button,
-    // once that screen is drawn (the file picker lives on it).
-    window.addEventListener('hashchange', () => setTimeout(openImport, 0), { once: true });
-    location.hash = 'buys';
+    goImport(); // the same menu as the "Import CSV" button on Purchases
   }
   return answer !== null;
 }

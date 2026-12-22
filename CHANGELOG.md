@@ -1,5 +1,8 @@
 # Changelog
 
+## 2.1.2
+- Fix: `I` (import) and the **Import** step sometimes did nothing: the file picker was asked for before Purchases was drawn. Both now wait for the page. Found by the first test run on GitHub.
+
 ## 2.1.1
 - Fix: the page behind an open form or dialog scrolled when your finger dragged beside it. It now stays still and keeps its place.
 - Fix: updating Budgeting threw away Kitchen's offline copy (both apps live on one web address), so Kitchen did not open without internet until it had been online again. Each app now removes only its own old copies, and a bank statement you just shared to the app survives an update.

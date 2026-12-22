@@ -11,7 +11,7 @@ import { gatherFacts } from './nextfacts.js';
 import { esc, REVOLUT_APP, isAndroid } from './dom.js';
 import { goToLockCard } from './lockrequest.js';
 import { askTransferDone } from './month.js';
-import { askWithdrawn, openImport } from './purchases.js';
+import { askWithdrawn, goImport } from './purchases.js';
 import { checkIn } from './wallet.js';
 
 const bar = () => document.getElementById('nextbar');
@@ -93,8 +93,7 @@ export function run() {
       askWithdrawn();
       break;
     case 'import':
-      showOn('buys');
-      setTimeout(openImport, 0);
+      goImport();
       break;
     case 'checkin':
       ctx.setMonth(month);

@@ -28,6 +28,7 @@
 - Split: show Kristiina's half of the apartment money (Setup → your share).
 
 ## Done
+- 2.1.2: I (import) and the Import step wait until Purchases is drawn.
 - 2.1.1: the page behind an open form stays still; updating no longer removes Kitchen's offline copy; only made-up streets and companies in tests and help texts.
 - 2.1.0: My money → Month by month (Split and Overview): tap a number to see the lines behind it.
 - 2.0.0: Home replaces Wallet (one sentence + one step, Details folded), always opens on Home, one message at a time, four tabs (Big costs in Month, Settings ⚙), sync status only on problems, version in Settings.

@@ -259,8 +259,7 @@ const actions = {
   'view:buys': () => { location.hash = 'buys'; },
   import: () => {
     if (currentView() === 'rentals') return rentalsView.importAction(main, ctx());
-    if (currentView() !== 'buys') location.hash = 'buys';
-    setTimeout(purchasesView.openImport, 0);
+    purchasesView.goImport();
   },
   prevMonth: () => setMonth(addMonths(currentMonth, -1)),
   nextMonth: () => setMonth(addMonths(currentMonth, 1)),

@@ -261,6 +261,20 @@ export async function openImport() {
   if (await asked) pickFile();
 }
 
+/**
+ * Go to Purchases (if not there yet) and open the import once that page is drawn: the file picker lives on it.
+ * Waiting for 'hashchange' and not just a moment: the browser may run a short timer before it draws the new page.
+ */
+export function goImport() {
+  const open = () => setTimeout(openImport, 0);
+  if (location.hash === '#buys') {
+    open();
+    return;
+  }
+  window.addEventListener('hashchange', open, { once: true });
+  location.hash = 'buys';
+}
+
 function pickFile() {
   document.getElementById('csv-file')?.click();
 }
