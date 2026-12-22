@@ -4,7 +4,7 @@ Level 3. The rules are in `mobile.md` in `tusov-home/app-standards` (sections §
 Budgeting stands. Fix a gap when touching that area, then update the row here in the same commit.
 
 ✓ done · ✗ missing · **to check** = not confirmed · n/a = does not apply. "shared" = measured by the shared phone
-checks. Last checked: 13/12/2026, version 2.1.0.
+checks. Last checked: 22/12/2026, version 2.1.1.
 
 | Rule | Budgeting |
 |---|---|
@@ -21,11 +21,13 @@ checks. Last checked: 13/12/2026, version 2.1.0.
 | §4 Error safety net + local log | ✓ shared |
 | §4 Form drafts survive the app being closed | ✓ (every form) |
 | §4 Taps ≤ 200 ms under 4× CPU slowdown (INP) | ✓ shared (7 taps; worst 72 ms with 2 years of data) |
+| §5 Page behind a dialog or sheet stays still | ✓ shared (4 dialogs, since 2.1.1) |
 | §5 Back closes sheet/dialog, pages have addresses | ✓ (hash pages, native dialog) |
 | §6 Next-step bar with pure `nextStep()` | ✓ |
 | §6 One channel per message | ✓ (since 1.0.0: notice = reason, bar = action) |
 | §6 Tappable notices look tappable | ✓ |
 | §7 Offline, `no-cache` fetch, `APP_FILES` | ✓ shared |
+| §7 Deletes only its own saved copies | ✓ shared (since 2.1.1; the Reload button: `update.spec.py`) |
 | §7 Update banner | ✓ |
 | §7 What's new after an update | ✓ (`WHATS_NEW` in `js/version.js`; on phones: to check) |
 | §7 Backup restore test from previous version | **to check** |
@@ -41,7 +43,7 @@ checks. Last checked: 13/12/2026, version 2.1.0.
 | §11 Glossary in STYLE.md | ✓ (`docs/STYLE.md` → Glossary) |
 | §11 Hide amounts | ✓ (Settings → Hide amounts; on phones: to check) |
 | §12 Content security policy | ✓ shared |
-| §14 Runs the shared checks | ✓ (77/77) |
+| §14 Runs the shared checks | ✓ (84/84) |
 | §14 Saved reference screenshots | ✗ |
 | §14 Speed part of the shared checks | ✓ |
 | Version MAJOR.MINOR.PATCH | ✓ (since 1.0.0) |

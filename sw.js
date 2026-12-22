@@ -2,7 +2,11 @@
 // Strategy "network first": always try the latest files, fall back to
 // the saved copy when offline. Requests to Google (sync) are not touched.
 
-const CACHE = 'household-budget-v3';
+// Budgeting shares its web address with Kitchen (tusov-home.github.io), and saved copies belong to the
+// address, not to the app. So every name starts with PREFIX, and only names with PREFIX are ever deleted
+// (js/main.js, reloadFresh, does the same).
+const PREFIX = 'household-budget-';
+const CACHE = PREFIX + 'v4';
 
 // Every file the app needs, saved when the service worker installs, so even a
 // screen never opened before works offline. A new file in js/ must be added
@@ -86,9 +90,9 @@ self.addEventListener('install', (e) => e.waitUntil((async () => {
 })()));
 
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
-  // Remove caches from older versions of this file.
+  // Remove Budgeting's own caches from older versions of this file; leave other apps' alone.
   for (const key of await caches.keys()) {
-    if (key !== CACHE && key !== SHARED) await caches.delete(key);
+    if (key.startsWith(PREFIX) && key !== CACHE && key !== SHARED) await caches.delete(key);
   }
   await self.clients.claim();
 })()));
@@ -97,7 +101,7 @@ self.addEventListener('activate', (e) => e.waitUntil((async () => {
 // here as a POST. We park their text in a separate cache and send the app
 // to the Purchases screen, which picks them up and imports them.
 // Nothing leaves the phone.
-const SHARED = 'household-budget-shared';
+const SHARED = PREFIX + 'shared';
 
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);

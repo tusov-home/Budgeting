@@ -67,6 +67,34 @@ with sync_playwright() as p:
     v = shown_version(page)
     print("after reload:", v); ok &= v == '1.0.0'
 
+    # Kitchen lives on the same web address: neither a new service worker nor the Reload button may
+    # remove its saved copy. Budgeting's own old copy goes; a shared statement that waits stays.
+    page.evaluate("""async () => {
+      for (const name of ['kitchen-app-v1', 'household-budget-v1', 'household-budget-shared']) {
+        await (await caches.open(name)).put('/x', new Response('x'));
+      }
+    }""")
+    def names_without_own_old(own_old):
+        for _ in range(100):  # until Budgeting's own old copy is gone (at most 20 s)
+            names = page.evaluate("caches.keys()")
+            if own_old not in names:
+                break
+            page.wait_for_timeout(200)
+        return names
+    sw = SITE/'sw.js'; sw.write_text(sw.read_text() + "\n// a new version of this file\n")
+    page.evaluate("navigator.serviceWorker.getRegistration().then(r => r.update())")
+    names = names_without_own_old('household-budget-v1')
+    good = 'household-budget-v1' not in names and {'kitchen-app-v1', 'household-budget-shared'} <= set(names)
+    print("after a new service worker:", names, "ok" if good else "WRONG"); ok &= good
+    page.evaluate("caches.open('household-budget-v1')")
+    page.evaluate("document.getElementById('update-banner').hidden = false")
+    with page.expect_navigation():
+        page.click("#reload-btn")
+    page.wait_for_load_state()
+    names = page.evaluate("caches.keys()")
+    good = 'household-budget-v1' not in names and {'kitchen-app-v1', 'household-budget-shared'} <= set(names)
+    print("after the Reload button:", names, "ok" if good else "WRONG"); ok &= good
+
     b.close()
 srv.shutdown()
 print("PASS" if ok else "FAIL")

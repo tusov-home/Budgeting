@@ -491,6 +491,10 @@ dialog {
   .field { margin-bottom: 10px; }
 }
 dialog::backdrop { background: rgb(15 20 17 / 45%); }
+/* The page behind an open form stays still and keeps its place (mobile.md §5). On the laptop the
+   scroll bar's space stays, so nothing shifts sideways. */
+html:has(dialog[open]) { overflow: hidden; }
+html { scrollbar-gutter: stable; }
 dialog form { padding: 18px 18px 0; }
 dialog h2 { margin: 0 0 14px; font-size: 1.15rem; }
 .field { margin-bottom: 14px; }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.1
+- Fix: the page behind an open form or dialog scrolled when your finger dragged beside it. It now stays still and keeps its place.
+- Fix: updating Budgeting threw away Kitchen's offline copy (both apps live on one web address), so Kitchen did not open without internet until it had been online again. Each app now removes only its own old copies, and a bank statement you just shared to the app survives an update.
+- Tests: one check of `app.spec.py` was out of date since 2.0.0 (Home leaves out the lock notice when its step says the same) and passed only when it looked before Home was drawn; it now waits for Home. New check in `update.spec.py`: Kitchen's saved copy survives an update.
+- Test data and help texts name only made-up streets, companies and invoice numbers.
+
 ## 2.1.0
 - **My money → Month by month: tap a number to see what is behind it.** On Split and on Overview every amount opens a list of the exact lines that make it up, with a total that matches the cell (a flat's half of a "Both" line, only the cost part of a split line, SEK converted). Unsorted lines show as *Not sorted yet*; tap any line to sort or change it. *Common share* opens its parts from the Month screen (deposit, fixed costs, big-cost shares) with **Open Month**.
 - The table and the list use the same counting code (`gridShare` in `js/lib/rentals.js`, `potColumn` in `js/lib/pots.js`), so they can't disagree; new unit tests check that the lines add up to each cell.
@@ -129,7 +135,7 @@ Brought up to the shared phone standard (`mobile.md`). No change to data or the 
 - Forms keep open with a message when something doesn't fit (e.g. a rent part larger than the payment).
 
 ## 2026-11-07 d
-- Rentals → Sort: **remember by text**. When sorting a line, choose *Remember: By text* and keep only the part that tells the apartments apart (a word like "Proovi", a policy or reference number). Lines whose payee, description or reference number contain it are suggested to that apartment. The longest matching text wins; rules come before the payee memory.
+- Rentals → Sort: **remember by text**. When sorting a line, choose *Remember: By text* and keep only the part that tells the apartments apart (the street name, a policy or reference number). Lines whose payee, description or reference number contain it are suggested to that apartment. The longest matching text wins; rules come before the payee memory.
 - Reference numbers from the statement are now kept and shown, so rules can use them (also added to lines imported earlier when the statement is imported again).
 - A payee sorted to both apartments is no longer guessed: its lines say "Both apartments use this payee: pick one, or add a rule", and the form starts on *By text*.
 - Rentals → Setup lists the rules, each with Delete.

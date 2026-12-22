@@ -336,7 +336,11 @@ async function reloadFresh() {
       }
     }
     if (window.caches) {
-      for (const key of await caches.keys()) await caches.delete(key);
+      // Only the app's own file copies: Kitchen lives on the same web address, and a shared
+      // statement may still be waiting in 'household-budget-shared'.
+      for (const key of await caches.keys()) {
+        if (key.startsWith('household-budget-v')) await caches.delete(key);
+      }
     }
   } catch {
     // Whatever happens, still reload.

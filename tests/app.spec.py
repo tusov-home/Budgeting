@@ -250,8 +250,9 @@ def run(p):
           and first.evaluate("e => e.tagName") == "DIV" and first.locator(".notice-go").count() == 0
           and "approve" not in first.inner_text().split(":")[0].lower())
     page.locator('.tabs [data-view="wallet"]').click()
-    expect(page.get_by_test_id("lock-notice")).to_have_count(1)
-    check("wallet reminds that the budget isn't locked", True)
+    # Wait for Home itself: Month has a lock-notice too, and a quick look right after the tap still sees that one.
+    expect(page.get_by_test_id("home-next")).to_contain_text("Approve the October 2026 budget")
+    check("Home's one step is approving the budget, and no notice repeats it", page.get_by_test_id("lock-notice").count() == 0)
     page.locator('.tabs [data-view="month"]').click()
     # Lock needs both: Tõnis approves first
     page.get_by_role("button", name=re.compile("I approve the October 2026 budget")).click()

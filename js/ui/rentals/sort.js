@@ -148,7 +148,7 @@ export async function sortForm(t) {
         options: [{ value: 'payee', label: 'By payee' }, { value: 'text', label: 'By text' }, { value: 'no', label: 'No' }] },
       { name: 'ruleText', label: 'Lines containing this text', type: 'text',
         value: s?.rule?.text || (mixed && t.party) || t.details || t.party || '', showIf: { field: 'remember', value: 'text' },
-        hint: 'Shorten it to the part only this apartment\'s lines have: a word like "Proovi", a policy or reference number. Payee, description and reference are searched.' },
+        hint: 'Shorten it to the part only this apartment\'s lines have: the street name, a policy or reference number. Payee, description and reference are searched.' },
       { name: 'ruleAmount', label: 'Also by amount?', type: 'choice', value: (s?.rule && hasRange(s.rule)) || mixed ? 'range' : 'any',
         showIf: { field: 'remember', value: 'text' },
         options: [{ value: 'any', label: 'Any amount' }, { value: 'range', label: 'Only between…' }] },
