@@ -591,15 +591,19 @@ def run(p):
         page.keyboard.press("i")
     check("laptop: I goes straight to the file picker", fc.value is not None)
     check("laptop: no Revolut chooser", not page.locator("#form-dialog[open]").count())
-    # The browser may run a short timer before it draws the new page (seen on GitHub's machines): make it always do so.
+    # The browser may run a short timer before it draws the new page (seen on GitHub's machines): make the next one do
+    # so. Only that one: doing it for every timer can keep the page busy for ever.
     page.keyboard.press("2")
     expect(page).to_have_url(re.compile("#month$"), timeout=2000)
     page.evaluate("""() => { const later = window.setTimeout;
-        window.setTimeout = (f, ms, ...a) => (ms ? later(f, ms, ...a) : (queueMicrotask(() => f(...a)), 0));
-        window.undoTimers = () => { window.setTimeout = later; }; }""")
+        window.setTimeout = (f, ms, ...a) => {
+          if (ms) return later(f, ms, ...a);
+          window.setTimeout = later;
+          queueMicrotask(() => f(...a));
+          return 0;
+        }; }""")
     with page.expect_file_chooser(timeout=2000) as fc:
         page.keyboard.press("i")
-    page.evaluate("undoTimers()")
     check("laptop: I waits until Purchases is drawn", fc.value is not None and page.url.endswith("#buys"))
     page.keyboard.press("2")
     page.get_by_role("button", name="Start empty").click()
