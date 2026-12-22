@@ -579,7 +579,7 @@ def run(p):
     expect(page).to_have_url(re.compile("#wallet$"), timeout=2000)
     check("key 1 opens Home", page.url.endswith("#wallet"))
     page.keyboard.press("b")
-    expect(page).to_have_url(re.compile("#big$"), timeout=2000)
+    expect(page.locator("h1")).to_have_text("Big costs", timeout=2000)  # the address changes before the page is drawn
     check("B opens Big costs (no tab of its own)", page.locator("h1").inner_text() == "Big costs"
           and page.locator('.tabs [data-view="month"]').get_attribute("aria-current") == "page")
     page.keyboard.press("5")  # Tõnis's laptop: Home, Month, Purchases, My money, then Settings
@@ -906,6 +906,7 @@ def run(p):
 
     # Purchases panels in step order; last-sorted info
     tonis.goto(BASE + "#buys")
+    expect(tonis.locator('main section.card[aria-label="To sort"]')).to_be_visible(timeout=3000)
     labels = tonis.evaluate("[...document.querySelectorAll('main section.card')].map(c => c.getAttribute('aria-label') || '')")
     check("Purchases: 'To sort' comes before 'To withdraw'", labels.index("To sort") < labels.index("To withdraw"))
     check("when everything is sorted it says when (today)", "Last sorted today" in tonis.get_by_test_id("last-sorted").inner_text())
