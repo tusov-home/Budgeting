@@ -57,7 +57,7 @@ def run(p):
     # ----- 31 October: a month with a budget, a check-in and a common purchase -----
     print("October (31 Oct)")
     tonis.goto(BASE + "#month")
-    tonis.get_by_role("button", name="Start empty").click()
+    app.start_empty(tonis)
     tonis.fill("#wallet-budget", "800")
     tonis.keyboard.press("Enter")
     tonis.fill("#income-t", "3000")

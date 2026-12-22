@@ -64,7 +64,7 @@ def run(p):
     check("a phone without data doesn't show What's new", not tonis.locator("#whatsnew-banner").is_visible())
 
     tonis.goto(BASE + "#month")
-    tonis.get_by_role("button", name="Start empty").click()
+    app.start_empty(tonis)
     tonis.fill("#income-t", "3000")
     tonis.keyboard.press("Enter")
     tonis.fill("#income-k", "2500")

@@ -62,12 +62,22 @@ class FakeSheet:
                 self.rows[rec["id"]] = {"rec": rec, "seq": self.seq}
             since = int(body.get("since") or 0)
             changed = [r["rec"] for r in self.rows.values() if r["seq"] > since]
-            return route.fulfill(json={"ok": True, "serverTime": self.seq, "records": changed})
+            answer = {"ok": True, "serverTime": self.seq, "records": changed}
+        # Answer only after the lock is free: while Playwright sends the answer it may already start on the other
+        # phone's question, and that one would wait for the lock for ever (the whole test hung, 1 run in 5).
+        return route.fulfill(json=answer)
 
 
 errors = []
 checks = []
 
+
+
+def start_empty(page):
+    """Month: 'Start empty', then wait until the app has put the cursor in the wallet budget. That comes a moment later;
+    a test that is already three fields further would get the cursor back in the first one, and the tab bar stays away."""
+    page.get_by_role("button", name="Start empty").click()
+    expect(page.locator("#wallet-budget")).to_be_focused(timeout=3000)
 
 
 def open_fold(page, name):
@@ -167,7 +177,7 @@ def run(p):
     ctx, page = new_page(browser, device=pixel)
     page.goto(BASE + "#month")
     check("month title shows October 2026", page.locator("#month-title").inner_text() == "October 2026")
-    page.get_by_role("button", name="Start empty").click()
+    start_empty(page)
 
     check("asks for salaries before showing deposits", "Enter both salaries" in page.locator("main").inner_text())
     page.fill("#wallet-budget", "930")
@@ -606,7 +616,7 @@ def run(p):
         page.keyboard.press("i")
     check("laptop: I waits until Purchases is drawn", fc.value is not None and page.url.endswith("#buys"))
     page.keyboard.press("2")
-    page.get_by_role("button", name="Start empty").click()
+    start_empty(page)
     page.fill("#wallet-budget", "600")
     page.locator("body").click(position={"x": 5, "y": 400})
     page.keyboard.press("1")
@@ -684,7 +694,7 @@ def run(p):
     connect(kris, "Kristiina")
 
     tonis.goto(BASE + "#month")
-    tonis.get_by_role("button", name="Start empty").click()
+    start_empty(tonis)
     tonis.fill("#wallet-budget", "800")
     tonis.keyboard.press("Enter")
     tonis.keyboard.press("Control+s")

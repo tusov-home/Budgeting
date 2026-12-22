@@ -49,7 +49,8 @@ class Sheet:
                 self.rows[rec["id"]] = {"rec": rec, "seq": self.seq}
             since = int(body.get("since") or 0)
             changed = [r["rec"] for r in self.rows.values() if r["seq"] > since]
-            return route.fulfill(json={"ok": True, "serverTime": self.seq, "records": changed})
+            answer = {"ok": True, "serverTime": self.seq, "records": changed}
+        route.fulfill(json=answer)  # only after the lock is free (see FakeSheet in app.spec.py)
 
     def types(self):
         return {r["rec"].get("type") for r in self.rows.values()}
@@ -290,7 +291,7 @@ def run(p):
     t.wait_for_timeout(500)
     # A household change too, so the shared Sheet has something to compare with.
     t.locator('.tabs [data-view="month"]').click()
-    t.get_by_role("button", name="Start empty").click()
+    app.start_empty(t)
     t.fill("#wallet-budget", "800")
     t.keyboard.press("Enter")
     t.locator('.tabs [data-view="wallet"]').click()
