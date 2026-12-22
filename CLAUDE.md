@@ -15,7 +15,7 @@ Three levels, nothing copied:
 
 - Shared household budget for Tõnis and Kristiina, replacing a monthly Google Sheet. **My money** (salary split,
   rental flats) shows only on Tõnis's devices and syncs to his own private Sheet, never the household one.
-- Live at https://tusov-home.github.io/Budgeting/ (GitHub Pages from `main`, folder `/`). Installed on both phones.
+- Live at https://tusov-home.github.io/Budgeting/ (GitHub Pages, published from `main` by `.github/workflows/publish.yml` after the quick tests). Installed on both phones.
 
 ## Rules for every change
 
@@ -25,15 +25,17 @@ Three levels, nothing copied:
    fix, MINOR something new, MAJOR a relearn or data change) and add a CHANGELOG entry. When there is something
    worth telling, set `WHATS_NEW` in `js/version.js` to `{ version: <this version>, text: <one short line> }`;
    otherwise leave it alone (phones that already saw it see nothing new).
-3. **Run the tests** listed in the README's *Tests* section before pushing (`node --test tests/lib.test.mjs` and the
-   Playwright `tests/*.spec.py` that touch the change; `app.spec.py` and `update.spec.py` always). For anything
-   visible, also the **shared phone checks**: clone `tusov-home/app-standards` next to this repo once, then
+3. **Run the tests** before pushing: `python3 ../app-standards/tests/check_public.py`, `node --test tests/lib.test.mjs`
+   and the Playwright `tests/*.spec.py` that touch the change (README, *Tests*). GitHub runs all of them after every
+   push (`mobile.md` §15). Saved data, sync, `sw.js` or `Code.gs`: push to a `try-…` branch first (all tests, nothing
+   published). For anything visible, also the **shared phone checks**: clone `tusov-home/app-standards` next to this repo once, then
    `python3 ../app-standards/tests/phone_checks.py tests/phone.config.json`. New page or dialog? Add it to the config. For layout changes,
    look at screenshots at 340, 360 and 412 px, light and dark.
 4. **Update README, TODO.md** (Next / To check / Ideas / Done) when behaviour or files change.
 5. **Money and data:** amounts are whole cents; never rename a record type, field or storage key (`hb.*`, `hr.*`)
    without a migration; a change to `apps-script/Code.gs` must be said clearly, Tõnis pastes it by hand.
 6. **Public repo:** made-up data only in tests, fixtures and screenshots: no real amounts, account numbers, tenant
-   names or addresses.
-7. Commit and push to `main` with the session's attribution lines, then check the "pages build and deployment" run:
-   `gh run list -R tusov-home/Budgeting --commit "$(git rev-parse HEAD)" --json status,conclusion`.
+   names or addresses. Made-up streets that look real go into `tests/public-check.allow`.
+7. Commit and push to `main` with the session's attribution lines, then follow the "Test and publish" run (`mobile.md`
+   §15): live when *1 Quick tests* and *2 Publish* are green; report the *3 …* jobs too.
+   `gh run list -R tusov-home/Budgeting --commit "$(git rev-parse HEAD)" --json status,conclusion,databaseId`.

@@ -4,7 +4,7 @@ Level 3. The rules are in `mobile.md` in `tusov-home/app-standards` (sections §
 Budgeting stands. Fix a gap when touching that area, then update the row here in the same commit.
 
 ✓ done · ✗ missing · **to check** = not confirmed · n/a = does not apply. "shared" = measured by the shared phone
-checks. Last checked: 22/12/2026, version 2.1.1.
+checks. Last checked: 22/12/2026, version 2.1.2.
 
 | Rule | Budgeting |
 |---|---|
@@ -46,4 +46,5 @@ checks. Last checked: 22/12/2026, version 2.1.1.
 | §14 Runs the shared checks | ✓ (84/84) |
 | §14 Saved reference screenshots | ✗ |
 | §14 Speed part of the shared checks | ✓ |
+| §15 Quick tests before publishing, all after | ✓ (since 22/12/2026) |
 | Version MAJOR.MINOR.PATCH | ✓ (since 1.0.0) |

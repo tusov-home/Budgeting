@@ -9,7 +9,7 @@ Already done: the app lives in the `tusov-home/Budgeting` repository and is onli
 
 1. On github.com, create a new repository, e.g. `Budgeting` in the `tusov-home` organisation (public is fine: it contains no data and no keys).
 2. Upload the contents of this folder (everything except `tests/screenshots`). The folder `apps-script` can go up too; it holds no secrets.
-3. Repository **Settings → Pages → Build and deployment**: Source *Deploy from a branch*, branch `main`, folder `/ (root)`. Save.
+3. Repository **Settings → Pages → Build and deployment**: Source *GitHub Actions*. The file `.github/workflows/publish.yml` then tests and publishes every push to `main`.
 4. After a minute the app is at `https://<owner>.github.io/<repository>/`, here `https://tusov-home.github.io/Budgeting/`.
 
 ## 2. Create the private Google Sheet and its sync script
