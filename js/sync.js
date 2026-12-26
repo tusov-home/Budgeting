@@ -77,7 +77,9 @@ export function syncNow() {
       const check = conflicts.beforeMerge(incoming); // "both changed it": look before merging
       state.applyRemote(incoming, sent);
       conflicts.afterMerge(check);
-      storage.saveCursor(data.serverTime);
+      // Not everything saved here (storage full)? Then keep the old position, so these records are fetched
+      // again after a restart instead of being missing on this device for good.
+      if (!storage.hasUnsaved()) storage.saveCursor(data.serverTime);
       status.at = new Date().toISOString();
       storage.saveLastSync(status.at);
       setStatus('ok');

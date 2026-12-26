@@ -24,6 +24,6 @@ jobs:
       full: |
         [
           {"name": "app test", "run": "python3 tests/app.spec.py && python3 tests/update.spec.py && python3 tests/mobile.spec.py && python3 tests/share.spec.py"},
-          {"name": "routines", "run": "for t in nextstep close bothchanged tax rentals split; do python3 tests/$t.spec.py || exit 1; done"},
+          {"name": "routines", "run": "for t in save nextstep close bothchanged tax rentals split; do python3 tests/$t.spec.py || exit 1; done"},
           {"name": "phone checks", "run": "python3 ../app-standards/tests/phone_checks.py tests/phone.config.json"}
         ]

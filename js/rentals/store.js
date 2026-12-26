@@ -23,6 +23,7 @@
 //   rbill      a recurring payment (see lib/rentals.js)
 //   rpaid      a bill's payment marked as paid by hand: { billId, due }
 
+import { read, write, forget } from '../storage.js';
 import { mergeRecords } from '../lib/merge.js';
 import { payeeKey, detailsKey, defaultCategory, ruleFor, matchText, makeParts, hasCategory } from '../lib/rentals.js';
 import { transactionKey } from '../lib/revolut.js';
@@ -34,23 +35,6 @@ const KEYS = {
   lastSync: 'hr.lastSync',
   device: 'hr.device', // { syncUrl, syncKey } of the private Sheet: this device only
 };
-
-function read(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw === null ? fallback : JSON.parse(raw);
-  } catch {
-    return fallback;
-  }
-}
-
-function write(key, value) {
-  try {
-    localStorage.setItem(key, JSON.stringify(value));
-  } catch (err) {
-    console.error('Could not save rentals data on this device', err);
-  }
-}
 
 let records = read(KEYS.records, {});
 let dirty = new Set(read(KEYS.dirty, []));
@@ -162,7 +146,7 @@ export function applyRemote(incoming, sent) {
 
 /** Remove the rentals data from this device (the private Sheet keeps it). */
 export function clearDevice() {
-  for (const key of Object.values(KEYS)) localStorage.removeItem(key);
+  forget(Object.values(KEYS));
   records = {};
   byType.clear();
   dirty = new Set();

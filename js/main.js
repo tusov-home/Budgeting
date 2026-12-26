@@ -27,6 +27,7 @@ import { installSwipe } from './ui/swipe.js';
 import { installHaptics } from './ui/haptics.js';
 import { renderNextBar, installNextBar, run as runNextStep } from './ui/nextbar.js';
 import { renderConflictBanner, installConflictBanner } from './ui/conflictbanner.js';
+import { installSaveBanner } from './ui/savebanner.js';
 import { installKeyboardMode } from './ui/keyboard.js';
 
 // Tab order = swipe order = keys 1–4. "wallet" is Home (it kept the address #wallet).
@@ -135,6 +136,7 @@ function render() {
  */
 function oneMessage() {
   const candidates = [
+    document.getElementById('save-banner'),
     document.getElementById('error-banner'),
     document.getElementById('conflict-banner'),
     document.getElementById('sync-alert'),
@@ -434,6 +436,7 @@ installHaptics();
 installNextBar();
 installKeyboardMode();
 installConflictBanner({ setMonth });
+installSaveBanner(oneMessage);
 render();
 showWhatsNew();
 // The app was closed while a form was open (mobile.md §4): say that what was typed is kept.
@@ -486,5 +489,5 @@ if ('launchQueue' in window) {
 
 // Service workers need a secure page: https (GitHub Pages) or localhost.
 if ('serviceWorker' in navigator && window.isSecureContext) {
-  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.register('sw.js').catch(() => {}); // the app works without it, only not offline
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.3
+- Fix: when this app's storage on the device is full, a change showed on screen but was gone after closing the app, and nothing said so. A message now stays until it is saved, with **Download backup** and **Try again**. Also for My money.
+- Fix: with a full storage, a change that arrived from the other phone could stay missing on this device for good. The app now fetches it again.
+- Fix: when copying an amount failed, the app still said "Copied", so an older amount could be pasted in Revolut or Swedbank. It now says that the amount is not copied, and which amount to type. The same for the error log.
+- My money now saves through the same module as the household data (`js/storage.js`). New test: `tests/save.spec.py`.
+
 ## 2.1.2
 - Fix: `I` (import) and the **Import** step sometimes did nothing: the file picker was asked for before Purchases was drawn. Both now wait for the page. Found by the first test run on GitHub.
 

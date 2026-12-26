@@ -17,6 +17,7 @@ const APP_FILES = [
   'css/style.css',
   'js/conflicts.js',
   'js/errors.js',
+  'js/ui/savebanner.js',
   'manifest.webmanifest',
   'icons/icon-192.png',
   'icons/icon-512.png',

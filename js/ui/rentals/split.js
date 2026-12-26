@@ -9,7 +9,7 @@ import * as state from '../../state.js';
 import { potBalances, potLines, commonShareOf, nextMonth, monthTransfer } from '../../lib/pots.js';
 import { formatMoney, formatCentsWhole, formatCents } from '../../lib/money.js';
 import { monthLabel } from '../../lib/months.js';
-import { esc, toast } from '../dom.js';
+import { esc, toast, copyText } from '../dom.js';
 import { openForm } from '../form.js';
 import { masked, dayLabel } from './common.js';
 import { showLines, cellButton } from './lines.js';
@@ -310,9 +310,9 @@ export function bind(main, todayKey, go, setMonth = null) {
   main.querySelector('[data-split="sort"]')?.addEventListener('click', () => go('sort'));
   main.querySelector('[data-split="import"]')?.addEventListener('click', () => go('import'));
   main.querySelector('[data-split="month"]')?.addEventListener('click', () => { location.hash = 'month'; });
-  main.querySelector('[data-split="copy"]')?.addEventListener('click', (e) => {
+  main.querySelector('[data-split="copy"]')?.addEventListener('click', async (e) => {
     const cents = Number(e.currentTarget.dataset.amount);
-    navigator.clipboard?.writeText((cents / 100).toFixed(2)).catch(() => {});
-    toast(`Copied ${formatCents(cents)}: paste it in Swedbank`);
+    const copied = await copyText((cents / 100).toFixed(2));
+    toast(copied ? `Copied ${formatCents(cents)}: paste it in Swedbank` : `Amount not copied: type ${formatCents(cents)} in Swedbank yourself`);
   });
 }

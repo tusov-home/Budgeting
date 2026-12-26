@@ -1,6 +1,6 @@
 // Storage on this device (localStorage). The data is small (a few
 // thousand records at most), so localStorage is simple and fast enough.
-// Only this module touches localStorage.
+// Only this module touches localStorage (js/rentals/store.js goes through read, write and forget).
 
 const KEYS = {
   records: 'hb.records',     // all records: { id: record }
@@ -15,7 +15,7 @@ const KEYS = {
   seenVersion: 'hb.seenVersion', // the app version whose "What's new" line was shown here
 };
 
-function read(key, fallback) {
+export function read(key, fallback) {
   try {
     const raw = localStorage.getItem(key);
     return raw === null ? fallback : JSON.parse(raw);
@@ -24,14 +24,44 @@ function read(key, fallback) {
   }
 }
 
-function write(key, value) {
+// What did not fit on this device: key -> the value still to be saved. The old value stays in the storage.
+const unsaved = new Map();
+let onUnsaved = () => {};
+
+/** fn() runs when saving starts to fail and when it works again (js/ui/savebanner.js). */
+export function watchUnsaved(fn) {
+  onUnsaved = fn;
+}
+
+export const hasUnsaved = () => unsaved.size > 0;
+
+export function write(key, value) {
+  const failedBefore = hasUnsaved();
   try {
     localStorage.setItem(key, JSON.stringify(value));
-    return true;
+    unsaved.delete(key);
   } catch (err) {
     console.error('Could not save to this device', err);
-    return false;
+    unsaved.set(key, value);
   }
+  if (hasUnsaved() !== failedBefore) onUnsaved();
+  return !unsaved.has(key);
+}
+
+/** Try once more to save what did not fit. True when everything is saved. */
+export function saveAgain() {
+  for (const [key, value] of [...unsaved]) write(key, value);
+  return !hasUnsaved();
+}
+
+/** Remove keys for good: what was still waiting to be saved must not come back either. */
+export function forget(keys) {
+  const failedBefore = hasUnsaved();
+  for (const key of keys) {
+    localStorage.removeItem(key);
+    unsaved.delete(key);
+  }
+  if (hasUnsaved() !== failedBefore) onUnsaved();
 }
 
 export const loadRecords = () => read(KEYS.records, {});
@@ -75,7 +105,7 @@ export async function requestPersistence() {
 
 /** Remove everything this app stored on this device. */
 export function clearDevice() {
-  for (const key of Object.values(KEYS)) localStorage.removeItem(key);
+  forget(Object.values(KEYS));
 }
 
 /** Backup file content (records only; the sync key is deliberately left out). */

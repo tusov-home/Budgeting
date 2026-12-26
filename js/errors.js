@@ -74,7 +74,7 @@
       if (act === 'reload') location.reload();
       if (act === 'hide') banner.hidden = true;
       if (act === 'copy' && navigator.clipboard) {
-        navigator.clipboard.writeText(copyText()).then(function () { e.target.textContent = 'Copied'; }, function () {});
+        navigator.clipboard.writeText(copyText()).then(function () { e.target.textContent = 'Copied'; }, function () { e.target.textContent = 'Could not copy'; });
       }
     });
   });

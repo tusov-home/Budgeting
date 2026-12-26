@@ -4,6 +4,7 @@
 
 import * as store from './store.js';
 import { postToSheet } from '../sync.js';
+import { hasUnsaved } from '../storage.js';
 
 let status = { kind: 'idle', message: '', at: store.loadLastSync() };
 let running = null;
@@ -29,10 +30,10 @@ export function syncNow() {
       const d = store.getDevice();
       const sent = store.getDirtyRecords();
       const data = await postToSheet(d.syncUrl, d.syncKey, { action: 'sync', since: store.loadCursor(), records: sent });
-      store.saveCursor(data.serverTime);
       status = { kind: 'ok', message: '', at: new Date().toISOString() };
       store.saveLastSync(status.at);
       store.applyRemote(data.records || [], sent);
+      if (!hasUnsaved()) store.saveCursor(data.serverTime); // see js/sync.js: only past records that are saved
       return true;
     } catch (err) {
       console.warn('Rentals sync failed', err);

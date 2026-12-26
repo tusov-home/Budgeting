@@ -1,18 +1,8 @@
 {
- "js/main.js": {
-  "how/no-hidden-error": 1
- },
  "js/ui/form.js": {
   "no-restricted-globals": 3
  },
- "js/ui/rentals/split.js": {
-  "how/no-hidden-error": 1
- },
- "js/ui/revolut.js": {
-  "how/no-hidden-error": 1
- },
  "js/ui/settings.js": {
-  "how/no-hidden-error": 1,
   "no-restricted-globals": 2
  }
 }

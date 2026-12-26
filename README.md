@@ -166,6 +166,7 @@ js/storage.js          storage on this device, backup file format
 js/purchases.js        imported transactions (this phone only), sorting, shop memory
 js/sync.js             sync with the Google Sheet
 js/conflicts.js        "both changed it": looks before and after each merge, keeps the messages (this phone only)
+js/ui/savebanner.js    the "Not saved" banner when the device's storage is full: Download backup / Try again
 js/ui/conflictbanner.js the "both changed it" banner: Use mine / OK, keep it / Review the budget
 js/version.js          APP_VERSION (MAJOR.MINOR.PATCH, also in version.json) and WHATS_NEW (`{ version, text }`: the one line shown after an update)
 js/lib/money.js        cents, parsing "12,30", formatting
@@ -234,6 +235,7 @@ python3 tests/split.spec.py        # My money → Split: the three pots, Common/
 python3 ../app-standards/tests/phone_checks.py tests/phone.config.json   # shared phone checks incl. speed (clone tusov-home/app-standards next to this folder)
 python3 tests/nextstep.spec.py     # next-step bar through the whole routine, review pop-up, G key, laptop, 340–412 px
 python3 tests/bothchanged.spec.py # both changed it (unsent / sent-but-unseen / approval), Use mine, Hide amounts, What's new
+python3 tests/save.spec.py         # full storage and failed copies are said; nothing goes missing
 python3 tests/mobile.spec.py       # phone standard: 44 px targets, 12 px text, Forget dialog, bars while typing, error net, CSP, form drafts, offline, 340/360/412 px
 ```
 

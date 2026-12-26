@@ -1,11 +1,10 @@
 # TODO
 
 ## Next
-- Bug: a full phone storage is not said. `storage.saveRecords()` returns false, but `js/state.js` ignores it (`js/rentals/store.js` does not return it at all): the change shows on screen and is gone after a reload. Kitchen shares the same storage space. Say it in a toast (`mobile.md` §4, *A save that fails is said*). Seen in a test browser, 26/12/2026.
-- Bug: when copying fails, the app still says "Copied" (`js/ui/revolut.js`, `js/ui/rentals/split.js`, the error log in `js/ui/settings.js`): an older amount could be pasted in Revolut or Swedbank. Seen in a test browser for `copyAndAsk`, 26/12/2026.
 - Please check on your phone: set the Split starting point with your real November numbers and see if the three pots look right.
 
 ## To check
+- 2.1.3: Month → Copy & open Revolut on your phone: the right amount pastes, as before.
 - 2.1.1: open Budgeting and Kitchen once each with internet, then switch on flight mode: do both open?
 - 2.1.1: open a form (Month → Add a fixed cost) and drag beside it: the page behind stays still.
 - Please check on your phone (2.1.0): My money → Split → tap a number in Month by month; do the lines match what you expect from your statements?
@@ -23,7 +22,9 @@
 - Salary timing: a month's common share counts from the 1st, so Personal can dip below zero until that month's salary is on a statement.
 
 ## Ideas
-- Lint: 9 old findings are recorded (`python3 ../app-standards/tests/lint.py --list`): 4 hidden errors (3 are the copy bug under *Next*; the service worker one only needs its reason in a comment) and 5 places that use `localStorage` themselves (`js/ui/form.js`, `js/ui/settings.js`).
+- The "Not saved" message offers the household backup only; My money has no backup file (its copy is the private Sheet).
+- Lint: 5 old findings are recorded (`python3 ../app-standards/tests/lint.py --list`): places that use `localStorage` themselves (`js/ui/form.js`, `js/ui/settings.js`).
+- Found in the code only: `read()` in `js/storage.js` gives an empty list when the saved text can't be read, and the next change then writes over it (how-i-build §5, "could not read" never looks like "empty").
 - Both changed it: a small history in Settings of the last messages (now they disappear after OK).
 - Cleanup: `tests/mobile.spec.py` now overlaps with the shared phone checks (targets, text, widths, CSP, error banner, offline); keep only Budgeting's own parts (Forget dialog, drafts, bars while typing details).
 - Next-step bar: a small "why" line on long-press (which rule chose the step).
@@ -31,6 +32,7 @@
 - Split: show Kristiina's half of the apartment money (Setup → your share).
 
 ## Done
+- 2.1.3: a full storage and a failed copy are said; a change from the other phone is fetched again when it did not fit.
 - 26/12/2026 (no new version, the app is unchanged): the shared linter runs first in the quick tests; four leftovers in the tests removed.
 - 2.1.2: I (import) and the Import step wait until Purchases is drawn.
 - 2.1.1: the page behind an open form stays still; updating no longer removes Kitchen's offline copy; only made-up streets and companies in tests and help texts.

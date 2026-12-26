@@ -43,6 +43,16 @@ export function payerOptions() {
   ];
 }
 
+/** Copy text. Returns whether it worked, so the app never says "Copied" while the clipboard still holds something older. */
+export async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    return false; // not allowed, or no clipboard: the caller says so
+  }
+}
+
 let toastTimer = null;
 /**
  * Short message at the bottom; optional action button (e.g. Undo).

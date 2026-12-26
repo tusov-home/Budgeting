@@ -5,7 +5,7 @@ import * as sync from '../sync.js';
 import { reloadLocal } from '../purchases.js';
 import { buildBackup, parseBackup } from '../storage.js';
 import { APP_VERSION } from '../version.js';
-import { esc, toast } from './dom.js';
+import { esc, toast, copyText } from './dom.js';
 import { SHORTCUTS } from './shortcuts.js';
 import { canVibrate } from './haptics.js';
 import { ask } from './form.js';
@@ -160,8 +160,8 @@ export function render(main) {
   });
 
   main.querySelector('[data-act="copy-errors"]')?.addEventListener('click', async () => {
-    await navigator.clipboard?.writeText(window.hbErrors.copyText()).catch(() => {});
-    toast('Error log copied');
+    const copied = await copyText(window.hbErrors.copyText());
+    toast(copied ? 'Error log copied' : 'Error log not copied: copying isn\'t allowed here');
   });
   main.querySelector('[data-act="clear-errors"]')?.addEventListener('click', () => {
     const before = localStorage.getItem('hb.errors');
