@@ -128,7 +128,7 @@ def run(p):
     check("Esc closes it", not dlg.is_visible())
     t.get_by_test_id("split-months").get_by_role("button", name=re.compile("^Personal")).first.click()
     p_text = text(dlg)
-    check(f"Personal in/out lists the salary and the unsorted shop line", "Näidispood" in p_text and "Not sorted yet" in p_text and dlg.get_by_test_id("lines-row").count() == 2)
+    check("Personal in/out lists the salary and the unsorted shop line", "Näidispood" in p_text and "Not sorted yet" in p_text and dlg.get_by_test_id("lines-row").count() == 2)
     dlg.get_by_test_id("lines-row").filter(has_text="Näidispood").get_by_role("button").click()
     t.wait_for_timeout(200)
     check("tapping a line opens it to sort or change", dlg.is_visible() and dlg.locator('[name="apartment"]').count() > 0)

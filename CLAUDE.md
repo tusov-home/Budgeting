@@ -25,8 +25,9 @@ Three levels, nothing copied:
    fix, MINOR something new, MAJOR a relearn or data change) and add a CHANGELOG entry. When there is something
    worth telling, set `WHATS_NEW` in `js/version.js` to `{ version: <this version>, text: <one short line> }`;
    otherwise leave it alone (phones that already saw it see nothing new).
-3. **Run the tests** before pushing: `python3 ../app-standards/tests/check_public.py`, `node --test tests/lib.test.mjs`
-   and the Playwright `tests/*.spec.py` that touch the change (README, *Tests*). GitHub runs all of them after every
+3. **Run the tests** before pushing: `python3 ../app-standards/tests/check_public.py`, `python3 ../app-standards/tests/lint.py`
+   (reads the code: undefined names, hidden errors …; its files are in `tests/lint.json`, old findings in
+   `tests/lint.known.json`), `node --test tests/lib.test.mjs` and the Playwright `tests/*.spec.py` that touch the change (README, *Tests*). GitHub runs all of them after every
    push (`mobile.md` §15). Saved data, sync, `sw.js` or `Code.gs`: push to a `try-…` branch first (all tests, nothing
    published). For anything visible, also the **shared phone checks**: clone `tusov-home/app-standards` next to this repo once, then
    `python3 ../app-standards/tests/phone_checks.py tests/phone.config.json`. New page or dialog? Add it to the config. For layout changes,

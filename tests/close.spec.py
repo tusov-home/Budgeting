@@ -184,7 +184,6 @@ def run(p):
     app.open_fold(tonis, "entries")
     tonis.locator("[data-edit]").first.click()
     check("tapping an entry doesn't open it for editing", not tonis.locator("#form-dialog").is_visible())
-    records_before = tonis.evaluate("localStorage.getItem('hb.records')")
     tonis.keyboard.press("Control+z")
     tonis.wait_for_timeout(200)
     check("undo can't change October's wallet", tonis.get_by_test_id("final-left").inner_text().startswith("255"))

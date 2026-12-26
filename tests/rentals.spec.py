@@ -193,7 +193,6 @@ def run(p):
     dlg.get_by_role("button", name="Add").click()
     check("N adds a recurring payment on Bills", t.get_by_test_id("bill-row").count() == 2)
     t.get_by_test_id("rent-tab-overview").click()
-    up = t.get_by_test_id("rent-upcoming")
     check("October's management fee was paid (not listed); November's is due soon",
           t.get_by_test_id("bill-due-soon").count() == 1 and "5 Nov" in text(t.get_by_test_id("bill-due-soon")))
     check("the yearly payment without a matching transaction shows as not paid", t.get_by_test_id("bill-overdue").count() == 1)

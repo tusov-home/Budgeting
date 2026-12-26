@@ -191,7 +191,7 @@ def run(p):
     t.get_by_test_id("tax-open").click()
     expect(t.get_by_test_id("tax-hero")).to_be_visible(timeout=3000)
     work = text(t.get_by_test_id("tax-kind-work"))
-    check(f"…only that part counts for Tõnis (1.200 + 210 = 1.410,00)", "1.410,00" in work and "counts 210,00" in work)
+    check("…only that part counts for Tõnis (1.200 + 210 = 1.410,00)", "1.410,00" in work and "counts 210,00" in work)
     t.get_by_role("button", name="Other item").click()
     dlg.locator('[name="description"]').fill("Monitor (own card)")
     dlg.locator('[name="amount"]').fill("189,99")

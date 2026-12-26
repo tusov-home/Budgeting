@@ -223,6 +223,7 @@ Messages wait on this phone only (`hb.conflicts`). Older records without `base` 
 ## Tests
 
 ```
+python3 ../app-standards/tests/lint.py   # reads the code for mistakes (app-standards README, Lint)
 node --test tests/lib.test.mjs     # logic
 python3 tests/app.spec.py          # app on Pixel 7 + 1366 px laptop, incl. two-phone sync (fake Sheet)
 python3 tests/update.spec.py       # a new version arrives on reload despite GitHub's caching

@@ -1,0 +1,5 @@
+{
+ "scripts": ["js/errors.js"],
+ "workers": ["sw.js"],
+ "storage": ["js/storage.js", "js/rentals/store.js", "js/errors.js"]
+}

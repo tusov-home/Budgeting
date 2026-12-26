@@ -18,6 +18,7 @@ jobs:
     uses: tusov-home/app-standards/.github/workflows/publish-app.yml@main
     with:
       quick: |
+        python3 ../app-standards/tests/lint.py
         node --test tests/lib.test.mjs
         python3 ../app-standards/tests/phone_checks.py tests/phone.config.json --only start
       full: |
