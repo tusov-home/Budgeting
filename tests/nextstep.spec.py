@@ -186,8 +186,11 @@ def run(p):
     lap.wait_for_timeout(200)
     check(f"laptop (no Revolut app): the money step says Copy amount ({bar_text(lap)!r})",
           step(lap) == "transfer" and lap.get_by_test_id("nextbar-btn").get_attribute("href") is None and "Copy amount" in bar_text(lap))
+    # Until 2.1.3 the app said "Copied" here although this browser was not allowed to copy.
+    lap.context.grant_permissions(["clipboard-read", "clipboard-write"])
     lap.get_by_test_id("nextbar-btn").click()
     expect(lap.locator("#toast")).to_contain_text("Copied 650.00", timeout=2000)
+    check("the amount is really on the clipboard", lap.evaluate("navigator.clipboard.readText()") == "650.00")
     check("…copies and asks at once whether it's done", lap.locator("#toast").get_by_role("button", name="Yes, mark done").count() == 1)
     lap.screenshot(path=str(SHOTS / "nextbar-laptop.png"))
     ctx.close()
