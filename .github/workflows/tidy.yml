@@ -1,0 +1,13 @@
+# Once a week, or by hand: deletes try-… branches whose commits are all in main. How: tidy-branches.yml in tusov-home/app-standards.
+name: Tidy try branches
+
+on:
+  schedule: [{ cron: "23 3 * * 1" }]
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  tidy:
+    uses: tusov-home/app-standards/.github/workflows/tidy-branches.yml@main

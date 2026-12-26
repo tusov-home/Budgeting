@@ -4,17 +4,14 @@
 - Please check on your phone: set the Split starting point with your real November numbers and see if the three pots look right.
 
 ## To check
-- 2.1.3: Month → Copy & open Revolut on your phone: the right amount pastes, as before.
 - 2.1.1: open Budgeting and Kitchen once each with internet, then switch on flight mode: do both open?
 - 2.1.1: open a form (Month → Add a fixed cost) and drag beside it: the page behind stays still.
 - Please check on your phone (2.1.0): My money → Split → tap a number in Month by month; do the lines match what you expect from your statements?
 - 2.0.0 on both phones: does Kristiina find Home calm enough? Is anything she needs now too hidden (Check in under Details, Big costs inside Month)?
 - Please check on your phone (1.1.0): the month chip and its list feel right; does anything on Month now feel too hidden (e.g. ticking fixed costs one tap deeper)?
-- Please check on both phones: after updating, the "New in 1.0.0" line shows once and OK hides it.
 - Please check together: both change the same fixed cost with one phone in flight mode, then sync; the phone whose change was replaced shows the message, "Use mine" brings it back on both.
 - Please check on your phone: Settings → Hide amounts shows ••• everywhere (also My money) and the salary fields show dots until you tap them.
 - Please check on your phone: typing in Month's salary fields hides both bars and the keyboard doesn't cover the field.
-- Please check: syncing still works with the new content security policy (Settings → Sync now). Google may redirect to another address; if sync fails, the error log will show it.
 - Please check on your phone: after Copy & open Revolut, coming back to the app shows "Withdrawn …? · Yes, record it"; the amount pastes in Revolut.
 - Please check: is the bar ever in the way (e.g. on My money)? If so, hide it on chosen pages.
 - Please check on your phone: the lock request and its › look clear in dark mode, and tapping it lands on the lock card.
