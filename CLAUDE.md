@@ -7,8 +7,8 @@ works, screens, shortcuts, files, data model, tests, privacy).
 
 Three levels, nothing copied:
 1. **Every app:** the `how-i-build` skill (values and workflow: questions first, teaching note, keyboard, privacy).
-2. **Phone apps:** `mobile.md` in `tusov-home/app-standards` (the `phone-apps` skill points there).
-3. **Budgeting only:** this file, `docs/STYLE.md` (look, mood, the app's own rules and the **glossary**: use its words), and `docs/STATUS.md`
+2. **Phone apps:** `mobile.md` in `tusov-home/app-standards` and the parts its table names for the task (the `phone-apps` skill points there).
+3. **Budgeting only:** this file; when the README's *What to read* says so, `docs/STYLE.md` (look, mood, the app's own rules and the **glossary**: use its words), and `docs/STATUS.md`
    (Budgeting's status against `mobile.md`: fix a gap when touching that area and update its row there).
 
 ## The app and the people
@@ -32,7 +32,7 @@ Three levels, nothing copied:
    published). For anything visible, also the **shared phone checks**: clone `tusov-home/app-standards` next to this repo once, then
    `python3 ../app-standards/tests/phone_checks.py tests/phone.config.json`. New page or dialog? Add it to the config. For layout changes,
    look at screenshots at 340, 360 and 412 px, light and dark.
-4. **Update README, TODO.md** (Next / To check / Ideas / Done) when behaviour or files change.
+4. **Update README, its parts in `docs/`, TODO.md** (Next / To check / Ideas / Done) when behaviour or files change.
 5. **Money and data:** amounts are whole cents; never rename a record type, field or storage key (`hb.*`, `hr.*`)
    without a migration; a change to `apps-script/Code.gs` must be said clearly, Tõnis pastes it by hand.
 6. **Public repo:** made-up data only in tests, fixtures and screenshots: no real amounts, account numbers, tenant
