@@ -1,6 +1,7 @@
 # TODO
 
 ## Next
+- Tests (27/12/2026): 165 fixed waits in the browser tests; wait for a state instead (app-standards `rules/testing.md`). On a slow GitHub machine a fixed wait turns a test red without a bug. A session of its own.
 - Please check on your phone: set the Split starting point with your real November numbers and see if the three pots look right.
 
 ## To check
