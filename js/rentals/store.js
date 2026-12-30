@@ -37,7 +37,7 @@ const KEYS = {
 };
 
 let records = read(KEYS.records, {});
-let dirty = new Set(read(KEYS.dirty, []));
+let dirty = new Set(read(KEYS.dirty, [], Object.keys(records))); // unreadable: send them all, that is harmless
 let device = { syncUrl: '', syncKey: '', ...read(KEYS.device, {}) };
 const listeners = new Set();
 const undoStack = [];

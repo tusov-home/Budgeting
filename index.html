@@ -65,6 +65,13 @@
     <button class="link-btn" data-save="again">Try again</button></span>
   </div>
 
+  <!-- Saved data that could not be read was put aside (js/storage.js, js/ui/savebanner.js). -->
+  <div class="banner error-banner" id="unreadable-banner" role="alert" hidden>
+    Some data saved on this device could not be read. The app kept a copy of it and goes on without it. With sync set up, what was sent to the Sheet comes back by itself.
+    <span class="error-actions"><button class="link-btn" data-unreadable="download">Download the copy</button>
+    <button class="link-btn" data-unreadable="delete">Delete the copy</button></span>
+  </div>
+
   <div class="banner error-banner" id="error-banner" role="alert" hidden>
     Something went wrong. Your data is safe.
     <span class="error-actions"><button class="link-btn" data-err="reload">Reload</button>

@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.1.4
+- Fix: when data saved on this device could not be read (damaged), the app took it for empty, and the next change was written over it. Its text is now put aside and a message says so, with **Download the copy** and **Delete the copy** (Undo). With sync set up, the app fetches everything from the Sheet again. Also for My money.
+- Fix: when only the list of unsent changes could not be read, those changes never reached the other phone. The app now sends everything once.
+- Tests: `tests/save.spec.py` damages the saved data on purpose, also with a full storage and with the Sheet connected.
+
 ## 2.1.3
 - Fix: when this app's storage on the device is full, a change showed on screen but was gone after closing the app, and nothing said so. A message now stays until it is saved, with **Download backup** and **Try again**. Also for My money.
 - Fix: with a full storage, a change that arrived from the other phone could stay missing on this device for good. The app now fetches it again.

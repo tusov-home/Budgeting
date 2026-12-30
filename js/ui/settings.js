@@ -204,10 +204,15 @@ function personFields(p, s) {
 }
 
 export function downloadBackup() {
-  const blob = new Blob([buildBackup(state.allRecords(), APP_VERSION)], { type: 'application/json' });
+  downloadJson(buildBackup(state.allRecords(), APP_VERSION), 'household-budget-backup');
+}
+
+/** Save a text as "<name>-<today>.json". */
+export function downloadJson(text, name) {
+  const blob = new Blob([text], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `household-budget-backup-${new Date().toISOString().slice(0, 10)}.json`;
+  a.download = `${name}-${new Date().toISOString().slice(0, 10)}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }

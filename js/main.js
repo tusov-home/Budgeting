@@ -137,6 +137,7 @@ function render() {
 function oneMessage() {
   const candidates = [
     document.getElementById('save-banner'),
+    document.getElementById('unreadable-banner'),
     document.getElementById('error-banner'),
     document.getElementById('conflict-banner'),
     document.getElementById('sync-alert'),

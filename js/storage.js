@@ -15,13 +15,73 @@ const KEYS = {
   seenVersion: 'hb.seenVersion', // the app version whose "What's new" line was shown here
 };
 
-export function read(key, fallback) {
+// Data that cannot be read must never look like "nothing there": the next save would write over it.
+// Its text is put aside under "<key>.unreadable", and js/ui/savebanner.js says so.
+const ASIDE = '.unreadable';
+// Keys that could not be put aside either: they are not written over until the app starts again.
+const untouchable = new Set();
+
+const kindOf = (value) => (Array.isArray(value) ? 'list' : value === null ? 'null' : typeof value);
+
+/**
+ * The saved value, or `fallback` when nothing is saved. `unreadable`: what to use when there is something
+ * that cannot be read (default: the fallback).
+ */
+export function read(key, fallback, unreadable = fallback) {
+  let raw;
   try {
-    const raw = localStorage.getItem(key);
-    return raw === null ? fallback : JSON.parse(raw);
-  } catch {
-    return fallback;
+    raw = localStorage.getItem(key);
+  } catch (err) {
+    console.warn(`Could not read ${key}`, err);
+    untouchable.add(key);
+    return unreadable;
   }
+  if (raw === null) return fallback;
+  try {
+    const value = JSON.parse(raw);
+    if (kindOf(value) === kindOf(fallback)) return value;
+  } catch (err) {
+    console.warn(`Could not read ${key}`, err);
+  }
+  // A short note (the sync position, a date) can be lost safely: the app fetches or asks again.
+  if (typeof fallback !== 'string') putAside(key, raw);
+  return unreadable;
+}
+
+function putAside(key, raw) {
+  let copy = key + ASIDE;
+  for (let n = 2; localStorage.getItem(copy) !== null; n++) copy = key + ASIDE + n; // an earlier copy stays
+  localStorage.removeItem(key); // first, so there is room for the copy
+  try {
+    localStorage.setItem(copy, raw);
+  } catch (err) {
+    console.warn(`No room for a copy of ${key}`, err);
+    localStorage.setItem(key, raw); // back in its place: it fitted there before
+    untouchable.add(key);
+    return;
+  }
+  // Without the sync position the next sync fetches every record again, not only the newest.
+  if (key.endsWith('.records')) localStorage.removeItem(key.replace(/records$/, 'cursor'));
+}
+
+/** The texts put aside on this device: { storage key: text }. */
+export function unreadableTexts() {
+  const texts = {};
+  try {
+    for (const key of Object.keys(localStorage)) {
+      if (/^h[br]\..+\.unreadable\d*$/.test(key)) texts[key] = localStorage.getItem(key);
+    }
+  } catch (err) {
+    console.warn('Could not look for unreadable data', err);
+  }
+  return texts;
+}
+
+/** Delete the texts put aside. Returns a function that puts them back (Undo). */
+export function deleteUnreadable() {
+  const texts = unreadableTexts();
+  for (const key of Object.keys(texts)) localStorage.removeItem(key);
+  return () => Object.entries(texts).forEach(([key, text]) => localStorage.setItem(key, text));
 }
 
 // What did not fit on this device: key -> the value still to be saved. The old value stays in the storage.
@@ -38,6 +98,7 @@ export const hasUnsaved = () => unsaved.size > 0;
 export function write(key, value) {
   const failedBefore = hasUnsaved();
   try {
+    if (untouchable.has(key)) throw new Error(`${key} holds data that could not be read`);
     localStorage.setItem(key, JSON.stringify(value));
     unsaved.delete(key);
   } catch (err) {
@@ -60,6 +121,10 @@ export function forget(keys) {
   for (const key of keys) {
     localStorage.removeItem(key);
     unsaved.delete(key);
+    untouchable.delete(key);
+    for (const copy of Object.keys(unreadableTexts())) {
+      if (copy.startsWith(key + ASIDE)) localStorage.removeItem(copy);
+    }
   }
   if (hasUnsaved() !== failedBefore) onUnsaved();
 }
@@ -67,7 +132,8 @@ export function forget(keys) {
 export const loadRecords = () => read(KEYS.records, {});
 export const saveRecords = (records) => write(KEYS.records, records);
 
-export const loadDirty = () => new Set(read(KEYS.dirty, []));
+/** `all`: every record id, used when the list of unsent changes cannot be read (sending too much is harmless). */
+export const loadDirty = (all = []) => new Set(read(KEYS.dirty, [], all));
 export const saveDirty = (set) => write(KEYS.dirty, [...set]);
 
 export const loadCursor = () => read(KEYS.cursor, '');

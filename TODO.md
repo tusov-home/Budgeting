@@ -2,27 +2,16 @@
 
 ## Next
 - Tests (27/12/2026): 165 fixed waits in the browser tests; wait for a state instead (app-standards `rules/testing.md`). On a slow GitHub machine a fixed wait turns a test red without a bug. A session of its own.
-- Please check on your phone: set the Split starting point with your real November numbers and see if the three pots look right.
 
 ## To check
-- 2.1.1: open Budgeting and Kitchen once each with internet, then switch on flight mode: do both open?
-- 2.1.1: open a form (Month → Add a fixed cost) and drag beside it: the page behind stays still.
-- Please check on your phone (2.1.0): My money → Split → tap a number in Month by month; do the lines match what you expect from your statements?
-- 2.0.0 on both phones: does Kristiina find Home calm enough? Is anything she needs now too hidden (Check in under Details, Big costs inside Month)?
-- Please check on your phone (1.1.0): the month chip and its list feel right; does anything on Month now feel too hidden (e.g. ticking fixed costs one tap deeper)?
-- Please check together: both change the same fixed cost with one phone in flight mode, then sync; the phone whose change was replaced shows the message, "Use mine" brings it back on both.
-- Please check on your phone: Settings → Hide amounts shows ••• everywhere (also My money) and the salary fields show dots until you tap them.
-- Please check on your phone: typing in Month's salary fields hides both bars and the keyboard doesn't cover the field.
-- Please check on your phone: after Copy & open Revolut, coming back to the app shows "Withdrawn …? · Yes, record it"; the amount pastes in Revolut.
-- Please check: is the bar ever in the way (e.g. on My money)? If so, hide it on chosen pages.
-- Please check on your phone: the lock request and its › look clear in dark mode, and tapping it lands on the lock card.
-- Please check on your phone: Back closes the Forget-this-phone dialog (Chrome does this for native dialogs; tests can only press Esc).
-- Salary timing: a month's common share counts from the 1st, so Personal can dip below zero until that month's salary is on a statement.
+At most 10 (how-i-build §10). The checks from before 2.1.4 went on 30/12/2026: Tõnis uses the app without problems.
+- Restore once: Settings → download a backup, then restore it in a private window on the laptop. Are the months and amounts the same?
+- Both change the same fixed cost with one phone in flight mode, then sync: the phone whose change was replaced shows the message, "Use mine" brings it back on both. (Kept: daily use does not show it.)
 
 ## Ideas
 - The "Not saved" message offers the household backup only; My money has no backup file (its copy is the private Sheet).
 - Lint: 5 old findings are recorded (`python3 ../app-standards/tests/lint.py --list`): places that use `localStorage` themselves (`js/ui/form.js`, `js/ui/settings.js`).
-- Found in the code only: `read()` in `js/storage.js` gives an empty list when the saved text can't be read, and the next change then writes over it (how-i-build §5, "could not read" never looks like "empty").
+- Known, not a bug: a month's common share counts from the 1st, so Personal can dip below zero until that month's salary is on a statement. Say so on Split?
 - Both changed it: a small history in Settings of the last messages (now they disappear after OK).
 - Cleanup: `tests/mobile.spec.py` now overlaps with the shared phone checks (targets, text, widths, CSP, error banner, offline); keep only Budgeting's own parts (Forget dialog, drafts, bars while typing details).
 - Next-step bar: a small "why" line on long-press (which rule chose the step).
@@ -30,6 +19,7 @@
 - Split: show Kristiina's half of the apartment money (Setup → your share).
 
 ## Done
+- 2.1.4: saved data that cannot be read is put aside and said, not written over; unsent changes are not lost with it.
 - 2.1.3: a full storage and a failed copy are said; a change from the other phone is fetched again when it did not fit.
 - 26/12/2026 (no new version, the app is unchanged): the shared linter runs first in the quick tests; four leftovers in the tests removed.
 - 2.1.2: I (import) and the Import step wait until Purchases is drawn.

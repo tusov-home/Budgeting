@@ -15,7 +15,7 @@ import {
 } from './lib/budget.js';
 
 let records = storage.loadRecords();
-let dirty = storage.loadDirty();
+let dirty = storage.loadDirty(Object.keys(records));
 let device = storage.loadDevice();
 
 const listeners = new Set();
